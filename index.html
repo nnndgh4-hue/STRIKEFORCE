@@ -5864,7 +5864,7 @@ function crBtShow(){if(!crBt){crBt=document.createElement('div');crBt.id='crbt';
 {const _i=mfInit;mfInit=function(){_i.apply(this,arguments);try{if(MFS&&!MFS.__h){MFS.__h=1;Object.defineProperty(MFS,'visible',{get:()=>false,set(){}})}}catch(e){}}}
 /* ---- build label: shows which copy is running, whether the server is the new one, and any error ---- */
 try{const bl=document.createElement('div');bl.id='bldlab';bl.style.cssText='position:fixed;left:6px;bottom:4px;z-index:9999;font:800 10px sans-serif;letter-spacing:.08em;color:#fffc;background:#000b;padding:2px 6px;border-radius:4px;pointer-events:none;max-width:92vw';document.body.appendChild(bl);
- let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='SQUID GAME · BUILD 144 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
+ let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='SQUID GAME · BUILD 145 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
  addEventListener('error',e=>{if(!er){er=String(e.message||'').slice(0,90);up()}});addEventListener('unhandledrejection',e=>{});
  const chk=async()=>{try{const r=await acall('GET','/api/rank/top');sv0=(r&&r.ok&&r.j)?'SERVER: NEW ✓':(r&&r.j?'SERVER: OLD (upload server.js + redeploy)':'SERVER: NOT REACHABLE (waking up? wait 1 min)')}catch(e){sv0='SERVER: NOT REACHABLE'}up()};setTimeout(chk,2500);setInterval(chk,60000)}catch(e){}
 /* ---- admin: give points and levels (for players whose progress did not transfer) ---- */
@@ -6480,6 +6480,7 @@ function sqEvent(m){
  if(m.e==='win'){sqRes.style.display='none';sqBanner(m.no?'PLAYER '+sqFmt(m.no)+' · '+String(m.n).toUpperCase()+' WINS':'NO WINNER','#ffd400',6000);sqBeep(600,.3,'triangle',.3);setTimeout(()=>sqBeep(900,.4,'triangle',.3),250);setTimeout(()=>sqBeep(1200,.6,'triangle',.3),550);return}
  if(m.e==='rev'){if(m.no===SQ.no){SQ.st='alive';sqPlace('lobby');sqBanner('YOU HAVE BEEN REVIVED','#18e060',3000)}else try{toast('PLAYER '+sqFmt(m.no)+' '+m.n+' REVIVED')}catch(e){}return}
  if(m.e==='end'){sqBanner('THE SQUID GAME HAS ENDED','#ed1b76',3000);setTimeout(()=>{try{mpLeave();$('bMenu').onclick()}catch(e){}},900);return}}
+{const _ws=WebSocket.prototype.send;WebSocket.prototype.send=function(d){if(typeof d==='string'&&d.indexOf('{"t":"join"')===0&&d.indexOf('"spec"')<0)d='{"t":"join","sqv":1,'+d.slice(d.indexOf(',')+1);return _ws.call(this,d)}}
 {const _m=mpMsg;mpMsg=function(m){
  if(m.t==='sqgo'){if(!SQ.on&&!SQ.going&&AX.tok){SQ.going=1;setTimeout(()=>{SQ.going=0},8000);try{toast('THE SQUID GAME IS STARTING...')}catch(e){}try{mpJoin(0,{})}catch(e){}}return}
  if(m.t==='sq'){try{sqEvent(m)}catch(e){console.error('sq',e)}return}
