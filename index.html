@@ -5674,9 +5674,10 @@ function crUse(){if(!CR.on||state!=='play'||CR.ov)return;
  if(o.k==='cards')return crOpen('cards');if(o.k==='ttt'){CR.tt={st:'idle',b:Array(9).fill('')};return crOpen('ttt')}if(o.k==='wb'){crLoad(true);return crOpen('wb')}if(o.k==='xp'){crLoad(true);return crOpen('xp')}if(o.k==='top'){crLoad(true);return crOpen('top')}}
 addEventListener('keydown',e=>{if(!CR.on)return;if(e.code==='Escape'&&CR.ov){e.stopPropagation();e.preventDefault();crClose();return}if(e.code!=='KeyF'||e.repeat)return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;e.stopPropagation();crUse()},true);
 eRp.onclick=()=>crUse();
+/* the room is built once and kept (the game hides and shows it), so leaving and coming back must NOT delete its boards, tables or items */
 {const _s=setMap;setMap=function(k){_s(k);CR.map=(curMap==='cr')}}
 {const _h=mpHostTick;mpHostTick=function(){if(CR.on)return;return _h.apply(this,arguments)}}
-{const _l=mpLeave;mpLeave=function(){const was=CR.on;_l.apply(this,arguments);if(was){CR.on=0;CR.sit=null;crClose();eRp.style.display='none';CR.pn.forEach(p=>{try{sc.remove(p.m)}catch(e){}});CR.pn=[];CR.it=[];try{$('sc').style.visibility='';$('tm').style.visibility=''}catch(e){}}}}
+{const _l=mpLeave;mpLeave=function(){const was=CR.on;_l.apply(this,arguments);if(was){CR.on=0;CR.sit=null;crClose();eRp.style.display='none';try{$('sc').style.visibility='';$('tm').style.visibility=''}catch(e){}}}}
 function crPlace(){const c=[[0,26],[-6,25],[6,25],[-10,22],[10,22],[0,18],[-14,16],[14,16],[0,12]];const j=c.concat(Array.from({length:30},()=>[(Math.random()-.5)*60,(Math.random()-.5)*40]));let p=c[0];for(const q of j){if(!blocked(q[0],q[1],0,2.2,.6)&&Math.abs(q[0])<41&&Math.abs(q[1])<29){p=q;break}}
  P.x=p[0];P.z=p[1];P.y=0;P.vx=P.vz=0;P.vy=0;P.yaw=0;P.pitch=0;P.hp=100;P.alive=true;CR.sit=null}
 {const _sp=spawnP;spawnP=function(){_sp();if(CR.on&&CR.map&&CR.spawn)crPlace()}}
@@ -5845,13 +5846,13 @@ function crBtShow(){if(!crBt){crBt=document.createElement('div');crBt.id='crbt';
   CR.bUse=mk('USE',()=>crUse(),'#ffd400');CR.bSit=mk('SIT',()=>{if(CR.sit)crUse();else{const s=CR.it.filter(o=>o.k==='sit').map(o=>[Math.hypot(o.x-P.x,o.z-P.z),o]).sort((a,b)=>a[0]-b[0])[0];if(s&&s[0]<2.6){CR.near=s[1];crUse()}else try{toast('GET CLOSER TO A CHAIR OR SOFA')}catch(e){}}},'#7ad0ff');CR.bEat=mk('EAT',()=>crEat(),'#7aff9a');
   mk('LEAVE',()=>{try{document.exitPointerLock()}catch(e){}try{$('bMenu').click()}catch(e){}},'#ff7a7a');document.body.appendChild(crBt)}
  const show=CR.on&&state==='play'&&!CR.ov;crBt.style.display=show?'flex':'none';if(show){CR.bEat.style.display=CR.held?'block':'none';CR.bUse.style.display=(CR.near&&CR.near.k!=='sit')&&!CR.sit?'block':'none';CR.bSit.textContent=CR.sit?'STAND UP':'SIT';CR.bSit.style.display=(CR.sit||CR.it.some(o=>o.k==='sit'&&Math.hypot(o.x-P.x,o.z-P.z)<2.6))?'block':'none'}}
-{const _l=mpLeave;mpLeave=function(){const was=CR.on;_l.apply(this,arguments);if(was){try{CR.held=0;if(CR.hm){cam.remove(CR.hm);CR.hm=null}CR.bl=[];if(crBt)crBt.style.display='none'}catch(e){}}}}
+{const _l=mpLeave;mpLeave=function(){const was=CR.on;_l.apply(this,arguments);if(was){try{CR.held=0;if(CR.hm){cam.remove(CR.hm);CR.hm=null}if(crBt)crBt.style.display='none'}catch(e){}}}}
 /* ---- capture the flag: coins, XP and points at the end of a match, and no white box round the muzzle flash ---- */
 {const _e=ctfEnd;ctfEnd=function(s){_e(s);try{const k=P.k|0,win=(s.w>=0&&s.w===MP.my)?1:0,earn=k*10+(win?100:0);SV.coins+=earn;giveXP((win?100:0)+k*5);SV.pts+=k*100;SV.st.k+=k;SV.st.d+=(P.d|0);SV.st.m++;if(win)SV.st.w++;P.k=0;P.d=0;sv();eEnd.insertAdjacentHTML('afterbegin','<div style="font:800 16px sans-serif;color:#ffd400">+'+earn+' COINS · +'+((win?100:0)+k*5)+' XP · +'+(k*100)+' POINTS</div>')}catch(e){console.log('ctfpay',e)}}}
 {const _i=mfInit;mfInit=function(){_i.apply(this,arguments);try{if(MFS&&!MFS.__h){MFS.__h=1;Object.defineProperty(MFS,'visible',{get:()=>false,set(){}})}}catch(e){}}}
 /* ---- build label: shows which copy is running, whether the server is the new one, and any error ---- */
 try{const bl=document.createElement('div');bl.id='bldlab';bl.style.cssText='display:none;position:fixed;left:6px;bottom:4px;z-index:9999;font:800 10px sans-serif;letter-spacing:.08em;color:#fffc;background:#000b;padding:2px 6px;border-radius:4px;pointer-events:none;max-width:92vw';document.body.appendChild(bl);
- let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='UPDATE 9 · BUILD 133 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
+ let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='UPDATE 9 · BUILD 134 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
  addEventListener('error',e=>{if(!er){er=String(e.message||'').slice(0,90);up()}});addEventListener('unhandledrejection',e=>{});
  const chk=async()=>{try{const r=await acall('GET','/api/rank/top');sv0=(r&&r.ok&&r.j)?'SERVER: NEW ✓':(r&&r.j?'SERVER: OLD (upload server.js + redeploy)':'SERVER: NOT REACHABLE (waking up? wait 1 min)')}catch(e){sv0='SERVER: NOT REACHABLE'}up()};setTimeout(chk,2500);setInterval(chk,60000)}catch(e){}
 /* ---- admin: give points and levels (for players whose progress did not transfer) ---- */
