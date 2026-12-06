@@ -1,6 +1,6 @@
 /* STRIKEZONE service worker: lets the game open and play offline once it has been loaded.
    index.html is fetched from the network first (so updates arrive), with the saved copy as the offline fallback. */
-const CACHE = 'strikezone-v6';
+const CACHE = 'strikezone-v7';
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';   /* the 3D library the game loads; saved too so the game starts offline */
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => { })).concat([fetch(new Request(THREE_URL, { mode: 'no-cors' })).then(res => c.put(THREE_URL, res)).catch(() => { })]))).then(() => self.skipWaiting())); });
