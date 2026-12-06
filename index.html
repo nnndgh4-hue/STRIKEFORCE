@@ -5864,7 +5864,7 @@ function crBtShow(){if(!crBt){crBt=document.createElement('div');crBt.id='crbt';
 {const _i=mfInit;mfInit=function(){_i.apply(this,arguments);try{if(MFS&&!MFS.__h){MFS.__h=1;Object.defineProperty(MFS,'visible',{get:()=>false,set(){}})}}catch(e){}}}
 /* ---- build label: shows which copy is running, whether the server is the new one, and any error ---- */
 try{const bl=document.createElement('div');bl.id='bldlab';bl.style.cssText='position:fixed;left:6px;bottom:4px;z-index:9999;font:800 10px sans-serif;letter-spacing:.08em;color:#fffc;background:#000b;padding:2px 6px;border-radius:4px;pointer-events:none;max-width:92vw';document.body.appendChild(bl);
- let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='SQUID GAME · BUILD 145 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
+ let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='SQUID GAME · BUILD 146 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
  addEventListener('error',e=>{if(!er){er=String(e.message||'').slice(0,90);up()}});addEventListener('unhandledrejection',e=>{});
  const chk=async()=>{try{const r=await acall('GET','/api/rank/top');sv0=(r&&r.ok&&r.j)?'SERVER: NEW ✓':(r&&r.j?'SERVER: OLD (upload server.js + redeploy)':'SERVER: NOT REACHABLE (waking up? wait 1 min)')}catch(e){sv0='SERVER: NOT REACHABLE'}up()};setTimeout(chk,2500);setInterval(chk,60000)}catch(e){}
 /* ---- admin: give points and levels (for players whose progress did not transfer) ---- */
@@ -6521,7 +6521,7 @@ try{$('bAdm').insertAdjacentHTML('beforeend','<button id="bSq" type="button" sty
  $('bSq').onclick=async()=>{if(!AX.admin)return;const on=SQ.on;if(on){if(!confirm('Squid Game is running. End it for everyone?'))return;await acall('POST','/api/sq',{a:'stop'});try{mpLeave()}catch(e){}return}
   if(!confirm('Start the Squid Game? Everyone online will be moved into it.'))return;const r=await acall('POST','/api/sq',{a:'start'});if(!r.ok)return toast(r.error||'Could not start.');toast('SQUID GAME STARTED');SQ.going=1;setTimeout(()=>{SQ.going=0},8000);try{mpJoin(0,{})}catch(e){}}}catch(e){}
 /* offline / solo players have no live connection: they ask the server every few seconds while they are playing, and are moved too */
-setInterval(async()=>{try{if(SQ.on||SQ.going||!AX.tok||typeof state==='undefined'||!(state==='play'||state==='menu'||state==='end'))return;const r=await acall('GET','/api/sq');if(r&&r.ok&&r.j&&r.j.on&&!SQ.on&&!SQ.going&&(state==='play'||state==='menu'||state==='end')){SQ.going=1;setTimeout(()=>{SQ.going=0},8000);try{toast('THE SQUID GAME IS STARTING...')}catch(e){}mpJoin(0,{})}}catch(e){}},5000);
+setInterval(async()=>{try{if(SQ.on||SQ.going||!AX.tok||typeof state==='undefined'||!(state==='play'||state==='menu'||state==='end'))return;const r=await acall('GET','/api/sq');if(r&&r.ok&&r.j&&!r.j.on)SQ.tries=0;if(r&&r.ok&&r.j&&r.j.on&&!SQ.on&&!SQ.going&&(SQ.tries=(SQ.tries||0)+1)<=3&&(state==='play'||state==='menu'||state==='end')){SQ.going=1;setTimeout(()=>{SQ.going=0},8000);try{toast('THE SQUID GAME IS STARTING...')}catch(e){}mpJoin(0,{})}}catch(e){}},5000);
 window.__sq={SQ,sqEvent,sqPlace,sqState};
 /* =====================================================================
    SQUID GAME · stage 2 game: ROUND 2 HONEYCOMB (trace your shape, do not crack it) and ROUND 3 TUG OF WAR (tap the button as fast as you can)
@@ -6849,6 +6849,10 @@ setInterval(()=>{document.body.classList.toggle('sqon',!!SQ.on);if(SQ.on&&MP.on)
  return r}}
 /* the very first time you are in the lobby: a slow flight through the dorm */
 {const _st=sqState;sqState=function(m){const r=_st.apply(this,arguments);try{if(m&&m.on&&m.ph==='lobby'&&SQ.dormSeen!==(SQ.joinAt|0)&&!CIN.on&&state==='play'){SQ.dormSeen=SQ.joinAt|0;setTimeout(()=>{if(!CIN.on)sqCine(sqCinPath(0),6500,'THE DORMITORY','456 BEDS · ONE WINNER')},900)}}catch(e){}return r}}
+
+/* if anything in the Squid Game throws, say so on screen (so it can be reported) and keep going with whatever was built */
+{let last='',lt=0;addEventListener('error',e=>{if(!SQ.on&&!SQ.going)return;const m=String(e.message||'').slice(0,90)+' @'+String(e.filename||'').split('/').pop().slice(0,12)+':'+(e.lineno||0);if(m===last&&performance.now()-lt<8000)return;last=m;lt=performance.now();try{toast('SQUID ERROR: '+m)}catch(x){}try{console.error('SQUID',m)}catch(x){}})}
+{const _p=MD.sq.pve;MD.sq.pve=function(){try{return _p.apply(this,arguments)}catch(e){try{toast('SQUID MAP ERROR: '+String(e.message).slice(0,90))}catch(x){}console.error('sq pve',e)}}}
 /* SQUID GAME · keeping everybody where they belong: zone boxes (nobody leaves a map or jumps off a viewing area), and catching up anyone whose round start was missed */
 const SQREG=[
  {n:'lobby',x0:-108,x1:-44,z0:-28,z1:28},{n:'field',x0:20,x1:100,z0:-80,z1:80},{n:'hall',x0:-40,x1:14,z0:-96,z1:-44},
