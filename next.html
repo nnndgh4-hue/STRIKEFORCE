@@ -5864,7 +5864,7 @@ function crBtShow(){if(!crBt){crBt=document.createElement('div');crBt.id='crbt';
 {const _i=mfInit;mfInit=function(){_i.apply(this,arguments);try{if(MFS&&!MFS.__h){MFS.__h=1;Object.defineProperty(MFS,'visible',{get:()=>false,set(){}})}}catch(e){}}}
 /* ---- build label: shows which copy is running, whether the server is the new one, and any error ---- */
 try{const bl=document.createElement('div');bl.id='bldlab';bl.style.cssText='position:fixed;left:6px;bottom:4px;z-index:9999;font:800 10px sans-serif;letter-spacing:.08em;color:#fffc;background:#000b;padding:2px 6px;border-radius:4px;pointer-events:none;max-width:92vw';document.body.appendChild(bl);
- let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='SQUID FINAL STAGE · BUILD 141 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
+ let sv0='SERVER: checking',er='';const up=()=>{bl.innerHTML='SQUID · BUILD 142 · '+sv0+(er?'<br><span style="color:#ff8a8a">ERROR: '+er+'</span>':'')};up();
  addEventListener('error',e=>{if(!er){er=String(e.message||'').slice(0,90);up()}});addEventListener('unhandledrejection',e=>{});
  const chk=async()=>{try{const r=await acall('GET','/api/rank/top');sv0=(r&&r.ok&&r.j)?'SERVER: NEW ✓':(r&&r.j?'SERVER: OLD (upload server.js + redeploy)':'SERVER: NOT REACHABLE (waking up? wait 1 min)')}catch(e){sv0='SERVER: NOT REACHABLE'}up()};setTimeout(chk,2500);setInterval(chk,60000)}catch(e){}
 /* ---- admin: give points and levels (for players whose progress did not transfer) ---- */
@@ -6099,15 +6099,15 @@ MD.sq={n:'SQUID GAME',d:'The dormitory, the red light field and the balcony.',gc
  pve(){SQ.pn=[];
   Perim(130,100,['#c9bda4','conc'],14);
   /* ---------- LOBBY (x -124..-44, z -34..34): walls, roof, bunks, stage, the big screen ---------- */
-  const LX0=-124,LX1=-44,LZ0=-34,LZ1=34,T=.6;
+  const LX0=-108,LX1=-44,LZ0=-28,LZ1=28,T=.6;
   Bn(LX0,LZ0,LX1,LZ1,0,.05,SQFL);
   B(LX0,LZ0-T,LX1,LZ0,0,9,SQW1,{cat:'w'});B(LX0,LZ1,LX1,LZ1+T,0,9,SQW1,{cat:'w'});B(LX0-T,LZ0-T,LX0,LZ1+T,0,9,SQW1,{cat:'w'});B(LX1,LZ0-T,LX1+T,LZ1+T,0,9,SQW1,{cat:'w'});
   B(LX0-T,LZ0-T,LX1+T,LZ1+T,9,9.5,['#5a6a60','panel'],{cat:'d'});
-  for(let x=-116;x<-60;x+=10){Bn(x-.3,LZ0,x+.3,LZ1,8.4,9,SQDK)}
-  for(let x=-112;x<=-64;x+=16)for(const z of[-24,0,24])Be(x-1.2,z-.4,x+1.2,z+.4,8.3,8.4,'#fff3c8');
+  for(let x=-100;x<-60;x+=10){Bn(x-.3,LZ0,x+.3,LZ1,8.4,9,SQDK)}
+  for(let x=-98;x<=-64;x+=16)for(const z of[-18,0,18])Be(x-1.2,z-.4,x+1.2,z+.4,8.3,8.4,'#fff3c8');
   /* bunk beds: two long rows against the north and south walls, plus two blocks in the middle */
-  for(let i=0;i<11;i++){sqBunk(-120+i*4.8,LZ0+1.4,0);sqBunk(-120+i*4.8,LZ1-1.4,0)}
-  for(let i=0;i<5;i++){sqBunk(-110+i*5,-16,0);sqBunk(-110+i*5,16,0)}
+  for(let i=0;i<9;i++){sqBunk(-104+i*4.8,LZ0+1.4,0);sqBunk(-104+i*4.8,LZ1-1.4,0)}
+  for(let i=0;i<4;i++){sqBunk(-100+i*5,-13,0);sqBunk(-100+i*5,13,0)}
   /* the stage (east end) with steps and the wall screen */
   B(-60,-12,-44.6,12,0,1.1,['#3a2a22','wood'],{cat:'c'});B(-64,-4,-60,4,0,.55,['#3a2a22','wood'],{cat:'c'});
   Bn(-60,-12,-44.6,12,1.1,1.14,['#ed1b76','panel']);
@@ -6116,7 +6116,7 @@ MD.sq={n:'SQUID GAME',d:'The dormitory, the red light field and the balcony.',gc
   Cy(-52,-6,2.2,1.14,1.18,['#ed1b76','panel'],{nc:1,n:20});Cy(-52,-6,1.7,1.18,1.22,['#3a2a22','wood'],{nc:1,n:20});
   Bn(-52+(-2.2),4,-52+2.2,8.4,1.14,1.18,['#ed1b76','panel']);Bn(-52-1.7,4.5,-52+1.7,7.9,1.18,1.22,['#3a2a22','wood']);
   /* a couple of tables at the west end so it feels lived in */
-  B(-122,-6,-119,6,0,.9,SQWD,{cat:'c'});
+  B(-106,-6,-103.5,6,0,.9,SQWD,{cat:'c'});
   /* ---------- RED LIGHT FIELD (x 20..100, z -80..80) ---------- */
   Bn(20,-80,100,80,0,.04,SQSAND);
   B(19,-80,20,80,0,16,SQW2,{cat:'w'});B(20,79,100,80,0,16,SQW2,{cat:'w'});B(20,-81,100,-80,0,16,SQW3,{cat:'w'});B(100,-80,101,80,0,4.5,SQW3,{cat:'w'});
@@ -6132,7 +6132,7 @@ MD.sq={n:'SQUID GAME',d:'The dormitory, the red light field and the balcony.',gc
   /* floodlights along the walls */
   for(let z=-60;z<=60;z+=30){Lp(22,z,0,10,'#fff3c8')}
   /* ---------- the BALCONY over the east wall, for people who are out ---------- */
-  B(100,-70,116,70,5.4,6,['#2a2f33','metal'],{cat:'c'});B(114,-70,116,70,6,7.1,['#3a4a52','panel'],{cat:'l'});B(100,-70,116,-68,6,7.1,['#3a4a52','panel'],{cat:'l'});B(100,68,116,70,6,7.1,['#3a4a52','panel'],{cat:'l'});
+  B(100,-70,116,70,5.4,6,['#2a2f33','metal'],{cat:'c'});B(114,-70,116,70,6,8.8,['#3a4a52','panel'],{cat:'l'});B(100,-70,116,-68,6,8.8,['#3a4a52','panel'],{cat:'l'});B(100,68,116,70,6,8.8,['#3a4a52','panel'],{cat:'l'});B(100,-70,101,70,6,8.8,['#3a4a52','panel'],{cat:'l'});
   [-60,-30,0,30,60].forEach(z=>Cy(108,z,.4,0,5.4,SQDK,{n:8,cat:'c'}));
   Bn(100,-70,116,70,6,6.03,'#4a5a62');
   SQ.spawnL=[-84,0];SQ.spawnF=[60,74];SQ.spawnB=[108,0];
@@ -6164,11 +6164,11 @@ const sqDesk=(x,z)=>{B(x-1.1,z-.45,x+1.1,z+.45,0,.85,['#b89560','wood'],{cat:'c'
  B(-38,52,-26,68,13.4,14,['#3a3f45','metal'],{cat:'c'});B(-8,52,4,68,13.4,14,['#3a3f45','metal'],{cat:'c'});
  [[-37,53],[-27,53],[-37,67],[-27,67],[-7,53],[3,53],[-7,67],[3,67]].forEach(p=>Cy(p[0],p[1],.5,0,13.4,['#2a2f33','metal'],{n:8,cat:'c'}));
  Bn(-38,52,-26,68,14,14.05,['#ed1b76','panel']);Bn(-8,52,4,68,14,14.05,['#0b5a55','panel']);
- [[-38,52,-26,52.4],[-38,67.6,-26,68],[-38.4,52,-38,68],[-8,52,4,52.4],[-8,67.6,4,68],[3.6,52,4,68]].forEach(r=>B(r[0],r[1],r[2],r[3],14,15,['#2a2f33','metal'],{cat:'l'}));
+ [[-38,52,-26,52.4],[-38,67.6,-26,68],[-38.4,52,-38,68],[-8,52,4,52.4],[-8,67.6,4,68],[3.6,52,4,68]].forEach(r=>B(r[0],r[1],r[2],r[3],14,16.6,['#2a2f33','metal'],{cat:'l'}));
  Bn(-26,59.8,-8,60.2,15.1,15.4,['#c8a46a','wood']);Bn(-17.2,52,-16.8,68,14,14.02,'#ffffff');
  {const mk=new THREE.Mesh(new THREE.BoxGeometry(.7,1.6,.7),new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0x553300}));mk.position.set(-17,16.2,60);sc.add(mk);SQ.rope=mk}
  /* the viewing platform, lower, for free passes and the admin */
- B(-30,76,0,90,5.4,6,['#2a2f33','metal'],{cat:'c'});B(-30,89.6,0,90,6,7.1,['#3a4a52','panel'],{cat:'l'});B(-30,76,-29.6,90,6,7.1,['#3a4a52','panel'],{cat:'l'});B(-.4,76,0,90,6,7.1,['#3a4a52','panel'],{cat:'l'});
+ B(-30,76,0,90,5.4,6,['#2a2f33','metal'],{cat:'c'});B(-30,89.6,0,90,6,8.8,['#3a4a52','panel'],{cat:'l'});B(-30,76,-29.6,90,6,8.8,['#3a4a52','panel'],{cat:'l'});B(-.4,76,0,90,6,8.8,['#3a4a52','panel'],{cat:'l'});
  [[-28,78],[-2,78],[-28,88],[-2,88]].forEach(p=>Cy(p[0],p[1],.5,0,5.4,['#2a2f33','metal'],{n:8,cat:'c'}));
  Lp(-20,74,0,10,'#fff3c8');Lp(0,74,0,10,'#fff3c8');
 }}
@@ -6213,6 +6213,70 @@ SQ.seats=[];SQ.foods=[];
    for(let k=0;k<24;k++){const x=-111+k*2.45;SQ.seats.push([x,tz+side*2.4,side<0?Math.PI:0]);
     Bn(x-.45,tz+side*.55-.35,x+.45,tz+side*.55+.35,1,1.05,'#f2efe6');Bn(x-.2,tz+side*.55-.2,x+.2,tz+side*.55+.2,1.05,1.3,FC[(k+(side>0?1:0))%4]);Bn(x+.5,tz+side*.9-.15,x+.75,tz+side*.9+.15,1,1.35,'#d8d8d0');SQ.foods.push([x,tz+side*.55])}}}
  Lp(X0+2,-66,0,7,'#ffe2a0');Lp(X1-2,-66,0,7,'#ffe2a0');Lp(X0+2,-90,0,7,'#ffe2a0');Lp(X1-2,-90,0,7,'#ffe2a0');
+}}
+/* SQUID GAME · map polish: the giant doll, guard BOTS that patrol every map, extra decoration, rails and walls so nobody can get out */
+SQ.bots=[];SQ.doll=null;
+function sqBot(x,z,path,o){o=o||{};const g=new THREE.Group(),M=(geo,col,px,py,pz,par)=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:.6}));m.position.set(px,py,pz);(par||g).add(m);return m};
+ const PK=o.col||0xed1b76;M(new THREE.BoxGeometry(.7,.95,.4),PK,0,1.35,0);
+ const lL=new THREE.Group(),lR=new THREE.Group();lL.position.set(-.2,.9,0);lR.position.set(.2,.9,0);g.add(lL);g.add(lR);M(new THREE.BoxGeometry(.28,.9,.28),PK,0,-.45,0,lL);M(new THREE.BoxGeometry(.28,.9,.28),PK,0,-.45,0,lR);
+ M(new THREE.BoxGeometry(.24,.8,.24),PK,-.5,1.3,0);const arm=new THREE.Group();arm.position.set(.5,1.7,0);g.add(arm);M(new THREE.BoxGeometry(.24,.8,.24),PK,0,-.4,0,arm);M(new THREE.BoxGeometry(.1,.1,.7),0x111111,0,-.75,.3,arm);
+ const hd=new THREE.Group();hd.position.y=2.15;g.add(hd);M(new THREE.SphereGeometry(.3,12,10),0x15181c,0,0,0,hd);const mk=M(new THREE.BoxGeometry(.3,.3,.04),0xffffff,0,0,.28,hd);if(o.shape===0){mk.geometry=new THREE.CylinderGeometry(.14,.14,.04,16);mk.rotation.x=Math.PI/2}
+ g.position.set(x,o.y||0,z);sc.add(g);const b={g,arm,hd,lL,lR,x,z,y:o.y||0,path:path||[[x,z]],pi:0,dir:1,sp:o.sp||1.3,ph:Math.random()*6,aim:0,home:[x,z],face:o.face==null?0:o.face};g.rotation.y=b.face;SQ.bots.push(b);return b}
+function sqBotsClear(){SQ.bots.forEach(b=>{try{sc.remove(b.g)}catch(e){}});SQ.bots=[]}
+let sqBotT=performance.now();
+setInterval(()=>{if(!SQ.on||state!=='play'||!SQ.bots.length)return;const now=performance.now(),dt=Math.min(.1,(now-sqBotT)/1000);sqBotT=now;
+ const ppl=[];try{ppl.push([P.x,P.z,P.y]);for(const id in MP.pl){const q=MP.pl[id];if(q&&q.init&&q.y>-50)ppl.push([q.x,q.z,q.y])}}catch(e){}
+ for(const b of SQ.bots){if(b.aim>now){continue}if(b.armUp){b.arm.rotation.x=0;b.armUp=0}
+  /* look at the nearest person, otherwise walk along the patrol path */
+  let near=null,nd=14*14;for(const p of ppl){if(Math.abs(p[2]-b.y)>6)continue;const d=(p[0]-b.x)*(p[0]-b.x)+(p[1]-b.z)*(p[1]-b.z);if(d<nd){nd=d;near=p}}
+  const pth=b.path;let mv=0;if(pth.length>1){const t=pth[b.pi];const dx=t[0]-b.x,dz=t[1]-b.z,d=Math.hypot(dx,dz);if(d<.3){b.pi+=b.dir;if(b.pi>=pth.length||b.pi<0){b.dir*=-1;b.pi+=b.dir*2}}else{const st=Math.min(d,b.sp*dt);b.x+=dx/d*st;b.z+=dz/d*st;mv=1;b.want=Math.atan2(dx,dz)}}
+  b.g.position.x=b.x;b.g.position.z=b.z;
+  if(mv){b.ph+=dt*7;b.lL.rotation.x=Math.sin(b.ph)*.6;b.lR.rotation.x=-Math.sin(b.ph)*.6;b.g.rotation.y+=(((b.want-b.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*5)}else{b.lL.rotation.x*=.8;b.lR.rotation.x*=.8}
+  if(near){const want=Math.atan2(near[0]-b.x,near[1]-b.z)-b.g.rotation.y;b.hd.rotation.y+=(((want+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*4)*.8;b.hd.rotation.y=Math.max(-1.2,Math.min(1.2,b.hd.rotation.y))}else b.hd.rotation.y*=.9}
+ /* the giant doll turns its head: away on green, towards the players on red */
+ if(SQ.doll){const D=SQ.doll,want=(SQ.rd===1&&SQ.ph==='play'&&SQ.light==='r')?0:Math.PI;D.head.rotation.y+=(want-D.head.rotation.y)*Math.min(1,dt*(want===0?9:5))}},40);
+/* a guard looks at the spot and shoots: the nearest three guards raise their arm */
+sqGuardShot=function(x,z){try{const gs=SQ.bots.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,3);const now=performance.now();gs.forEach(o=>{o.g.rotation.y=Math.atan2(x-o.x,z-o.z);o.hd.rotation.y=0;o.arm.rotation.x=-1.45;o.armUp=1;o.aim=now+1100})}catch(e){}};
+{const _p=MD.sq.pve;MD.sq.pve=function(){_p.apply(this,arguments);
+ sqBotsClear();try{SQ.guards.forEach(o=>sc.remove(o.g))}catch(e){}SQ.guards=[];
+ /* ---------- the giant DOLL at the finish line ---------- */
+ {const g=new THREE.Group(),M=(geo,col,px,py,pz,par)=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:.7}));m.position.set(px,py,pz);(par||g).add(m);return m};
+  M(new THREE.CylinderGeometry(.9,2.3,5.2,20),0xf08a1a,0,2.6,0);M(new THREE.CylinderGeometry(.95,.95,1.6,16),0xf5d6b0,0,5.9,0);M(new THREE.BoxGeometry(2.2,.3,1.4),0xffffff,0,5.3,.1);
+  M(new THREE.BoxGeometry(.5,2.4,.5),0xf5d6b0,-1.3,4.3,.2);M(new THREE.BoxGeometry(.5,2.4,.5),0xf5d6b0,1.3,4.3,.2);
+  const head=new THREE.Group();head.position.set(0,7.3,0);g.add(head);M(new THREE.SphereGeometry(1.35,20,16),0xf5d6b0,0,0,0,head);M(new THREE.SphereGeometry(1.42,20,12,0,Math.PI*2,0,Math.PI*.55),0x16110c,0,.1,-.05,head);
+  M(new THREE.SphereGeometry(.55,12,10),0x16110c,-1.45,-.2,-.1,head);M(new THREE.SphereGeometry(.55,12,10),0x16110c,1.45,-.2,-.1,head);
+  M(new THREE.SphereGeometry(.17,10,8),0x111111,-.5,.1,1.25,head);M(new THREE.SphereGeometry(.17,10,8),0x111111,.5,.1,1.25,head);M(new THREE.BoxGeometry(.5,.12,.1),0xc0392b,0,-.55,1.28,head);M(new THREE.SphereGeometry(.2,8,6),0xe9967a,-.8,-.25,1.15,head);M(new THREE.SphereGeometry(.2,8,6),0xe9967a,.8,-.25,1.15,head);
+  g.position.set(60,0,-70);g.rotation.y=0;sc.add(g);head.rotation.y=Math.PI;SQ.doll={g,head};B(58.2,-72,61.8,-68,0,3,['#f08a1a','panel'],{cat:'c',nc:1})}
+ /* ---------- more life on the red light field ---------- */
+ for(let k=0;k<8;k++){const x=26+k*10;Bn(x,69.5,x+4,70.1,.04,.08,'#ffd23a')}
+ B(20,64,21,72,0,5,['#ffffff','panel'],{nc:1});Be(20.1,66,20.9,70,4,4.8,'#ff4a8a');B(99,64,100,72,0,5,['#ffffff','panel'],{nc:1});
+ [[22,-64],[98,-64],[22,64],[98,64],[22,0],[98,0]].forEach(p=>{Lp(p[0],p[1],0,12,'#ffe9b0')});
+ for(let k=0;k<5;k++){const x=30+k*16;Bn(x,79.3,x+8,79.4,3,12,[['#f2a46a','panel'],['#6fb8d8','panel'],['#ffd23a','panel'],['#ed1b76','panel'],['#7d9484','panel']][k])}
+ /* rails: the viewing platform is closed on its fourth side too */
+ B(-30,75.6,0,76,6,8.8,['#3a4a52','panel'],{cat:'l'});
+ /* the tug of war arena gets walls, a yellow glow and big symbols so nobody can leave it */
+ B(-44,43.4,16,44,0,22,['#14181c','panel'],{cat:'w'});B(-44.6,43.4,-44,100.6,0,22,['#14181c','panel'],{cat:'w'});B(16,43.4,16.6,100.6,0,22,['#14181c','panel'],{cat:'w'});B(-44,100,16,100.6,0,22,['#14181c','panel'],{cat:'w'});
+ B(-44.6,43.4,16.6,100.6,22,22.5,['#14181c','panel'],{cat:'d'});
+ for(let k=0;k<4;k++){Be(-43.9,46+k*15,-43.8,48+k*15,2,20,'#ffd23a');Be(15.8,46+k*15,15.9,48+k*15,2,20,'#ffd23a')}
+ Be(-44,99.4,16,99.5,10,11,'#ffd23a');Be(-44,44.1,16,44.2,10,11,'#ffd23a');
+ Cy(-30,99.3,3,5,5.1,['#ed1b76','panel'],{nc:1,n:24});Bn(-8,99.3,-2,99.5,5,11,['#ffd23a','panel']);Bn(6,99.3,12,99.5,5,11,['#0b8a80','panel']);
+ [[-40,50],[-40,94],[12,50],[12,94]].forEach(p=>Lp(p[0],p[1],0,18,'#ffe08a'));
+ /* honeycomb hall: pillars and a string of lights */
+ for(let z=-90;z<=-50;z+=20)for(const x of[-37,11])Cy(x,z,.45,0,9,['#c9a97a','wood'],{n:10,cat:'c'});
+ /* ---------- guard BOTS: they walk their beat and watch the players ---------- */
+ const G=(x,z,path,o)=>sqBot(x,z,path,o);
+ /* lobby (two by the stage) */
+ G(-72,-20,[[-72,-20],[-72,20]],{shape:1,sp:1});G(-82,22,[[-82,22],[-82,-22]],{shape:2,sp:1,col:0x0b8a80});
+ /* red light field: the lines of guards along both walls and the finish */
+ [[24,-50,24,50,0],[24,40,24,-40,1],[96,-50,96,50,2],[96,40,96,-40,0]].forEach(p=>G(p[0],p[1],[[p[0],p[1]],[p[2],p[3]]],{shape:p[4],sp:1.1,face:p[0]<60?Math.PI/2:-Math.PI/2}));
+ [[30,-66,90,-66],[90,-70,30,-70]].forEach((p,i)=>G(p[0],p[1],[[p[0],p[1]],[p[2],p[3]]],{shape:i,sp:1.6,face:0}));
+ /* honeycomb hall */
+ [[-34,-94,10,-94],[-20,-94,-34,-94],[-6,-94,8,-94],[8,-94,-6,-94],[-38,-92,-38,-48],[12,-48,12,-92],[-38,-48,-38,-70],[12,-92,12,-70]].forEach((p,i)=>{const b=G(p[0],p[1],[[p[0],p[1]],[p[2],p[3]]],{shape:i%3,sp:.9});SQ.guards.push(b)});
+ SQ.gunH=SQ.guards.map(b=>[b.x,b.z]);
+ /* marbles alley, tug arena floor, dining hall */
+ [[-118,48,-58,48],[-58,96,-118,96],[-120,50,-120,94],[-56,94,-56,50]].forEach((p,i)=>G(p[0],p[1],[[p[0],p[1]],[p[2],p[3]]],{shape:i%3,sp:1}));
+ [[-42,46,14,46],[14,98,-42,98]].forEach((p,i)=>G(p[0],p[1],[[p[0],p[1]],[p[2],p[3]]],{shape:i,sp:1.2}));
+ [[-120,-96,-52,-96],[-52,-48,-120,-48],[-120,-94,-120,-50],[-50,-50,-50,-94]].forEach((p,i)=>G(p[0],p[1],[[p[0],p[1]],[p[2],p[3]]],{shape:i%3,sp:.9}));
 }}
 /* =====================================================================
    SQUID GAME · client: joining, uniforms and numbers, the host panel, results, round 1 (red light, green light).
@@ -6427,7 +6491,7 @@ function hcMove(e){if(!HC.down||HC.state!=='go')return;const[x,y]=hcPt(e);HC.px=
  hcDraw()}
 function hcFail(){HC.state='fail';HC.down=0;sqBanner('IT CRACKED!','#ff3030',2400);sqBeep(120,.4,'sawtooth',.3);const b=$('sqbeg');if(b)b.style.display='flex';let n=4;sqHc.querySelector('.hn').textContent='THE GUARD IS AIMING... '+n;clearInterval(HC.cd);HC.cd=setInterval(()=>{n--;sqHc.querySelector('.hn').textContent='THE GUARD IS AIMING... '+Math.max(0,n);if(n<=0){clearInterval(HC.cd);sqSend({a:'die',w:'crack'});setTimeout(hcClose,400)}},900);hcDraw()}
 hcC.addEventListener('pointerdown',e=>{if(HC.state!=='go')return;HC.down=1;HC.last=performance.now();try{hcC.setPointerCapture(e.pointerId)}catch(x){}hcMove(e)});
-hcC.addEventListener('pointermove',hcMove);['pointerup','pointercancel','pointerleave'].forEach(ev=>hcC.addEventListener(ev,()=>{HC.down=0;hcDraw()}));
+hcC.addEventListener('pointermove',hcMove);['pointerup','pointercancel'].forEach(ev=>hcC.addEventListener(ev,()=>{HC.down=0;hcDraw()}));
 sqHc.addEventListener('click',e=>{if(e.target.id==='sqbeg'){sqSend({a:'beg'});e.target.style.display='none';sqBanner('YOU BEG...','#ffd400',1800)}});
 ['keydown','keyup'].forEach(ev=>sqHc.addEventListener(ev,e=>e.stopPropagation()));
 /* ---------- tug of war ---------- */
@@ -6610,6 +6674,29 @@ function pigShow(m){let c='';for(let k=0;k<22;k++){const a=Math.random()*6.28,r=
  return r}}
 window.__sq4={EAT,FT,ftStart,ftStop,eatOpen,pzOpen,pigShow};
 
+/* SQUID GAME · keeping everybody where they belong: zone boxes (nobody leaves a map or jumps off a viewing area), and catching up anyone whose round start was missed */
+const SQREG=[
+ {n:'lobby',x0:-108,x1:-44,z0:-28,z1:28},{n:'field',x0:20,x1:100,z0:-80,z1:80},{n:'bal',x0:100,x1:116,z0:-70,z1:70,y0:5},{n:'hall',x0:-40,x1:14,z0:-96,z1:-44},
+ {n:'tugA',x0:-38,x1:-26,z0:52,z1:68,y0:12},{n:'tugB',x0:-8,x1:4,z0:52,z1:68,y0:12},{n:'gap',x0:-26,x1:-8,z0:46,z1:98},{n:'view',x0:-30,x1:0,z0:76,z1:90,y0:4},
+ {n:'mb',x0:-122,x1:-54,z0:46,z1:98},{n:'dine',x0:-122,x1:-50,z0:-98,z1:-46},{n:'gl',x0:-70,x1:70,z0:-4.5,z1:4.5,y0:10}];
+function sqRegOf(x,y,z){let best=null,ba=1e9;for(const r of SQREG){let a=(r.x1-r.x0)*(r.z1-r.z0),x0=r.x0,x1=r.x1;if(r.n==='gl'&&typeof SGL!=='undefined'&&SGL.on){x0=SGL.x0-1;x1=SGL.xe+11}else if(r.n==='gl')continue;
+  if(x>=x0-.2&&x<=x1+.2&&z>=r.z0-.2&&z<=r.z1+.2&&(r.y0==null||y>=r.y0-1)&&a<ba){ba=a;best=Object.assign({},r,{x0,x1})}}return best}
+{const _tp=sqTp;sqTp=function(x,y,z,yaw){_tp.apply(this,arguments);SQ.box=sqRegOf(x,y,z);SQ.good=[x,y,z]}}
+function sqClamp(){if(!SQ.on||state!=='play'||!SQ.box||sqIsAdm()||SQ.st!=='alive'||SQ.spec)return;const b=SQ.box,m=.15;
+ if(SQ.zone==='hold')return;
+ if(P.x<b.x0+m||P.x>b.x1-m||P.z<b.z0+m||P.z>b.z1-m){const g=SQ.good||[(b.x0+b.x1)/2,0,(b.z0+b.z1)/2];P.x=Math.max(b.x0+.4,Math.min(b.x1-.4,g[0]));P.z=Math.max(b.z0+.4,Math.min(b.z1-.4,g[2]));P.vx=P.vz=0;if(b.y0!=null&&P.y<b.y0-3){P.y=g[1]+.3;P.vy=0}return}
+ if(b.y0!=null&&b.n!=='gl'&&P.y<b.y0-4){const g=SQ.good||[0,b.y0+.5,0];P.x=g[0];P.y=g[1]+.3;P.z=g[2];P.vx=P.vz=P.vy=0;return}
+ if(P.ground)SQ.good=[P.x,P.y,P.z]}
+{const _m=mfUpd;mfUpd=function(){_m();try{sqClamp()}catch(e){}}}
+/* a round started and this player did not get the event (late connection, reload): place them from the state message */
+function sqCatch(m){if(!m||!m.ri||!m.on)return;const key=m.ri.k+':'+(SQ.joinAt|0);if(SQ.placedK===key)return;SQ.placedK=key;if(!(SQ.st==='alive'||sqIsAdm()))return;SQ.rd=m.rd;
+ try{if(m.rd===1)sqPlace('field');else if(typeof sqRound2==='function')sqRound2(m.ri);else return}catch(e){console.error('catch',e)}
+ if(m.ph==='play'){SQ.goAt=performance.now();try{sqInt.style.display='none'}catch(e){}try{if(m.rd>1)sqGo2(m)}catch(e){console.error(e)}}}
+{const _st=sqState;sqState=function(m){const r=_st.apply(this,arguments);try{sqCatch(m)}catch(e){console.error(e)}return r}}
+{const _e=sqEvent;sqEvent=function(m){
+ if(m.e==='rd'){SQ.placedK=m.k+':'+(SQ.joinAt|0)}
+ if(m.e==='out'&&SQ.rd===1){const w=sqWhere(m.no);if(w)sqGuardShot(w.x,w.z)}
+ return _e.apply(this,arguments)}}
 /* ===== V111: new home page. A layer on top of the old menu: every button here presses the real old button or opens the real old panel, so shop, skins, cases, keybinds, daily rewards, accounts, online and admin tools all stay exactly as they were. ===== */
 {
 const NHM=['arena','dock','metro','neon','frost','outpost'];
