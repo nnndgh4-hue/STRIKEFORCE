@@ -7678,7 +7678,7 @@ addEventListener('pointerup',()=>{if(HGM.spec)HGM.spec.drag=0},true);
 {const _r=R.render.bind(R);R.render=function(s,c){try{hgSpecCam()}catch(e){}return _r(s,c)}}
 function hgSpecCam(){const s=HGM.spec;if(!(HGM.on&&HGM.map&&s&&s.on))return;const b=s.b;if(!b||b.dead){hgSpecNext(1);return}
  if(s.last){const dx=b.x-s.last[0],dz=b.z-s.last[1];if(dx*dx+dz*dz>.0004){const a=Math.atan2(dx,dz);let d=a-s.fa;if(isNaN(d))d=0;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.fa=(s.fa||0)+d*.03}}else s.fa=b.yaw||0;s.last=[b.x,b.z];
- const a=(s.fa||0)+s.ang,D=4.6,tx=b.x-Math.sin(a)*D,tz=b.z-Math.cos(a)*D,ty=Math.max(hgG(tx,tz)+.9,b.y+2.1);cam.position.set(tx,ty,tz);cam.lookAt(b.x,b.y+1.2,b.z);try{cam.updateMatrixWorld()}catch(e){}}
+ const a=(s.fa||0)+s.ang,D=4.6,tx=b.x-Math.sin(a)*D,tz=b.z-Math.cos(a)*D,ty=Math.max(hgG(tx,tz)+.9,b.y+2.1);cam.position.set(tx,ty,tz);cam.lookAt(b.x,b.y+3.1,b.z);try{cam.updateMatrixWorld()}catch(e){}}
 function hgSpecHud(){const s=HGM.spec;if(!(s&&s.on))return;const b=s.b;if(!b)return;const hp=Math.max(0,b.hp);
  hgSp.querySelector('.nm').textContent=b.name+'  ·  DISTRICT '+b.dist;hgSp.querySelector('.info').textContent=(b.wep||b.held||'EMPTY-HANDED').toString().toUpperCase();
  $('hgsh').style.width=Math.min(100,hp/5)+'%';$('hgsht').textContent=Math.round(hp);$('hgsu').style.width=Math.max(0,b.hun)+'%';$('hgsut').textContent=Math.round(Math.max(0,b.hun));$('hgsw').style.width=Math.max(0,b.thi)+'%';$('hgswt').textContent=Math.round(Math.max(0,b.thi));
@@ -7962,14 +7962,28 @@ function hgNetOpen(join,onmsg,onclose){if(!AX.tok||!acApi()){toast('LOG IN FIRST
 const hgSend=o=>{try{HGN.ws&&HGN.ws.readyState===1&&HGN.ws.send(JSON.stringify(o))}catch(e){}};
 const r1=v=>Math.round(v*10)/10;
 /* ---- host: play online, publish the arena ---- */
-function hgHostOnline(){if(!AX.tok){toast('LOG IN TO PLAY ONLINE');return}
- hgNetOpen({hg:1},m=>{
-  if(m.t==='err'){toast(String(m.m||'CANNOT START').toUpperCase());hgNetClose();return}
-  if(m.t==='w'&&m.id>0&&!HGM.on){HGN.mode='host';HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.net=1;toast('ONLINE: SPECTATORS CAN WATCH AND SPONSOR YOU');return}
-  if(m.t==='hg'&&HGN.mode==='host'&&HGM.on){
+const hgLb=hgDiv('hglb');hgLb.style.cssText='position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,.88);color:#fff;font:700 13px Inter,sans-serif';
+function hgLbShow(){hgLb.style.display='flex';hgLbUpd({pl:[],v:0,need:1})}
+function hgLbHide(){hgLb.style.display='none'}
+function hgLbUpd(m){const me=(m.pl||[]).find(p=>p.id===HGN.pid),voted=me&&me.v;
+ hgLb.innerHTML='<div style="background:#10151c;border:1px solid #f2d98a;border-radius:14px;padding:18px 20px;min-width:min(340px,92vw);max-width:94vw;max-height:88vh;overflow:auto;text-align:center"><div style="font:900 18px Inter,sans-serif;color:#f2d98a;letter-spacing:.12em">HUNGER GAMES · WAITING AREA</div><div style="opacity:.8;margin:6px 0 10px;font-size:12px">The match starts when half of the tributes vote to start. One random tribute plays, everyone else watches live and can sponsor.</div><div style="text-align:left;margin:8px 0">'+(m.pl||[]).map(p=>'<div style="padding:5px 8px;border-bottom:1px solid #222;display:flex;justify-content:space-between"><span>'+String(p.n).replace(/[<>&]/g,'')+(p.id===HGN.pid?' (YOU)':'')+'</span><span style="color:'+(p.v?'#6fe08a':'#888')+'">'+(p.v?'READY':'WAITING')+'</span></div>').join('')+'</div><div style="margin:8px 0;color:#f2d98a">'+(m.v||0)+' / '+(m.need||1)+' VOTES NEEDED</div><button id="hglv" style="padding:12px 20px;margin:4px;border-radius:9px;border:0;background:'+(voted?'#555':'#2e9e4d')+';color:#fff;font:900 14px Inter,sans-serif;touch-action:manipulation">'+(voted?'CANCEL VOTE':'VOTE TO START')+'</button><button id="hgll" style="padding:12px 20px;margin:4px;border-radius:9px;border:0;background:#a33;color:#fff;font:900 14px Inter,sans-serif;touch-action:manipulation">LEAVE</button></div>';
+ $('hglv').onclick=()=>hgSend({t:'hg',a:'vote',v:voted?0:1});$('hgll').onclick=()=>{hgNetClose();hgLbHide()}}
+function hgOnlineMsg(m,spec){
+ if(m.t==='err'){toast(String(m.m||'CANNOT JOIN').toUpperCase());const v=HGM.view;hgNetClose();hgLbHide();if(v)hgViewEnd();return}
+ if(m.t==='w'){if(HGN.started)return;if(spec){HGN.started=1;hgViewBegin((m.pl&&m.pl[0]&&m.pl[0].n)||'TRIBUTE 24')}else{HGN.pid=m.id;hgLbShow()}return}
+ if(m.t!=='hg')return;
+ if(m.a==='lobby'){if(!HGN.started)hgLbUpd(m);return}
+ if(m.a==='go'&&!HGN.started){HGN.started=1;hgLbHide();if(m.host===HGN.pid){HGN.mode='host';HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.net=1;toast('YOU PLAY: THE OTHERS WATCH AND CAN SPONSOR YOU')}else hgViewBegin(m.hn||'TRIBUTE 24');return}
+ if(HGN.mode==='host'&&HGM.on){
    if(m.a==='spon'){const it=HGIT[m.item];if(!it)return;const bi=m.bi|0;if(bi===23||!HGM.bots[bi]||HGM.bots[bi].dead){if(P.alive)hgDrop(P.x+(Math.random()-.5)*3,P.z+(Math.random()-.5)*3,[[m.item,1]],true);toast((m.from||'A SPECTATOR').toUpperCase()+' SPONSORED YOU')}else{const b=HGM.bots[bi];hgDrop(b.x+(Math.random()-.5)*3,b.z+(Math.random()-.5)*3,[[m.item,1]],false,b);toast((m.from||'A SPECTATOR').toUpperCase()+' SPONSORED '+b.name)}}
-   else if(m.a==='sup'){const b=HGM.bots[m.bi|0],tx=b?b.x:P.x,tz=b?b.z:P.z,a=Math.random()*6.283,r=12+Math.random()*14;hgDrop(tx+Math.cos(a)*r,tz+Math.sin(a)*r,[['medkit',1],['water',2],['bread',2],[['sword','axe','spear','bow','hammer','shield'][(Math.random()*6)|0],1]],false);toast('A SPECTATOR SENT A SUPPLY PARACHUTE')}}
- },()=>{if(HGM.on&&HGN.mode==='host'){toast('DISCONNECTED FROM THE SERVER — THE GAME CONTINUES OFFLINE');HGM.net=0;HGN.mode=''}})}
+   else if(m.a==='sup'){const b=HGM.bots[m.bi|0],tx=b?b.x:P.x,tz=b?b.z:P.z,a=Math.random()*6.283,r=12+Math.random()*14;hgDrop(tx+Math.cos(a)*r,tz+Math.sin(a)*r,[['medkit',1],['water',2],['bread',2],[['sword','axe','spear','bow','hammer','shield'][(Math.random()*6)|0],1]],false);toast('A SPECTATOR SENT A SUPPLY PARACHUTE')}
+  return}
+ if(HGM.view){
+  if(m.a==='st'){HGM.vs=m.s;const s=m.s;if(Math.abs(HGM.clock-s.c)>2)HGM.clock=s.c;HGM.zt=s.ze;
+   if(s.o&&!HGM.over){HGM.over=1;toast((s.w==='YOU'?(HGM.bots[23]?HGM.bots[23].name:'THE HOST'):s.w||'SOMEONE')+' IS THE VICTOR')}}
+  else if(m.a==='wait'){toast('SUPPLY DROP READY IN '+m.s+' S')}}}
+function hgHostOnline(){if(!AX.tok){toast('LOG IN TO PLAY ONLINE');return}
+ HGN.started=0;HGN.pid=0;hgNetOpen({hg:1},m=>hgOnlineMsg(m,0),()=>{hgLbHide();if(HGM.on&&HGN.mode==='host'){toast('DISCONNECTED FROM THE SERVER — THE GAME CONTINUES OFFLINE');HGM.net=0;HGN.mode=''}else if(HGM.view){toast('THE MATCH HAS ENDED');hgViewEnd()}})}
 function hgPublish(){if(!HGN.ws||HGN.mode!=='host')return;const wep=b=>b.wep||'';
  hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?'YOU':'',
   b:HGM.bots.map(b=>[r1(b.x),r1(b.y),r1(b.z),Math.round(b.yaw*100)/100,Math.round(b.hp),Math.round(b.hun),Math.round(b.thi),b.dead?1:0,wep(b),b.shield?1:0,b.atkT>0?1:0]),
@@ -7980,16 +7994,10 @@ function hgPublish(){if(!HGN.ws||HGN.mode!=='host')return;const wep=b=>b.wep||''
 /* ---- viewer: watch the arena, sponsor, call supply drops ---- */
 function hgViewEnd(){if(HGM.view){HGM.view=0;try{$('bMenu').onclick()}catch(e){}}}
 function hgViewAddHost(name){const b=hgMkBot(23,1),p=hgPlat(HGM.me);Object.assign(b,{n:23,slot:HGM.me,dist:1,name:(name||'TRIBUTE 24').toUpperCase(),kind:'survivor',x:p[0],z:p[1],y:HGTOP,yaw:0,hp:500,st:'wait',goal:null,gt:0,ph:0,sp:0,thi:100,hun:100,idle:0,dead:false,drink:0,lean:0,isHost:1});b.g.position.set(b.x,b.y,b.z);sc.add(b.g);HGM.bots.push(b)}
+function hgViewBegin(name){HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.view=1;HGM.net=1;HGN.mode='view';HGM.ph='view';P.alive=false;P.prot=1e6;[hgBt,hgBb,hgCt,hgH_,hgU,hgCB].forEach(e=>e.style.display='none');hgS.style.display='block';try{HGM.arms.visible=false}catch(e){}
+ hgViewAddHost(name||'TRIBUTE 24');hgSpecOn();toast('WATCHING THE HUNGER GAMES')}
 function hgViewStart(id){if(!AX.tok){toast('LOG IN FIRST TO WATCH');return}
- let started=0;hgNetOpen({spec:id},m=>{
-  if(m.t==='err'){toast(String(m.m||'CANNOT WATCH').toUpperCase());hgNetClose();return}
-  if(m.t==='w'&&!started){started=1;HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.view=1;HGM.net=1;HGN.mode='view';HGM.ph='view';P.alive=false;P.prot=1e6;[hgBt,hgBb,hgCt,hgH_,hgU,hgCB].forEach(e=>e.style.display='none');hgS.style.display='block';try{HGM.arms.visible=false}catch(e){}
-   const nm=(m.pl&&m.pl[0]&&m.pl[0].n)||'TRIBUTE 24';hgViewAddHost(nm);hgSpecOn();toast('WATCHING THE HUNGER GAMES');return}
-  if(m.t==='hg'&&HGM.view){
-   if(m.a==='st'){HGM.vs=m.s;const s=m.s;if(Math.abs(HGM.clock-s.c)>2)HGM.clock=s.c;HGM.zt=s.ze;
-    if(s.o&&!HGM.over){HGM.over=1;toast((s.w==='YOU'?(HGM.bots[23]?HGM.bots[23].name:'THE HOST'):s.w||'SOMEONE')+' IS THE VICTOR')}}
-   else if(m.a==='wait'){toast('SUPPLY DROP READY IN '+m.s+' S')}}
- },()=>{if(HGM.view){toast('THE MATCH HAS ENDED');hgViewEnd()}})}
+ HGN.started=0;hgNetOpen({spec:id},m=>hgOnlineMsg(m,1),()=>{if(HGM.view){toast('THE MATCH HAS ENDED');hgViewEnd()}})}
 function hgViewBot(b,dt){const s=HGM.vs;if(!s)return;const d=b.n===23?s.me:s.b[b.n];if(!d)return;const k=Math.min(1,dt*7),dx=d[0]-b.x,dz=d[2]-b.z,sp=Math.hypot(dx,dz)/Math.max(dt,.001);
  b.x+=dx*k;b.z+=dz*k;b.y+=(d[1]-b.y)*k;let da=d[3]-b.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));b.yaw+=da*k;b.hp=d[4];b.hun=d[5];b.thi=d[6];
  if(d[7]&&!b.dead){b.dead=true;b.fall=0;b.cv=[0,0];b.bl=0;if(b.wepM){b.wepM.parent&&b.wepM.parent.remove(b.wepM);b.wepM=null}}
@@ -8008,7 +8016,15 @@ function hgViewZone(dt){const s=HGM.vs;if(!s)return;HGM.ze+=(s.ze-HGM.ze)*Math.m
 {const _s=hgSpecSupply;hgSpecSupply=function(){if(!HGM.view)return _s();const sp=HGM.spec,b=sp&&sp.b;if(!b)return;hgSend({t:'hg',a:'sup',bi:b.n});toast('SUPPLY DROP REQUESTED')}}
 /* menu entries */
 {const a=document.createElement('button');a.id='bHgO';a.style.display='none';document.body.appendChild(a);a.onclick=()=>hgHostOnline();
- const w=document.createElement('button');w.id='bHgW';w.style.display='none';document.body.appendChild(w);w.onclick=async()=>{if(!AX.tok||!acApi()){toast('LOG IN FIRST TO WATCH');return}try{const r=await fetch(acApi()+'/api/hg'),j=await r.json();if(j.live&&j.live.length)hgViewStart(j.live[0].id);else toast('NO ONE IS PLAYING THE HUNGER GAMES RIGHT NOW')}catch(e){toast('COULD NOT REACH THE SERVER')}}}
+ const w=document.createElement('button');w.id='bHgW';w.style.display='none';document.body.appendChild(w);w.onclick=()=>hgWatchList()}
+const hgWl=hgDiv('hgwl');hgWl.style.cssText='position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,.88);color:#fff;font:700 13px Inter,sans-serif';
+async function hgWatchList(){if(!AX.tok||!acApi()){toast('LOG IN FIRST TO WATCH');return}
+ hgWl.style.display='flex';const box=t=>{hgWl.innerHTML='<div style="background:#10151c;border:1px solid #f2d98a;border-radius:14px;padding:18px 20px;min-width:min(360px,92vw);max-width:94vw;max-height:88vh;overflow:auto;text-align:center"><div style="font:900 18px Inter,sans-serif;color:#f2d98a;letter-spacing:.12em">WATCH HUNGER GAMES</div>'+t+'<div style="margin-top:10px"><button id="hgwr" style="padding:10px 16px;margin:4px;border-radius:9px;border:0;background:#345;color:#fff;font:900 13px Inter,sans-serif">REFRESH</button><button id="hgwx" style="padding:10px 16px;margin:4px;border-radius:9px;border:0;background:#a33;color:#fff;font:900 13px Inter,sans-serif">CLOSE</button></div></div>';$('hgwr').onclick=hgWatchList;$('hgwx').onclick=()=>{hgWl.style.display='none'}};
+ box('<p style="opacity:.7">Looking for games…</p>');
+ try{const r=await fetch(acApi()+'/api/hg'),j=await r.json(),e=x=>String(x||'').replace(/[<>&]/g,''),lv=j.live||[],lb=j.lobbies||[];
+  box((lv.length?lv.map(g=>'<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px;border-bottom:1px solid #222;text-align:left"><span><b>'+e(g.hn||'TRIBUTE')+'</b> is playing<br><small style="opacity:.7">'+(g.st?g.st.l+' tributes left · ':'')+Math.floor(g.el/60000)+' min · '+g.n+' tribute'+(g.n==1?'':'s')+' · '+g.sp+' watching</small></span><button data-id="'+e(g.id)+'" class="hgwb" style="padding:10px 14px;border-radius:9px;border:0;background:#2e9e4d;color:#fff;font:900 13px Inter,sans-serif">WATCH</button></div>').join(''):'<p style="opacity:.75">No Hunger Games are running right now.</p>')+(lb.length?'<div style="margin-top:10px;opacity:.8">WAITING AREAS: '+lb.map(g=>g.n+' waiting').join(' · ')+'</div><button id="hgwj" style="margin-top:6px;padding:10px 14px;border-radius:9px;border:0;background:#c9a64a;color:#000;font:900 13px Inter,sans-serif">JOIN A WAITING AREA</button>':''));
+  hgWl.querySelectorAll('.hgwb').forEach(b=>b.onclick=()=>{hgWl.style.display='none';hgViewStart(b.dataset.id)});const jb=$('hgwj');if(jb)jb.onclick=()=>{hgWl.style.display='none';hgHostOnline()}}
+ catch(e){box('<p>Could not reach the server.</p>')}}
 
 /* ===== shop and loadout: six new melee weapons for every normal game mode (nothing to do with the Hunger Games) ===== */
 const HGW=[
