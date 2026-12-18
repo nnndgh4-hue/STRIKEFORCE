@@ -7892,13 +7892,14 @@ function hgBotMind(b,dt){if(HGM.ph!=='play')return;b.sayT=Math.max(0,(b.sayT||0)
  if(b.mt<=0){b.mt=.9+Math.random()*.4;b.lootRec=null;const need=!b.wep||!b.shield||b.hp<260||b.hun<30||b.thi<35;if(need&&!b.enemy){let best=null,bd=(b.kind==='scavenger'?34:26);for(const r of HGM.gi){const it=HGIT[r.id];if(!it||r.taken)continue;const want=(!b.wep&&(it.t==='melee'||it.t==='bow'||it.t==='throw'))||(!b.shield&&it.t==='shield')||(it.t==='food'&&(b.hp<260&&r.id==='medkit'||b.hun<30&&(r.id==='bread'||r.id==='apple'||r.id==='survkit')||b.thi<35&&r.id==='water'));if(!want)continue;const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<bd){bd=d;best=r}}b.lootRec=best}}
  if(b.lootRec){const r=b.lootRec;if(HGM.gi.indexOf(r)<0)b.lootRec=null;else{const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<1.5){const it=HGIT[r.id];hgGiRemove(r);b.lootRec=null;if(it.t==='food'){hgBotUse(b,r.id)}else{hgBotEquip(b,r.id);if(it.t!=='shield')hgBotSay(b,'loot')}b.idle=.3}else if(!b.enemy){b.goal=[r.x,r.z];b.why='horn';b.gt=3;b.idle=0}}}
  /* picking a fight */
- const F=HGFIGHT[b.kind]||HGFIGHT.survivor;if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive))){b.enemy=null;b.noFight=HGM.t+6}
+ const F=HGFIGHT[b.kind]||HGFIGHT.survivor;if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive))){b.enemy=null;b.noFight=HGM.t+6;b.idle=Math.max(b.idle||0,1.5+Math.random()*3.5);b.goal=null;b.atkT=0}
  if((b.mt<=0||!b.enemy)&&HGM.t>=(b.kind==='berserker'?16:26)||b.rev>0&&(b.mt<=0||!b.enemy)){let best=null,bd=1e9;const eye=b.rev>0?F.r+14:F.r*(b.wep?1:.7);const cand=[];if(P.alive&&P.prot<=0&&!hgAllyP(b)&&!(b.pack&&HGM.pack&&HGM.pack.spareUntil>HGM.t&&!HGM.pack.hostileP))cand.push(P);for(const o of HGM.bots)if(o!==b&&!o.dead&&!hgAlly(b,o))cand.push(o);
   for(const o of cand){const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<eye&&d<bd){bd=d;best=o}}
   /* unarmed bots only start fights they can win */
   if(best&&!b.wep&&best.wep&&b.rev<=0&&b.kind!=='berserker')best=null;if(best&&b.rev<=0&&best!==b.enemy){if(HGM.t<(b.noFight||0)||Math.random()>F.agr){best=null;b.noFight=HGM.t+14}}
   if(best&&best!==b.enemy)if(Math.random()<.5)hgBotSay(b,'see');b.enemy=best}
- if(!b.enemy&&HGM.t>10&&b.ally&&!b.betray){const o=HGM.bots.find(q=>!q.dead&&q.enemy&&b.ally.includes(q.n)&&q.enemy!==b&&Math.hypot(q.x-b.x,q.z-b.z)<28&&!(q.enemy!==P&&hgAlly(b,q.enemy))&&!(q.enemy===P&&hgAllyP(b)));if(o){b.enemy=o.enemy;if(Math.random()<.4)hgBotSay(b,'ally')}}
+ if(!b.enemy&&HGM.t>10&&b.ally&&!b.betray){const o=HGM.bots.find(q=>!q.dead&&q.enemy&&!q.enemy.dead&&(q.enemy!==P||P.alive)&&b.ally.includes(q.n)&&q.enemy!==b&&Math.hypot(q.x-b.x,q.z-b.z)<28&&!(q.enemy!==P&&hgAlly(b,q.enemy))&&!(q.enemy===P&&hgAllyP(b)));if(o){b.enemy=o.enemy;if(Math.random()<.4)hgBotSay(b,'ally')}}
+ if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive)))b.enemy=null;
  const e=b.enemy;
  /* low health: use medicine, then run */
  if(b.hp<150&&b.inv&&b.inv.length){const i=b.inv.findIndex(x=>x==='medkit');if(i>=0){hgBotUse(b,'medkit');b.inv.splice(i,1)}}
