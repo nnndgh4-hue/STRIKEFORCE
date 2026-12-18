@@ -7751,11 +7751,11 @@ function hgHitP(dmg,sx,sz,sy,why){if(!P.alive||P.prot>0)return false;const rel=(
  if((HGM.shieldOn||HGM.hold==='shield')&&zone==='torso'){const dx=sx-P.x,dz=sz-P.z,d=Math.hypot(dx,dz)||1,f=hgFwd();if((dx*f[0]+dz*f[1])/d>.2){hgSpark(P.x+f[0]*.6,P.y+1.2,P.z+f[1]*.6);HGM.shk=.2;return true}}
  P.hp-=dmg;HGM.cod=why||'YOU WERE KILLED';try{hgV.style.opacity=1;setTimeout(()=>{hgV.style.opacity=0},180);snd(110,.15,'sawtooth',.25)}catch(e){}hgBlood(P.x,P.y+1.1,P.z,0,0,8);if(P.hp<=0)hgFall();return false}
 /* ---- hurting bots: shields, zones, limbs ---- */
-const hgSharp={knife:.14,sword:.4,axe:.55,tknife:0};
+const hgSharp={knife:.14,sword:.4,axe:.2,tknife:0};
 function hgHurtBot(b,dmg,dx,dz,why){if(b.dead)return false;const hz=HGM.hz;HGM.hz=null;
  if(b.dodge&&dmg>0&&why!=='bleed'&&Math.random()<b.dodge){b.flinch=0;b.x+=dz*.6;b.z-=dx*.6;HGM.hz=null;hgBotSay&&hgBotSay(b,'dodge');return true}
  if(hz&&hz.z==='torso'&&b.shield){const fx=Math.sin(b.yaw),fz=Math.cos(b.yaw);if(-(dx*fx+dz*fz)>.2){hgSpark(b.x-dx*.5,b.y+1.1,b.z-dz*.5);b.flinch=.15;b.guard=1;return true}}
- let part=null;if(hz&&hz.sev){const r=Math.random();if(hz.z==='head'&&r<hz.sev)part='head';else if(hz.z==='torso'&&r<hz.sev*.55)part=Math.random()<.5?'aL':'aR';else if(hz.z==='legs'&&r<hz.sev*.5)part=Math.random()<.5?'lL':'lR'}
+ let part=null;if(hz&&hz.sev){const r=Math.random();if(hz.z==='head'&&r<hz.sev&&!(HGM.hdT&&performance.now()-HGM.hdT<900)){part='head';HGM.hdT=performance.now()}else if(hz.z==='torso'&&r<hz.sev*.55)part=Math.random()<.5?'aL':'aR';else if(hz.z==='legs'&&r<hz.sev*.5)part=Math.random()<.5?'lL':'lR'}
  if(hz){if(hz.z==='head')dmg*=1.5;else if(hz.z==='legs')dmg*=.8}
  if(part==='head')dmg=b.hp+50;else dmg*=(b.armor||1);
  b.hp-=dmg;b.flinch=.3;b.bl=14;const h=b.y+1.1;hgBlood(b.x,h,b.z,dx,dz,Math.min(34,8+dmg/6));b.x+=dx*.35;b.z+=dz*.35;b.idle=0;b.goal=[b.x+dx*30,b.z+dz*30];b.why='flee';b.gt=7;try{snd(180+Math.random()*60,.1,'sawtooth',.12)}catch(e){}
@@ -8266,6 +8266,7 @@ addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.point
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
 +'<li><i>11.0</i> Christmas homepage for all of December: red and green glow, candy-cane stripes, twinkling lights, snow and a MERRY CHRISTMAS tag. It switches off by itself on 1 January</li>'
++'<li><i>11.11</i> Axe beheadings are rarer now (about 1 in 5 head hits) and an axe swing can only take one head at a time</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
