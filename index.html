@@ -7235,7 +7235,7 @@ function hgForest(tx){const M=HGA.m,rnd=Math.random,mat=new THREE.MeshStandardMa
   const cx=Math.floor((x+HGR+HGEXT)/CS),cz=Math.floor((z+HGR+HGEXT)/CS),k=name+'|'+cx+'|'+cz;(list[k]=list[k]||{name,cx,cz,a:[]}).a.push([x,z,s,yaw,by]);
   if(rk){const d=M[name],ex=Math.hypot(d.mx[0]-d.mn[0],d.mx[2]-d.mn[2])*.5*s;hgCAdd(x,z,ex,1,0,name,s,yaw,by!==null?by:hgH(x,z)-.12*s)}else if(r)hgCAdd(x,z,r)};
  const sites=HGCV.concat(HGCB);
- const free=(x,z,pad)=>{if(Math.hypot(x,z)<40)return false;for(const p of HGP)if(Math.hypot(x-p.x,z-p.z)<p.r*1.55+pad)return false;for(const c of sites)if(Math.hypot(x-c.x,z-c.z)<(c.yaw!==undefined&&HGCV.includes(c)?13:10))return false;return Math.max(Math.abs(x),Math.abs(z))<HGR-3};
+ const free=(x,z,pad)=>{if(Math.hypot(x,z)<40)return false;for(const p of HGP)if(Math.hypot(x-p.x,z-p.z)<p.r*1.55+pad)return false;for(const c of sites)if(Math.hypot(x-c.x,z-c.z)<(c.yaw!==undefined&&HGCV.includes(c)?13:10))return false;return Math.max(Math.abs(x),Math.abs(z))<HGR-6};
  const CELL=3.7;for(let x=-HGR+2;x<HGR-2;x+=CELL)for(let z=-HGR+2;z<HGR-2;z+=CELL){const px=x+(rnd()-.5)*CELL*.9,pz=z+(rnd()-.5)*CELL*.9,r=Math.hypot(px,pz);if(!free(px,pz,1.5))continue;const h=hgH(px,pz);if(h>24)continue;const bio=hgBio(px,pz,h),dens=(hgss(40,66,r)*.62+.12)*bio.tr;
   const q=rnd();if(q<dens){if(hgSlope(px,pz)>.9)continue;const bare=rnd()<.11,nm=(bare?kinds.bare:kinds.tree)[(rnd()*(bare?2:6))|0],s=1.55+rnd()*1.1;put(nm,px,pz,s,rnd()*6.283,.3*s+.2)}
   else if(q<dens+.13*bio.bu){if(hgSlope(px,pz)>.7)continue;const nm=kinds.bush[(rnd()*3)|0],s=2.4+rnd()*1.6;put(nm,px,pz,s,rnd()*6.283,0)}
@@ -7347,8 +7347,8 @@ const hgDiv=(id,html)=>{const d=document.createElement('div');d.id=id;if(html)d.
 const hgBt=hgDiv('hgbt'),hgBb=hgDiv('hgbb','<div class="a">THE HUNGER GAMES</div><div class="b">24 TRIBUTES · ONE VICTOR</div>'),hgCt=hgDiv('hgct','<div class="l"></div><div class="n"></div>'),hgS=hgDiv('hgs'),hgI=hgDiv('hgi','<span class="k">E</span><span class="t"></span>'),hgD=hgDiv('hgd','<h2>YOU HAVE FALLEN</h2><div id="hgdt" style="font:700 14px Inter,sans-serif;letter-spacing:.1em;opacity:.8"></div><div class="b" id="hgdb">BACK TO MENU</div>');
 $('hgdb').onclick=()=>{hgD.style.display='none';$('bMenu').onclick()};
 /* interact: E on a keyboard, a button on a touch screen. other systems add to HGM.acts */
-addEventListener('keydown',e=>{if(HGM.on&&e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!HGM.eHeld)HGM.eEdge=1;HGM.eHeld=1}},true);
-addEventListener('keyup',e=>{if(HGM.on&&e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();HGM.eHeld=0}},true);
+addEventListener('keydown',e=>{if(HGM.on&&!HGM.typing&&e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!HGM.eHeld)HGM.eEdge=1;HGM.eHeld=1}},true);
+addEventListener('keyup',e=>{if(HGM.on&&e.code==='KeyE'){if(!HGM.typing){e.preventDefault();e.stopImmediatePropagation()}HGM.eHeld=0}},true);
 hgI.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();HGM.eHeld=1;HGM.eEdge=1});['pointerup','pointercancel','pointerleave'].forEach(n=>hgI.addEventListener(n,()=>{HGM.eHeld=0}));
 /* ---------- your arms: no weapon, they swing as you walk and run ---------- */
 function hgArms(){if(HGM.arms)return HGM.arms;const G=new THREE.Group(),sk=new THREE.MeshStandardMaterial({color:0xd9a77e,roughness:.7}),sl=new THREE.MeshStandardMaterial({color:HGSHIRT[(HGM.me>>1)],roughness:.8});
@@ -7601,8 +7601,10 @@ HGM.acts.push(dt=>{let best=null,bd=2.3;for(const b of HGM.bush){if(b.got)contin
 HGM.acts.push(dt=>{if(1||HGM.climb||!HGM.clm)return null;let best=null,bd=2.4;for(const t of HGM.clm){const d=Math.hypot(t.x-P.x,t.z-P.z)-t.r;if(d<bd){bd=d;best=t}}if(!best)return null;return{t:'CLIMB TREE',f(){HGM.climb=best;try{snd(300,.1,'triangle',.12)}catch(e){}}}});
 /* ---------- chat that works with nobody else around ---------- */
 function hgChatLog(who,txt,sys){const d=document.createElement('div');d.textContent=(who?who+': ':'')+txt;if(sys)d.style.color='#f2d98a';hgC.appendChild(d);while(hgC.children.length>7)hgC.removeChild(hgC.firstChild);setTimeout(()=>{d.style.opacity=0},12000);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d)},13200);HGM.chat.push({who,txt});if(HGM.chat.length>60)HGM.chat.shift()}
-function hgChatOpen(){if(!HGM.on)return;hgCI.style.display='block';HGM.typing=1;try{document.exitPointerLock()}catch(e){}setTimeout(()=>hgCI.focus(),30)}
-function hgChatClose(){hgCI.value='';hgCI.style.display='none';HGM.typing=0;hgCI.blur()}
+function hgChatOpen(){if(!HGM.on||HGM.typing)return;try{for(const k in keys)keys[k]=0;mb[0]=mb[1]=mb[2]=0}catch(e){}HGM.eHeld=0;hgCI.style.display='block';hgCI.value='';HGM.typing=1;HGM.chatT=performance.now();setTimeout(()=>hgCI.focus(),30)}
+function hgChatClose(relock){hgCI.value='';hgCI.style.display='none';HGM.typing=0;hgCI.blur();if(relock!==false&&!TOUCH&&HGM.on){try{lock()}catch(e){}}}
+document.addEventListener('pointerlockchange',()=>{if(HGM.typing&&document.pointerLockElement!==R.domElement)hgChatClose(false)});
+hgCI.addEventListener('blur',()=>{if(HGM.typing&&performance.now()-(HGM.chatT||0)>400)hgChatClose(false)});
 hgCB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hgChatOpen()});
 hgCI.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const t=hgCI.value.trim();if(t){hgChatLog('YOU',t);try{if(HGM.onChat)HGM.onChat(t)}catch(er){}}hgChatClose()}else if(e.key==='Escape')hgChatClose()},true);hgCI.addEventListener('keyup',e=>e.stopPropagation(),true);
 /* ---------- every frame of stage 2 ---------- */
@@ -7668,7 +7670,7 @@ function hgSpecOn(){if(!HGM.spec)HGM.spec={on:1,b:null,ang:0,drag:0,lx:0,ly:0,la
 function hgSpecOff(){if(HGM.spec)HGM.spec.on=0;hgSp.style.display='none';try{HGM.arms&&(HGM.arms.visible=true)}catch(e){}}
 $('hgsp1').onclick=()=>hgSpecNext(-1);$('hgsp2').onclick=()=>hgSpecNext(1);$('hgsp3').onclick=()=>{hgSpecOff();hgSp.style.display='none';$('hgdb').onclick()};
 {const b=document.createElement('div');b.className='b';b.id='hgsb';b.textContent='SPECTATE';b.onclick=()=>hgSpecOn();hgD.insertBefore(b,$('hgdb'))}
-addEventListener('keydown',e=>{if(!(HGM.on&&HGM.spec&&HGM.spec.on))return;if(e.code==='ArrowLeft'||e.code==='KeyQ'){hgSpecNext(-1)}else if(e.code==='ArrowRight'||e.code==='KeyE'){hgSpecNext(1)}else return;e.preventDefault();e.stopImmediatePropagation()},true);
+addEventListener('keydown',e=>{if(!(HGM.on&&HGM.spec&&HGM.spec.on)||HGM.typing)return;if(e.code==='ArrowLeft'||e.code==='KeyQ'){hgSpecNext(-1)}else if(e.code==='ArrowRight'||e.code==='KeyE'){hgSpecNext(1)}else return;e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('pointerdown',e=>{const s=HGM.spec;if(!(HGM.on&&s&&s.on)||e.target.closest&&e.target.closest('#hgsp,#hga,#hgap'))return;s.drag=1;s.lx=e.clientX;s.ly=e.clientY},true);
 addEventListener('pointermove',e=>{const s=HGM.spec;if(!(HGM.on&&s&&s.on&&s.drag))return;s.ang-=(e.clientX-s.lx)*.006;s.lx=e.clientX;s.ly=e.clientY},true);
 addEventListener('pointerup',()=>{if(HGM.spec)HGM.spec.drag=0},true);
@@ -7689,8 +7691,8 @@ function hgZone(dt){const z=HGM.ze;if(HGM.zt<z){HGM.ze=Math.max(HGM.zt,z-dt*3.2)
  const n=hgLeft();if(HGM.ph==='play'&&!HGM.over){if(n<=5&&!HGM.z5){HGM.z5=1;hgShrink(.5,'FIVE TRIBUTES LEFT: THE FORCE FIELD')}if(n<=3&&!HGM.z3){HGM.z3=1;HGM.zt=Math.min(HGM.zt,52);toast('THREE TRIBUTES LEFT — THE ARENA CLOSES ON THE CORNUCOPIA');try{HGSND.gong()}catch(e){}}}}
 /* the victor */
 function hgVictor(){if(HGM.over||HGM.ph!=='play'&&HGM.ph!=='dead')return;const n=hgLeft();if(n>1)return;HGM.over=1;
- if(P.alive){HGM.won=1;SV.pts=(SV.pts||0)+10000;SV.coins=(SV.coins||0)+8000;try{giveXP(5000)}catch(e){}try{SV.st.w=(SV.st.w||0)+1;SV.st.m=(SV.st.m||0)+1}catch(e){}try{sv()}catch(e){}HGSND.gong();
-  hgD.querySelector('h2').textContent='VICTOR!';hgD.querySelector('h2').style.color='#f2d98a';document.getElementById('hgdt').innerHTML='YOU WON THE HUNGER GAMES<br>+10,000 POINTS · +8,000 COINS · +5,000 XP';$('hgsb').style.display='none';setTimeout(()=>{hgD.style.display='flex';try{document.exitPointerLock()}catch(e){}},2500);try{ctfBanner('VICTOR OF THE HUNGER GAMES','#f2d98a',4000)}catch(e){}}
+ if(P.alive){HGM.won=1;SV.pts=(SV.pts||0)+8000;SV.coins=(SV.coins||0)+8000;try{giveXP(5000)}catch(e){}try{SV.st.w=(SV.st.w||0)+1;SV.st.m=(SV.st.m||0)+1}catch(e){}try{sv()}catch(e){}HGSND.gong();
+  hgD.querySelector('h2').textContent='VICTOR!';hgD.querySelector('h2').style.color='#f2d98a';document.getElementById('hgdt').innerHTML='YOU WON THE HUNGER GAMES<br>+8,000 POINTS · +8,000 COINS · +5,000 XP';$('hgsb').style.display='none';setTimeout(()=>{hgD.style.display='flex';try{document.exitPointerLock()}catch(e){}},2500);try{ctfBanner('VICTOR OF THE HUNGER GAMES','#f2d98a',4000)}catch(e){}}
  else{const w=HGM.bots.find(b=>!b.dead);if(w){HGM.winner=w;toast(w.name+' (DISTRICT '+w.dist+') IS THE VICTOR');if(HGM.spec&&HGM.spec.on)HGM.spec.b=w}}}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.ph==='play'||HGM.ph==='dead'){hgZone(dt);hgVictor()}if(HGM.spec&&HGM.spec.on){P.prot=Math.max(P.prot||0,2);HGM.specT=(HGM.specT||0)-dt;if(HGM.specT<=0){HGM.specT=.15;hgSpecHud()}}}catch(e){console.error('hg7',e)}}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.ze=HGM.zt=HGR-2;HGM.z5=HGM.z3=0;HGM.over=0;HGM.won=0;HGM.winner=null;HGM.spec=null;hgSp.style.display='none';hgD.querySelector('h2').textContent='YOU HAVE FALLEN';hgD.querySelector('h2').style.color='#c33';$('hgsb').style.display='';(HGM.ffp||[]).forEach(f=>{f[0].scale.x=1;if(f[1]===0)f[0].position.z=Math.sign(f[2])*174;else f[0].position.x=Math.sign(f[1])*174})}}
@@ -7751,7 +7753,7 @@ function hgHurtBot(b,dmg,dx,dz,why){if(b.dead)return false;const hz=HGM.hz;HGM.h
  if(hz&&hz.z==='torso'&&b.shield){const fx=Math.sin(b.yaw),fz=Math.cos(b.yaw);if(-(dx*fx+dz*fz)>.2){hgSpark(b.x-dx*.5,b.y+1.1,b.z-dz*.5);b.flinch=.15;b.guard=1;return true}}
  let part=null;if(hz&&hz.sev){const r=Math.random();if(hz.z==='head'&&r<hz.sev)part='head';else if(hz.z==='torso'&&r<hz.sev*.55)part=Math.random()<.5?'aL':'aR';else if(hz.z==='legs'&&r<hz.sev*.5)part=Math.random()<.5?'lL':'lR'}
  if(hz){if(hz.z==='head')dmg*=1.5;else if(hz.z==='legs')dmg*=.8}
- if(part==='head')dmg=b.hp+50;
+ if(part==='head')dmg=b.hp+50;else dmg*=(b.armor||1);
  b.hp-=dmg;b.flinch=.3;b.bl=14;const h=b.y+1.1;hgBlood(b.x,h,b.z,dx,dz,Math.min(34,8+dmg/6));b.x+=dx*.35;b.z+=dz*.35;b.idle=0;b.goal=[b.x+dx*30,b.z+dz*30];b.why='flee';b.gt=7;try{snd(180+Math.random()*60,.1,'sawtooth',.12)}catch(e){}
  if(part)hgSever(b,part,dx,dz);
  if(b.hp<=0){b.dead=true;b.fall=0;b.sp=0;b.drink=0;b.cv=[dx*2.2,dz*2.2];b.bl=30;hgBlood(b.x,b.y+.6,b.z,dx,dz,40,true);hgCannon();HGM.fallen=(HGM.fallen||[]);HGM.fallen.push({n:b.name,dist:b.dist,skinC:b.skinC,hairC:b.hairC});toast('A CANNON SOUNDS — '+b.name+' (DISTRICT '+b.dist+') HAS FALLEN'+(part==='head'?' (BEHEADED)':''));hgChatLog('',b.name+' HAS FALLEN',1)}return false}
@@ -7800,7 +7802,7 @@ function hgMelee(it,style){const f=hgFwd();let hit=0;const wide=style==='slashRL
  try{snd(hit?150:700,.1,hit?'sawtooth':'triangle',hit?.2:.08)}catch(e){}return hit}
 const hgE=u=>u*u*(3-2*u),hgMix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const HGFIST={n:'FISTS',t:'melee',dmg:7,rate:.45,rng:1.9};
-function hgHeldUpd(dt){const G=hgArms(),R=G.R,L=G.L;R.rotation.order=L.rotation.order='YXZ';HGM.cool=Math.max(0,HGM.cool-dt);HGM.hit=Math.max(0,HGM.hit-dt);const s=HGM.sel>=0?HGM.inv[HGM.sel]:null,it=s?HGIT[s.id]:null,down=!!mb[0]&&!HGM.typing&&P.alive&&HGM.ph==='play';
+function hgHeldUpd(dt){if(HGM.typing&&hgCI.style.display==='none')HGM.typing=0;const G=hgArms(),R=G.R,L=G.L;R.rotation.order=L.rotation.order='YXZ';HGM.cool=Math.max(0,HGM.cool-dt);HGM.hit=Math.max(0,HGM.hit-dt);const s=HGM.sel>=0?HGM.inv[HGM.sel]:null,it=s?HGIT[s.id]:null,down=!!mb[0]&&!HGM.typing&&P.alive&&HGM.ph==='play';
  HGM.block=(it&&it.t==='shield'&&!!mb[2])?1:0;
  if(it&&(it.t==='melee'||it.t==='throw')&&down&&HGM.cool<=0&&HGM.atkT<=0){HGM.cool=it.rate;HGM.atkD=Math.max(.36,Math.min(.7,it.rate*.85));HGM.atkT=HGM.atkD;HGM.atkHit=0;HGM.atkIt=it;HGM.atkS=s;HGM.style=hgPickStyle(it);try{snd(420+Math.random()*120,.12,'triangle',.06)}catch(e){}}
  if(!it&&down&&HGM.sel<0&&HGM.cool<=0&&HGM.atkT<=0){HGM.cool=.45;HGM.atkD=.34;HGM.atkT=.34;HGM.atkHit=0;HGM.atkIt=HGFIST;HGM.atkS=null;HGM.style='punch';HGM.pH=1-(HGM.pH||0);try{snd(300,.08,'triangle',.05)}catch(e){}}
@@ -7828,7 +7830,7 @@ function hgSponsor(id,price){const s=HGM.spec,b=s&&s.b;if(!(s&&s.on&&b&&!b.dead)
 function hgSpecSupply(){const s=HGM.spec,b=s&&s.b;if(!(s&&s.on&&b))return;if(HGM.sdT&&HGM.clock-HGM.sdT<90){toast('SUPPLY DROP READY IN '+Math.ceil(90-(HGM.clock-HGM.sdT))+' S');return}HGM.sdT=HGM.clock;const a=Math.random()*6.283,r=12+Math.random()*14;hgDrop(b.x+Math.cos(a)*r,b.z+Math.sin(a)*r,[['medkit',1],['water',2],['bread',2],[['sword','axe','spear','bow','hammer','shield'][(Math.random()*6)|0],1]],false);toast('A SUPPLY PARACHUTE IS FALLING NEAR '+b.name)}
 
 /* ===== stage 3 core: bots that loot, fight, punch, talk, ally, and drop everything when they die ===== */
-const HGFIGHT={berserker:{r:26,agr:1},hunter:{r:22,agr:.85},scavenger:{r:12,agr:.5},schemer:{r:16,agr:.6},survivor:{r:10,agr:.35},hider:{r:5,agr:.1}};
+const HGFIGHT={berserker:{r:22,agr:.7},hunter:{r:18,agr:.5},scavenger:{r:10,agr:.25},schemer:{r:14,agr:.35},survivor:{r:8,agr:.15},hider:{r:4,agr:.04}};
 const HGLINES={
  start:{berserker:['FOR THE GAMES!','NONE OF YOU WILL LEAVE.'],hunter:['STAY SHARP.','FIND A WEAPON, FAST.'],scavenger:['GRAB WHAT YOU CAN!','SUPPLIES FIRST.'],hider:['…','PLEASE, STAY AWAY.'],survivor:['JUST SURVIVE.','KEEP MOVING.'],schemer:['WATCH YOUR BACK.','ALLIANCES KEEP YOU ALIVE.']},
  loot:['GOT A WEAPON!','FINALLY, SOMETHING SHARP.','THIS WILL DO.','MINE NOW.'],
@@ -7841,8 +7843,26 @@ const pick=a=>a[(Math.random()*a.length)|0];
 /* speech bubbles above the head */
 function hgBubble(b,txt){if(b.bub){b.g.remove(b.bub);b.bub=null}const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.font='700 34px Inter,sans-serif';const w=Math.min(500,g.measureText(txt).width+34);g.fillStyle='rgba(12,14,20,.82)';g.strokeStyle='#f2d98a';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(256-w/2,10,w,58,14):g.rect(256-w/2,10,w,58);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,40);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(2.6,.49,1);s.position.y=2.3;s.renderOrder=60;b.g.add(s);b.bub=s;b.bubT=3.6}
-function hgBotSay(b,kind,txt){if(b.dead||(b.sayT||0)>0&&kind!=='hurt'&&kind!=='kill')return;let L=HGLINES[kind];if(kind==='start')L=L[b.kind]||L.survivor;if(!L)return;txt=txt||pick(L);b.sayT=4+Math.random()*3;const d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;if(d<45||sp){hgBubble(b,txt);if(d<30||sp)hgChatLog(b.name,txt)}}
-HGM.onChat=txt=>{HGM.bots.forEach(b=>{if(b.dead)return;if(Math.hypot(b.x-P.x,b.z-P.z)<32&&Math.random()<.6)setTimeout(()=>hgBotSay(b,'reply'),500+Math.random()*1800)})};
+function hgBotSay(b,kind,txt,force){if(b.dead||(!force&&(b.sayT||0)>0&&kind!=='hurt'&&kind!=='kill'))return;let L=HGLINES[kind];if(kind==='start')L=L[b.kind]||L.survivor;if(!L&&!txt)return;txt=txt||pick(L);b.sayT=4+Math.random()*3;const d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;if(d<60||sp||force){if(d<45||sp||force)hgBubble(b,txt);hgChatLog(b.name,txt)}}
+const hgCompass=(dx,dz)=>['NORTH','NORTH-EAST','EAST','SOUTH-EAST','SOUTH','SOUTH-WEST','WEST','NORTH-WEST'][((Math.round(Math.atan2(dx,-dz)/.7854)%8)+8)%8];
+function hgReply(b,t){const k=b.kind,hostile=b.enemy===P&&b.rev>0;
+ if(hostile)return pick(['SAVE YOUR BREATH.','YOU\'LL BLEED FOR THAT.','I\'M COMING FOR YOU.','NO MORE TALKING.']);
+ if(/\b(follow|come here|give me|drop|go away|leave|obey|do as|stop)\b/.test(t))return pick(['I DON\'T TAKE ORDERS.','NOBODY COMMANDS ME.','ASK NICELY NEXT TIME.']);
+ if(/(ally|alliance|team|together|partner|friend|truce|peace)/.test(t)){if(b.allyP)return'WE ALREADY HAVE A DEAL.';const ok=k==='berserker'?Math.random()<.12:k==='schemer'?Math.random()<.45:Math.random()<.6;if(ok){b.allyP=1;if(b.enemy===P)b.enemy=null;return pick(['DEAL. WE WATCH EACH OTHER.','ALLIES, THEN. DON\'T BETRAY ME.','FINE — FOR NOW.'])}return pick(k==='berserker'?['I DON\'T NEED FRIENDS.','ONLY ONE VICTOR.']:['I WORK ALONE.','NOT TRUSTING ANYONE.','MAYBE LATER.'])}
+ if(/(kill|die|fight|attack|stupid|idiot|loser|dumb|weak)/.test(t))return k==='berserker'||k==='hunter'?pick(['TRY IT.','COME AND TRY.','BIG WORDS.']):k==='hider'?pick(['PLEASE… DON\'T.','I DON\'T WANT TROUBLE.']):pick(['EASY, TRIBUTE.','SAVE IT FOR THE ARENA.']);
+ if(/(how many|left|remain|alive)/.test(t))return hgLeft()+' TRIBUTES ARE STILL ALIVE.';
+ if(/(water|thirst|drink|pond|lake)/.test(t)){let best=null,bd=1e9;for(const p of HGP){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<bd){bd=d;best=p}}return best?'WATER: '+Math.round(bd)+' STEPS '+hgCompass(best.x-b.x,best.z-b.z)+' OF ME.':'I DON\'T KNOW.'}
+ if(/(food|eat|berry|berries|hungry|hunger|bread)/.test(t))return pick(['BERRY BUSHES IN THE FOREST — AVOID THE DARK ONES.','THE CORNUCOPIA HAS BREAD. IT\'S A RISK.','SPONSORS SEND FOOD IF THEY LIKE YOU.']);
+ if(/(weapon|sword|bow|axe|loot|cornucopia|horn|spear|knife|shield)/.test(t))return pick(['THE CORNUCOPIA HAS THE BEST GEAR. IT\'S ALSO DEADLY.','LOOK ON THE GROUND — FALLEN TRIBUTES DROP EVERYTHING.','A SHIELD STOPS ANYTHING FROM THE FRONT — BUT NOT YOUR HEAD OR LEGS.']);
+ if(/\b(hi|hello|hey|yo|sup|greetings)\b/.test(t))return pick(k==='hider'?['…HELLO. QUIETLY.','SHH. HELLO.']:k==='berserker'?['WHAT DO YOU WANT?','HELLO, DEAD MAN.']:['HELLO, TRIBUTE.','HEY. STAY SAFE OUT HERE.','GOOD TO SEE A FRIENDLY FACE.']);
+ if(/(thank|thx|ty)/.test(t))return pick(['ANYTIME.','DON\'T MENTION IT.']);
+ if(/\?/.test(t))return pick(['NO IDEA, TRIBUTE.','WATCH THE SKY AT NIGHT — THE FACES TELL YOU WHO\'S GONE.','I\'M JUST TRYING TO SURVIVE.','ASK ME LATER.']);
+ return pick(HGLINES.reply)}
+function hgBotChat(txt){const t=txt.toLowerCase(),near=HGM.bots.filter(b=>!b.dead&&Math.hypot(b.x-P.x,b.z-P.z)<45).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));
+ if(!near.length){hgChatLog('','NOBODY IS CLOSE ENOUGH TO HEAR YOU',1);return}
+ const named=near.find(b=>t.includes(b.name.toLowerCase())),who=named?[named]:near.slice(0,2);
+ who.forEach((b,i)=>setTimeout(()=>{if(!b.dead)hgBotSay(b,'x',hgReply(b,t),true)},600+i*1200+Math.random()*700))}
+HGM.onChat=hgBotChat;
 /* what a bot carries, and how it holds it */
 function hgBotEquip(b,id){const it=HGIT[id];if(!it)return;if(it.t==='shield'){if(b.shield)return;b.shield=1;const m=hgModel('shield',1);m.rotation.set(0,0,0);m.position.set(.06,-.2,.1);b.aL.E.add(m);b.shM=m;return}
  if(it.t==='melee'||it.t==='bow'||it.t==='throw'){if(b.wep){hgBotDropOne(b,b.wep)}b.wep=id;if(b.wepM){b.aR.E.remove(b.wepM)}const m=hgModel(id,1);const w=new THREE.Group();w.add(m);if(it.t==='bow'){w.rotation.set(0,-Math.PI/2,0);w.position.set(0,-.25,.08);b.aL.E.add(w);b.wepSide='L'}else{w.rotation.x=Math.PI/2;w.position.set(0,-.27,0);b.aR.E.add(w);b.wepSide='R'}b.wepM=w;if(it.t==='bow')b.arrows=(b.arrows||0)+25}
@@ -7856,7 +7876,7 @@ function hgBotDeath(b){const L=[];if(b.wep)L.push([b.wep,1,HGIT[b.wep].t==='bow'
 {const _h=hgHurtBot;hgHurtBot=function(b,dmg,dx,dz,why){const was=b.dead,hp0=b.hp,r=_h(b,dmg,dx,dz,why);if(!was&&!r){if(b.dead){hgBotDeath(b);HGM.lastK=null}else if(dmg>0){b.rev=20;b.revP=(why&&why.k)?why.k:'P';if(b.hp<150)hgBotSay(b,'low');else hgBotSay(b,'hurt')}}return r}}
 {const _f=hgFall;hgFall=function(){if(!P.alive){_f();return}const L=HGM.inv.map(s=>[s.id,HGIT[s.id].stack?s.n:1,s.id==='bow'?HGM.arrows:0]);HGM.inv=[];HGM.sel=-1;HGM.arrows=0;try{hgSetHeld();hgBarDirty()}catch(e){}_f();hgDropAll(P.x,P.z,P.y,L)}}
 /* alliances */
-function hgAlliances(){const careers=HGM.bots.filter(b=>b.dist<=2||b.dist===4);careers.forEach(b=>b.ally=careers.map(o=>o.n));const rest=HGM.bots.filter(b=>!b.ally&&b.kind!=='hider').sort(()=>Math.random()-.5);for(let i=0;i+1<rest.length;i+=2){if(Math.random()<.7){rest[i].ally=[rest[i+1].n];rest[i+1].ally=[rest[i].n]}}HGM.bots.forEach(b=>{b.dodge=({berserker:.2,hunter:.22,scavenger:.14,schemer:.2,survivor:.16,hider:.1})[b.kind]||.12;b.skill=.8+Math.random()*.4;b.cdT=0;b.atkT=0})}
+function hgAlliances(){const careers=HGM.bots.filter(b=>b.dist<=2||b.dist===4);careers.forEach(b=>b.ally=careers.map(o=>o.n));const rest=HGM.bots.filter(b=>!b.ally&&b.kind!=='hider').sort(()=>Math.random()-.5);for(let i=0;i+1<rest.length;i+=2){if(Math.random()<.7){rest[i].ally=[rest[i+1].n];rest[i+1].ally=[rest[i].n]}}HGM.bots.forEach(b=>{b.dodge=({berserker:.26,hunter:.28,scavenger:.2,schemer:.26,survivor:.22,hider:.15})[b.kind]||.18;b.armor=.6;b.skill=.8+Math.random()*.4;b.cdT=0;b.atkT=0})}
 const hgAlly=(a,o)=>a.ally&&a.ally.includes(o.n)&&!a.betray;
 /* the bot's mind: runs before its normal walking */
 function hgBotMind(b,dt){if(HGM.ph!=='play')return;b.sayT=Math.max(0,(b.sayT||0)-dt);b.rev=Math.max(0,(b.rev||0)-dt);b.cdT=Math.max(0,(b.cdT||0)-dt);if(b.bubT>0){b.bubT-=dt;if(b.bubT<=0&&b.bub){b.g.remove(b.bub);b.bub=null}}
@@ -7866,28 +7886,41 @@ function hgBotMind(b,dt){if(HGM.ph!=='play')return;b.sayT=Math.max(0,(b.sayT||0)
  if(b.mt<=0){b.mt=.9+Math.random()*.4;b.lootRec=null;const need=!b.wep||!b.shield||b.hp<260||b.hun<30||b.thi<35;if(need&&!b.enemy){let best=null,bd=(b.kind==='scavenger'?34:26);for(const r of HGM.gi){const it=HGIT[r.id];if(!it||r.taken)continue;const want=(!b.wep&&(it.t==='melee'||it.t==='bow'||it.t==='throw'))||(!b.shield&&it.t==='shield')||(it.t==='food'&&(b.hp<260&&r.id==='medkit'||b.hun<30&&(r.id==='bread'||r.id==='apple'||r.id==='survkit')||b.thi<35&&r.id==='water'));if(!want)continue;const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<bd){bd=d;best=r}}b.lootRec=best}}
  if(b.lootRec){const r=b.lootRec;if(HGM.gi.indexOf(r)<0)b.lootRec=null;else{const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<1.5){const it=HGIT[r.id];hgGiRemove(r);b.lootRec=null;if(it.t==='food'){hgBotUse(b,r.id)}else{hgBotEquip(b,r.id);if(it.t!=='shield')hgBotSay(b,'loot')}b.idle=.3}else if(!b.enemy){b.goal=[r.x,r.z];b.why='horn';b.gt=3;b.idle=0}}}
  /* picking a fight */
- const F=HGFIGHT[b.kind]||HGFIGHT.survivor;if(b.mt<=0||!b.enemy||b.enemy.dead||(b.enemy===P&&!P.alive)){let best=null,bd=1e9;const eye=b.rev>0?F.r+14:F.r*(b.wep?1:.7);const cand=[];if(P.alive&&P.prot<=0&&!hgAllyP(b))cand.push(P);for(const o of HGM.bots)if(o!==b&&!o.dead&&!hgAlly(b,o))cand.push(o);
+ const F=HGFIGHT[b.kind]||HGFIGHT.survivor;if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive))){b.enemy=null;b.noFight=HGM.t+6}
+ if((b.mt<=0||!b.enemy)&&HGM.t>=(b.kind==='berserker'?16:26)||b.rev>0&&(b.mt<=0||!b.enemy)){let best=null,bd=1e9;const eye=b.rev>0?F.r+14:F.r*(b.wep?1:.7);const cand=[];if(P.alive&&P.prot<=0&&!hgAllyP(b))cand.push(P);for(const o of HGM.bots)if(o!==b&&!o.dead&&!hgAlly(b,o))cand.push(o);
   for(const o of cand){const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<eye&&d<bd){bd=d;best=o}}
   /* unarmed bots only start fights they can win */
-  if(best&&!b.wep&&best.wep&&b.rev<=0&&b.kind!=='berserker')best=null;if(best&&b.rev<=0&&Math.random()>F.agr+.15)best=null;
+  if(best&&!b.wep&&best.wep&&b.rev<=0&&b.kind!=='berserker')best=null;if(best&&b.rev<=0&&best!==b.enemy){if(HGM.t<(b.noFight||0)||Math.random()>F.agr){best=null;b.noFight=HGM.t+14}}
   if(best&&best!==b.enemy)if(Math.random()<.5)hgBotSay(b,'see');b.enemy=best}
+ if(!b.enemy&&HGM.t>10&&b.ally&&!b.betray){const o=HGM.bots.find(q=>!q.dead&&q.enemy&&b.ally.includes(q.n)&&q.enemy!==b&&Math.hypot(q.x-b.x,q.z-b.z)<28&&!(q.enemy!==P&&hgAlly(b,q.enemy))&&!(q.enemy===P&&b.allyP));if(o){b.enemy=o.enemy;if(Math.random()<.4)hgBotSay(b,'ally')}}
  const e=b.enemy;
  /* low health: use medicine, then run */
  if(b.hp<150&&b.inv&&b.inv.length){const i=b.inv.findIndex(x=>x==='medkit');if(i>=0){hgBotUse(b,'medkit');b.inv.splice(i,1)}}
- if(e&&b.hp<110&&b.kind!=='berserker'){b.goal=[b.x+(b.x-e.x)*3,b.z+(b.z-e.z)*3];b.why='flee';b.gt=5;b.enemy=null;return}
+ if(e&&b.hp<(b.kind==='berserker'?170:290)){b.goal=[b.x+(b.x-e.x)*3,b.z+(b.z-e.z)*3];b.why='flee';b.gt=6;b.enemy=null;b.noFight=HGM.t+25;b.rev=0;return}
+ if(b.hp<500&&b.hun>40&&b.thi>40&&b.rev<=0)b.hp=Math.min(500,b.hp+dt*1.6)
  if(e){const dx=e.x-b.x,dz=e.z-b.z,d=Math.hypot(dx,dz),it=b.wep?HGIT[b.wep]:null,rng=it&&it.t!=='bow'&&it.t!=='throw'?it.rng-.6:1.7;
   if(b.atkT>0){b.atkT-=dt;const u=1-b.atkT/b.atkD;if(!b.atkHit&&u>=.5){b.atkHit=1;hgBotStrike(b,e)}if(b.atkT<=0)b.atkT=0}
   const ranged=it&&(it.t==='bow'||it.t==='throw');
   if(ranged&&d>5&&d<34&&(b.arrows>0||it.t==='throw')){b.idle=.0;const tg=Math.atan2(dx,dz);let da=tg-b.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));b.yaw+=da*Math.min(1,dt*8);b.goal=null;b.sp*=.8;if(b.cdT<=0&&Math.abs(da)<.3){b.cdT=1.5+Math.random()*1.2;b.aimT=.55;hgBotShoot(b,e)}b.stop=1;return}
   if(d>rng){b.goal=[e.x+dx/d*2.5,e.z+dz/d*2.5];b.why='horn';b.gt=2;b.idle=0}
   else{b.goal=null;b.sp*=.7;b.idle=.1;const tg=Math.atan2(dx,dz);let da=tg-b.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));b.yaw+=da*Math.min(1,dt*12);
-   if(b.cdT<=0&&b.atkT<=0&&Math.abs(da)<.6){const rate=it&&it.t==='melee'?it.rate*1.25:.55;b.cdT=rate+Math.random()*.25;b.atkD=Math.min(.6,Math.max(.34,rate*.8));b.atkT=b.atkD;b.atkHit=0;b.atkStyle=!it||it.t!=='melee'?'punch':it.thrust?'stab':'swing'}}}
+   if(b.cdT<=0&&b.atkT<=0&&Math.abs(da)<.6){const rate=it&&it.t==='melee'?it.rate*1.7:.85;b.cdT=rate+Math.random()*.4;b.atkD=Math.min(.6,Math.max(.34,rate*.8));b.atkT=b.atkD;b.atkHit=0;b.atkStyle=!it||it.t!=='melee'?'punch':it.thrust?'stab':'swing'}}}
+ b.bant=(b.bant||(30+Math.random()*60))-dt;if(b.bant<=0){b.bant=45+Math.random()*80;if(!b.enemy&&b.rev<=0){const o=HGM.bots.find(q=>q!==b&&!q.dead&&!(q.enemy)&&Math.hypot(q.x-b.x,q.z-b.z)<14);if(o){hgBotSay(b,'x',pick(['QUIET OUT HERE.','HEARD THE CANNONS?','HOW MANY ARE LEFT?','WATCH THE TREELINE.','I NEED WATER SOON.']),true);setTimeout(()=>hgBotSay(o,'x',pick(['TOO QUIET.','COUNTING THE FACES AT NIGHT.','STAY ALERT.','FEWER EVERY DAY.']),true),1800)}}}
  /* a rare betrayal when few are left */
  if(b.ally&&!b.betray&&hgLeft()<=8&&b.kind==='schemer'&&Math.random()<dt*.012){b.betray=1;hgBotSay(b,'betray')}}
-const hgAllyP=b=>false;
-function hgBotStrike(b,e){const it=b.wep?HGIT[b.wep]:null,fist=!it||(it.t!=='melee');let dmg=(fist?7:it.dmg)*(b.skill||1)*(.9+Math.random()*.2);const rel=Math.random(),z=rel<.1?'head':rel<.25?'legs':'torso';
+const hgAllyP=b=>!!b.allyP;
+/* nobody stays stuck between a tree and the force field */
+function hgFreeSpot(x,z){const Z=(HGM.ze||170)-1.4;for(let r=.7;r<=7;r+=.7){let best=null,bd=1e9;for(let k=0;k<16;k++){const a=k/16*6.2832,cx=x+Math.cos(a)*r,cz=z+Math.sin(a)*r;if(Math.abs(cx)>Z||Math.abs(cz)>Z)continue;if(hgHit(cx,cz,.5,1)||hgDepth(cx,cz)>.8||hgSlope(cx,cz)>1.5)continue;const d=Math.hypot(cx,cz);if(d<bd){bd=d;best=[cx,cz]}}if(best)return best}return null}
+function hgUnstick(dt){if(HGM.ph!=='play'||!P.alive||(HGM.spec&&HGM.spec.on))return;const intent=!!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||(typeof TJ!=='undefined'&&(Math.abs(TJ.x)>.2||Math.abs(TJ.y)>.2)));
+ const u=HGM.us||(HGM.us={x:P.x,z:P.z,t:0});if(hgHit(P.x,P.z,.28,1)){u.o=(u.o||0)+dt;if(u.o>.25){u.o=0;const s=hgFreeSpot(P.x,P.z);if(s){P.x=s[0];P.z=s[1];P.vx=P.vz=0}}}else u.o=0;
+ if(!intent||Math.hypot(P.x-u.x,P.z-u.z)>.4){u.x=P.x;u.z=P.z;u.t=0;return}u.t+=dt;if(u.t>1.2){u.t=0;const s=hgFreeSpot(P.x,P.z);if(s){P.x=s[0];P.z=s[1];P.vx=P.vz=0;u.x=P.x;u.z=P.z;toast('YOU WRIGGLE FREE')}}}
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{hgUnstick(dt)}catch(e){}}}
+/* allies walk together and help each other */
+{const _g=hgPickGoal;hgPickGoal=function(b){_g(b);if(b.why!=='wander')return;let o=null;if(b.allyP&&P.alive&&Math.random()<.8){const a=Math.random()*6.283,r=3+Math.random()*5;b.goal=[P.x+Math.cos(a)*r,P.z+Math.sin(a)*r];return}
+  if(b.ally&&Math.random()<.65){const c=HGM.bots.filter(q=>!q.dead&&q!==b&&b.ally.includes(q.n)&&!b.betray).sort((x,y)=>Math.hypot(x.x-b.x,x.z-b.z)-Math.hypot(y.x-b.x,y.z-b.z));o=c[0];if(o){const a=Math.random()*6.283,r=3+Math.random()*5;const gx=o.x+Math.cos(a)*r,gz=o.z+Math.sin(a)*r;if(hgFree(gx,gz))b.goal=[gx,gz]}}}}
+function hgBotStrike(b,e){const it=b.wep?HGIT[b.wep]:null,fist=!it||(it.t!=='melee');let dmg=(fist?7:it.dmg)*(b.skill||1)*.8*(.9+Math.random()*.2);const rel=Math.random(),z=rel<.1?'head':rel<.25?'legs':'torso';
  if(e===P){const dx=e.x-b.x,dz=e.z-b.z;if(Math.hypot(dx,dz)>(it&&it.rng?it.rng+.4:2.2))return;const was=P.alive;hgHitP(dmg,b.x,b.z,P.y+(z==='head'?1.7:z==='legs'?.4:1.1),'KILLED BY '+b.name+' (DISTRICT '+b.dist+')');try{snd(fist?200:150,.1,'sawtooth',.18)}catch(er){}if(was&&!P.alive)hgBotSay(b,'kill')}
- else{const dx=e.x-b.x,dz=e.z-b.z,d=Math.hypot(dx,dz)||1;if(d>(it&&it.rng?it.rng+.4:2.2))return;const was=e.dead;HGM.hz={z,sev:fist?0:(hgSharp[b.wep]||0)};hgHurtBot(e,dmg,dx/d,dz/d);if(!was&&e.dead)hgBotSay(b,'kill')}}
+ else{const dx=e.x-b.x,dz=e.z-b.z,d=Math.hypot(dx,dz)||1;if(d>(it&&it.rng?it.rng+.4:2.2))return;const was=e.dead;if(b.betray&&e.ally&&e.ally.includes(b.n))e.betray=1;HGM.hz={z,sev:fist?0:(hgSharp[b.wep]||0)};hgHurtBot(e,dmg,dx/d,dz/d);if(!was&&e.dead)hgBotSay(b,'kill')}}
 function hgBotShoot(b,e){const it=HGIT[b.wep],kind=it.t==='bow'?'arrow':'tknife';if(kind==='arrow'){if(b.arrows<=0)return;b.arrows--}const d=Math.hypot(e.x-b.x,e.z-b.z),T=Math.max(.25,d/38),from=new THREE.Vector3(b.x+Math.sin(b.yaw)*.4,b.y+1.45,b.z+Math.cos(b.yaw)*.4);
  const ty=(e===P?P.y+1.1:e.y+1.1),to=new THREE.Vector3(e.x,ty,e.z);const miss=Math.random()>Math.max(.15,.62*(b.skill||1)-d*.008);if(miss){to.x+=(Math.random()-.5)*5;to.z+=(Math.random()-.5)*5;to.y=hgG(to.x,to.z)+.1}
  const m=kind==='arrow'?hgArrowMesh():hgModel('tknife',1);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});m.position.copy(from);sc.add(m);const v=to.clone().sub(from).multiplyScalar(1/T);v.y+=4.9*T;
