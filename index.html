@@ -7871,6 +7871,12 @@ function hgBotEquip(b,id){const it=HGIT[id];if(!it)return;if(it.t==='shield'){if
  else if(it.t==='food'){b.inv=b.inv||[];b.inv.push(id)}}
 function hgBotDropOne(b,id){const a=Math.random()*6.283;hgGround(id,1,b.x+Math.cos(a)*1.2,b.z+Math.sin(a)*1.2,null)}
 function hgBotGift(b,id,n){if(!b||b.dead)return;const it=HGIT[id];if(!it)return;if(it.t==='food'){hgBotUse(b,id)}else hgBotEquip(b,id);toast('A SPONSOR GIFT FELL BESIDE '+b.name)}
+/* bots keep spare food and use it when they actually need it: drink when thirsty, eat when hungry, patch up when hurt and nobody is close */
+function hgBotNeeds(b,id){const it=HGIT[id];return!!it&&((it.hp&&b.hp<(id==='medkit'?300:400))||(it.hun&&b.hun<58)||(it.thi&&b.thi<62))}
+function hgBotKeep(b,id){if(hgBotNeeds(b,id)){hgBotUse(b,id);b.drink=Math.max(b.drink||0,1.2)}else{b.inv=b.inv||[];if(b.inv.length<6)b.inv.push(id)}}
+function hgBotSelfCare(b,e,dt){b.careT=(b.careT||0)-dt;if(b.careT>0||!b.inv||!b.inv.length)return;b.careT=1.2;
+ const near=e&&Math.hypot(e.x-b.x,e.z-b.z)<(b.hp<150?3:11);if(near&&b.hp>=150)return;
+ const i=b.inv.findIndex(x=>hgBotNeeds(b,x)&&!(near&&x!=='medkit'));if(i<0)return;const id=b.inv[i];b.inv.splice(i,1);hgBotUse(b,id);b.drink=Math.max(b.drink||0,id==='medkit'||id==='survkit'?2:1.2);b.idle=Math.max(b.idle||0,.8);if(Math.random()<.3)hgBotSay(b,'x',id==='water'?'*GULP*':id==='medkit'?'PATCHING UP.':'*MUNCH*',true)}
 function hgBotUse(b,id){const it=HGIT[id];b.hp=Math.min(500,b.hp+(it.hp||0)*1.2);b.hun=Math.min(100,b.hun+(it.hun||0));b.thi=Math.min(100,b.thi+(it.thi||0));if(id==='medkit'||id==='survkit')b.bleed=0}
 function hgDropAll(x,z,y,list){list.forEach((e,i)=>{const a=i*2.1+Math.random(),r=.9+Math.random()*1.3,gx=x+Math.cos(a)*r,gz=z+Math.sin(a)*r,rec=hgGround(e[0],e[1]||1,hgHit(gx,gz,.4,1)?x:gx,hgHit(gx,gz,.4,1)?z:gz,null);if(e[2])rec.arrs=e[2]})}
 function hgBotDeath(b){const L=[];if(b.wep)L.push([b.wep,1,HGIT[b.wep].t==='bow'?b.arrows||0:0]);if(b.shield)L.push(['shield',1]);(b.inv||[]).forEach(i=>L.push([i,1]));if(L.length)hgDropAll(b.x,b.z,b.y,L);
@@ -7892,7 +7898,7 @@ function hgBotMind(b,dt){if(HGM.ph!=='play')return;b.sayT=Math.max(0,(b.sayT||0)
  if(b.pack&&HGM.pack){const pk=HGM.pack;if(P.alive&&!HGM.packP&&!pk.hostileP&&pk.rollT<=HGM.t&&Math.hypot(P.x-b.x,P.z-b.z)<18&&HGM.t>20){pk.rollT=HGM.t+120;if(Math.random()<.25){pk.spareUntil=HGM.t+70;hgBotSay(b,'x',pick(['KEEP WALKING, TRIBUTE. NOT TODAY.','WE\'LL LET YOU LIVE — ONCE.','MOVE ALONG.']),true)}else{pk.spareUntil=0;hgBotSay(b,'see')}}if(b.idle>.8)b.idle=.3}
  /* looking for weapons: bots must walk to an item and pick it up before they can use it */
  if(b.mt<=0){b.mt=.9+Math.random()*.4;b.lootRec=null;const need=!b.wep||!b.shield||b.hp<260||b.hun<30||b.thi<35;if(need&&!b.enemy){let best=null,bd=(b.kind==='scavenger'?34:26);for(const r of HGM.gi){const it=HGIT[r.id];if(!it||r.taken)continue;const want=(!b.wep&&(it.t==='melee'||it.t==='bow'||it.t==='throw'))||(!b.shield&&it.t==='shield')||(it.t==='food'&&(b.hp<260&&r.id==='medkit'||b.hun<30&&(r.id==='bread'||r.id==='apple'||r.id==='survkit')||b.thi<35&&r.id==='water'));if(!want)continue;const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<bd){bd=d;best=r}}b.lootRec=best}}
- if(b.lootRec){const r=b.lootRec;if(HGM.gi.indexOf(r)<0)b.lootRec=null;else{const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<1.5){const it=HGIT[r.id];hgGiRemove(r);b.lootRec=null;if(it.t==='food'){hgBotUse(b,r.id)}else{hgBotEquip(b,r.id);if(it.t!=='shield')hgBotSay(b,'loot')}b.idle=.3}else if(!b.enemy){b.goal=[r.x,r.z];b.why='horn';b.gt=3;b.idle=0}}}
+ if(b.lootRec){const r=b.lootRec;if(HGM.gi.indexOf(r)<0)b.lootRec=null;else{const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<1.5){const it=HGIT[r.id];hgGiRemove(r);b.lootRec=null;if(it.t==='food'){hgBotKeep(b,r.id)}else{hgBotEquip(b,r.id);if(it.t!=='shield')hgBotSay(b,'loot')}b.idle=.3}else if(!b.enemy){b.goal=[r.x,r.z];b.why='horn';b.gt=3;b.idle=0}}}
  /* picking a fight */
  const F=HGFIGHT[b.kind]||HGFIGHT.survivor;if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive))){b.enemy=null;b.noFight=HGM.t+6;b.idle=Math.max(b.idle||0,1.5+Math.random()*3.5);b.goal=null;b.atkT=0}
  if((b.mt<=0||!b.enemy)&&HGM.t>=(b.kind==='berserker'?16:26)||b.rev>0&&(b.mt<=0||!b.enemy)){let best=null,bd=1e9;const eye=b.rev>0?F.r+14:F.r*(b.wep?1:.7);const cand=[];if(P.alive&&P.prot<=0&&!hgAllyP(b)&&!(b.pack&&HGM.pack&&HGM.pack.spareUntil>HGM.t&&!HGM.pack.hostileP))cand.push(P);for(const o of HGM.bots)if(o!==b&&!o.dead&&!hgAlly(b,o))cand.push(o);
@@ -7904,7 +7910,7 @@ function hgBotMind(b,dt){if(HGM.ph!=='play')return;b.sayT=Math.max(0,(b.sayT||0)
  if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive)))b.enemy=null;
  const e=b.enemy;
  /* low health: use medicine, then run */
- if(b.hp<150&&b.inv&&b.inv.length){const i=b.inv.findIndex(x=>x==='medkit');if(i>=0){hgBotUse(b,'medkit');b.inv.splice(i,1)}}
+ hgBotSelfCare(b,e,dt);
  if(e&&b.hp<(b.kind==='berserker'?170:290)){b.goal=[b.x+(b.x-e.x)*3,b.z+(b.z-e.z)*3];b.why='flee';b.gt=6;b.enemy=null;b.noFight=HGM.t+25;b.rev=0;return}
  if(b.hp<500&&b.hun>40&&b.thi>40&&b.rev<=0)b.hp=Math.min(500,b.hp+dt*1.6)
  if(e){const dx=e.x-b.x,dz=e.z-b.z,d=Math.hypot(dx,dz),it=b.wep?HGIT[b.wep]:null,rng=it&&it.t!=='bow'&&it.t!=='throw'?it.rng-.6:1.7;
