@@ -3442,15 +3442,15 @@ window.DSHS=function(dt){if(!DSH.on)return;
  const g=groundAt(P.x,P.z,Math.max(P.y,0),PR);if(vy<0&&P.y<=g+.08){DSH.on=false;P.vy=0;P.vx*=.5;P.vz*=.5;return}
  if(DSH.t>=DSH.dur){DSH.on=false;P.vx*=.55;P.vz*=.55;P.vy=Math.max(-5,Math.min(5,vy*.45))}}
 /* ---------- maul smash ---------- */
-function smashHit(){const f=new V3();cam.getWorldDirection(f);f.y=0;if(f.lengthSq()<.001)f.set(0,0,-1);f.normalize();const cx=P.x+f.x*2.2,cz=P.z+f.z*2.2,R=3.3,hv=2.6;
+function smashHit(){const f=new V3();cam.getWorldDirection(f);f.y=0;if(f.lengthSq()<.001)f.set(0,0,-1);f.normalize();const HGN=(typeof HGM!=='undefined'&&HGM.on&&HGM.map),cx=P.x+f.x*(HGN?2.2:2.6),cz=P.z+f.z*(HGN?2.2:2.6),R=HGN?3.3:5.4,hv=2.6;
  let n=0;const fire=new V3(cx,P.y+.2,cz);
  try{explode(fire)}catch(e){}try{spark(fire,0xffaa33)}catch(e){}
  bots.forEach(b=>{if(b.dead||b.team===0||b.park)return;const dx=b.x-cx,dz=b.z-cz;if(Math.hypot(dx,dz)>R||Math.abs((b.ly||0)-P.y)>hv)return;
-  n++;if(b.boss){b.hp-=200;try{dmgNum&&dmgNum(b,200)}catch(e){}}else{b.hp-=230;try{dmgNum&&dmgNum(b,230)}catch(e){}}
+  n++;if(b.boss){const d=HGN?200:400;b.hp-=d;try{dmgNum&&dmgNum(b,d)}catch(e){}}else{const d=HGN?230:500;if(HGN)b.hp-=d;else b.hp=0;try{dmgNum&&dmgNum(b,d)}catch(e){}}
   if(b.hp<=0&&!b.dead)killBot(b,P,new V3(dx,0,dz).normalize(),0)});
  if(window.MP&&MP.on){let q=0;for(const id in MP.pl){const p=MP.pl[id];if(!p||!p.al||!p.init||p.rag||p.tm===MP.my)continue;if(Math.hypot(p.x-cx,p.z-cz)>R||Math.abs(p.y-P.y)>hv)continue;
    if(MP.pvp&&MP.ph&&MP.ph!=='play')continue;n++;const pid=p.id;try{blood(new V3(p.x,p.y+1,p.z),12)}catch(e){}
-   setTimeout(()=>{try{mpSend({t:'hit',to:pid,d:230,hs:0});if(typeof dmgNumAt==='function')dmgNumAt(p.x,p.y+2,p.z,230)}catch(e){}},28*(q++))}}
+   setTimeout(()=>{try{mpSend({t:'hit',to:pid,d:HGN?230:500,hs:0});if(typeof dmgNumAt==='function')dmgNumAt(p.x,p.y+2,p.z,HGN?230:500)}catch(e){}},28*(q++))}}
  try{hitmark(false)}catch(e){}
  shk=Math.min(.09,(shk||0)+.06);snd(70,.4,'sawtooth',.3);snd(45,.5,'sine',.3);
  smashFx(cx,cz);return n}
@@ -7751,7 +7751,7 @@ function hgHitP(dmg,sx,sz,sy,why){if(!P.alive||P.prot>0)return false;const rel=(
  if((HGM.shieldOn||HGM.hold==='shield')&&zone==='torso'){const dx=sx-P.x,dz=sz-P.z,d=Math.hypot(dx,dz)||1,f=hgFwd();if((dx*f[0]+dz*f[1])/d>.2){hgSpark(P.x+f[0]*.6,P.y+1.2,P.z+f[1]*.6);HGM.shk=.2;return true}}
  P.hp-=dmg;HGM.cod=why||'YOU WERE KILLED';try{hgV.style.opacity=1;setTimeout(()=>{hgV.style.opacity=0},180);snd(110,.15,'sawtooth',.25)}catch(e){}hgBlood(P.x,P.y+1.1,P.z,0,0,8);if(P.hp<=0)hgFall();return false}
 /* ---- hurting bots: shields, zones, limbs ---- */
-const hgSharp={knife:.14,sword:.4,axe:.2,tknife:0};
+const hgSharp={knife:.14,sword:.15,axe:.2,tknife:0};
 function hgHurtBot(b,dmg,dx,dz,why){if(b.dead)return false;const hz=HGM.hz;HGM.hz=null;
  if(b.dodge&&dmg>0&&why!=='bleed'&&Math.random()<b.dodge){b.flinch=0;b.x+=dz*.6;b.z-=dx*.6;HGM.hz=null;hgBotSay&&hgBotSay(b,'dodge');return true}
  if(hz&&hz.z==='torso'&&b.shield){const fx=Math.sin(b.yaw),fz=Math.cos(b.yaw);if(-(dx*fx+dz*fz)>.2){hgSpark(b.x-dx*.5,b.y+1.1,b.z-dz*.5);b.flinch=.15;b.guard=1;return true}}
@@ -8051,7 +8051,7 @@ async function hgWatchList(){if(!AX.tok||!acApi()){toast('LOG IN FIRST TO WATCH'
 /* ===== shop and loadout: six new melee weapons for every normal game mode (nothing to do with the Hunger Games) ===== */
 const HGW=[
  {k:'tknife',n:'VIPER',dmg:46,rate:.36,len:.34,rng:2.4,sty:'fwd',p:3500,l:12,sc:1},
- {k:'sword',n:'NIGHTFANG',dmg:67,rate:.55,len:1.0,rng:3.0,sty:'up',p:12000,l:35,sc:1},
+ {k:'sword',n:'NIGHTFANG',dmg:72,rate:.55,len:1.0,rng:3.0,sty:'up',p:12000,l:35,sc:1},
  {k:'spear',n:'SKEWER',dmg:78,rate:.75,len:2.1,rng:4.4,sty:'sp',p:14000,l:45,sc:.85,two:1},
  {k:'axe',n:'HEADSMAN',dmg:90,rate:.8,len:.95,rng:2.9,sty:'up',p:18000,l:60,sc:1,two:1},
  {k:'hammer',n:'BREAKER',dmg:125,rate:1.0,len:1.05,rng:3.0,sty:'up',p:26000,l:100,sc:1,two:1},
@@ -8212,10 +8212,10 @@ function abHit(fwd,R,dmg,ringOnly){const f=HGABF(),cx=P.x+f.x*fwd,cz=P.z+f.z*fwd
  try{if(n)hitmark(false)}catch(e){}try{shk=Math.min(.08,(shk||0)+.04)}catch(e){}try{snd(n?110:180,.25,'sawtooth',.16)}catch(e){}return n}
 const HGAB={
  vx:{n:'LUNGE',cd:6,f(w){abDash(24,.24);setTimeout(()=>{if(P.alive)abHit(1.6,2.6,95)},200)}},
- nf:{n:'WHIRL',cd:8,f(w){manStart(w,'sr',.5);abHit(0,4,95)}},
+ nf:{n:'WHIRL',cd:8,f(w){manStart(w,'sr',.5);abHit(0,(typeof HGM!=='undefined'&&HGM.on&&HGM.map)?4:4.4,(typeof HGM!=='undefined'&&HGM.on&&HGM.map)?95:105)}},
  sk:{n:'CHARGE',cd:9,f(w){abDash(31,.34);setTimeout(()=>{if(P.alive)abHit(2,3,150)},300)}},
  hs:{n:'EXECUTE',cd:10,f(w){manStart(w,'ch',.6);setTimeout(()=>{if(P.alive)abHit(2.2,3.4,225)},260)}},
- bk:{n:'QUAKE',cd:22,f(w){manStart(w,'ch',.8);setTimeout(()=>{if(P.alive)abHit(0,3.6,105)},400)}},
+ bk:{n:'QUAKE',cd:(typeof HGM!=='undefined'&&HGM.on&&HGM.map)?22:14,f(w){manStart(w,'ch',.8);setTimeout(()=>{if(P.alive)abHit(0,(typeof HGM!=='undefined'&&HGM.on&&HGM.map)?3.6:6.5,(typeof HGM!=='undefined'&&HGM.on&&HGM.map)?105:165)},400)}},
  ts:{n:'RIPTIDE',cd:12,f(w){abDash(30,.3);setTimeout(()=>{if(P.alive)abHit(1.5,3.8,135)},280)}},
  ra:{n:'RAGE',cd:11,f(w){[0,230,460].forEach((t,i)=>setTimeout(()=>{if(!P.alive)return;manStart(w,i%2?'dl':'dr',.3);abHit(1.9,3,85)},t))}}};
 {const map={tknife:'vx',sword:'nf',spear:'sk',axe:'hs',hammer:'bk',trident:'ts'};
@@ -8267,7 +8267,7 @@ try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
 +'<li><i>11.0</i> Christmas homepage for all of December: red and green glow, candy-cane stripes, twinkling lights, snow and a MERRY CHRISTMAS tag. It switches off by itself on 1 January</li>'
 +'<li><i>11.11</i> Axe beheadings are rarer now (about 1 in 5 head hits) and an axe swing can only take one head at a time</li>'
-+'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, and swords and the sword whirl hit slightly softer</li>'
++'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, swords hit slightly softer and behead much less often. All of this only applies in the Hunger Games</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
