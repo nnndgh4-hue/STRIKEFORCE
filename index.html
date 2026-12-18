@@ -7736,7 +7736,7 @@ function hgCorpse(b,dt){hgFallAnim(b,dt);if(b.fall<1)return;const n=hgNormal(b.x
 /* ---- limbs ---- */
 HGM.parts=[];
 function hgSever(b,part,dx,dz){const o=b[part];if(!o||(b.sev&&b.sev[part]))return;b.sev=b.sev||{};b.sev[part]=1;b.g.updateMatrixWorld(true);const c=o.clone(true),wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();o.matrixWorld.decompose(wp,wq,ws);c.position.copy(wp);c.quaternion.copy(wq);c.scale.copy(ws);sc.add(c);
- o.visible=false;const st=new THREE.Mesh(new THREE.SphereGeometry(part==='head'?.1:.065,8,6),new THREE.MeshStandardMaterial({color:0x7a0a0a,roughness:.4}));st.position.copy(o.position);if(part!=='head')st.position.y-=.04;o.parent.add(st);
+ o.visible=false;const rm=new THREE.MeshStandardMaterial({color:0x7a0a0a,roughness:.35});let st;if(part==='head'){st=new THREE.Group();const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.12,8),rm);cap.position.y=-.06;const pool=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),rm);pool.scale.set(1.25,.35,1.1);pool.position.y=-.1;st.add(cap,pool);st.position.copy(o.position)}else{st=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),rm);st.position.copy(o.position);st.position.y-=.04}o.parent.add(st);
  if(HGM.parts.length>14){const q=HGM.parts.shift();sc.remove(q.m)}
  HGM.parts.push({m:c,v:new THREE.Vector3(dx*3+(Math.random()-.5)*2,3+Math.random()*2,dz*3+(Math.random()-.5)*2),w:new THREE.Vector3(Math.random()*8-4,Math.random()*8-4,Math.random()*8-4),rest:0});
  hgBlood(wp.x,wp.y,wp.z,dx,dz,24);try{snd(110,.2,'sawtooth',.25)}catch(e){}
@@ -7799,10 +7799,10 @@ function hgSeg(c,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.001;
 /* swing poses of the right arm: [upper x, upper y(turn), upper z(roll), elbow, forward/back] */
 const hgIdle=[.7,0,0,.9,-.2];
 const HGSW={slashRL:[[.55,-1.05,.5,.85,-.12],[1.05,1.05,-.45,.5,-.4]],slashLR:[[.6,1.0,-.45,.85,-.12],[1.05,-1.05,.5,.5,-.4]],overhead:[[2.35,0,0,.5,-.05],[.85,0,0,.4,-.42]],diag:[[1.95,-.85,.45,.5,-.1],[.55,.75,-.45,.55,-.4]],stab:[[.95,0,0,.55,.06],[1.3,0,0,.2,-.82]],throw:[[2.1,0,0,.4,-.05],[1.05,0,0,.2,-.4]]};
-function hgPickStyle(it){HGM.cmb=(HGM.cmb||0)+1;const c=HGM.cmb;if(it.t==='throw')return'throw';if(it.thrust)return'stab';const L=it===HGIT.knife?['slashRL','stab','slashLR','diag']:it===HGIT.hammer?['overhead','slashRL','overhead','slashLR']:it===HGIT.axe?['overhead','diag','slashRL','slashLR']:['slashRL','slashLR','diag','overhead'];return L[c%L.length]}
-function hgMelee(it,style){const f=hgFwd();let hit=0;const wide=style==='slashRL'||style==='slashLR'||style==='diag'?.3:.55;
- for(const b of HGM.bots){if(b.dead)continue;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>it.rng+.35||d<.01)continue;if((dx*f[0]+dz*f[1])/d<wide)continue;const tp=Math.tan(Math.max(-1.2,Math.min(1.2,P.pitch||0)));let rel=(P.y+1.6+tp*d)-b.y;if(style==='overhead')rel+=.3;if(style==='diag')rel+=(Math.random()-.5)*.8;if(rel<-.4||rel>2.4)continue;
-  const z=hgZoneOf(rel);HGM.hz={z,sev:hgSharp[Object.keys(HGIT).find(k=>HGIT[k]===it)]||0};hgHurtBot(b,it.dmg*(.9+Math.random()*.2),dx/d,dz/d);hit++;HGM.hit=.15}
+function hgPickStyle(it){HGM.cmb=(HGM.cmb||0)+1;const c=HGM.cmb;if(it.t==='throw')return'throw';if(it.thrust)return'stab';const L=it===HGIT.knife?['slashRL','stab','slashLR','diag']:it===HGIT.hammer?['overhead','slashRL','slashLR','slashRL']:it===HGIT.axe?['overhead','diag','slashRL','slashLR']:['slashRL','slashLR','diag','overhead'];return L[c%L.length]}
+function hgMelee(it,style){const f=hgFwd();let hit=0;const one=it===HGIT.hammer&&style==='overhead',dm=one?.75:1;const wide=style==='slashRL'||style==='slashLR'||style==='diag'?.3:.55;
+ for(const b of (one?HGM.bots.slice().sort((a,c)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(c.x-P.x,c.z-P.z)):HGM.bots)){if(b.dead||(one&&hit))continue;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>it.rng+.35||d<.01)continue;if((dx*f[0]+dz*f[1])/d<wide)continue;const tp=Math.tan(Math.max(-1.2,Math.min(1.2,P.pitch||0)));let rel=(P.y+1.6+tp*d)-b.y;if(style==='overhead')rel+=.3;if(style==='diag')rel+=(Math.random()-.5)*.8;if(rel<-.4||rel>2.4)continue;
+  const z=hgZoneOf(rel);HGM.hz={z,sev:hgSharp[Object.keys(HGIT).find(k=>HGIT[k]===it)]||0};hgHurtBot(b,it.dmg*dm*(.9+Math.random()*.2),dx/d,dz/d);hit++;HGM.hit=.15}
  try{snd(hit?150:700,.1,hit?'sawtooth':'triangle',hit?.2:.08)}catch(e){}return hit}
 const hgE=u=>u*u*(3-2*u),hgMix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const HGFIST={n:'FISTS',t:'melee',dmg:7,rate:.45,rng:1.9};
@@ -8267,7 +8267,7 @@ try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
 +'<li><i>11.0</i> Christmas homepage for all of December: red and green glow, candy-cane stripes, twinkling lights, snow and a MERRY CHRISTMAS tag. It switches off by itself on 1 January</li>'
 +'<li><i>11.11</i> Axe beheadings are rarer now (about 1 in 5 head hits) and an axe swing can only take one head at a time</li>'
-+'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, swords hit slightly softer and behead much less often. All of this only applies in the Hunger Games</li>'
++'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, swords hit slightly softer and behead much less often. All of this only applies in the Hunger Games. The hammer overhead slam now hits only one target, for less, and comes up less often. A beheaded neck now shows a bloody stump instead of a floating ball</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
