@@ -7107,7 +7107,7 @@ const HGI={"knife":{"n":1141,"mn":[-0.283471,-0.581349,-0.104141],"mx":[0.27451,
    HUNGER GAMES · the arena: forest, rocky badlands, mountains, a valley, a cliff plateau, caves and cabins
    ===================================================================== */
 const HGM={on:0,map:0,ph:'',t:0,prev:'',starting:0,hun:100,thi:100,clock:60,bots:[],py:-6.2,me:0,plat:[],ponds:[],ch:[],cg:new Map(),ze:174,zt:174,acts:[],eHeld:0,eEdge:0,drinkT:0,gong:0,env:null,px:0,pz:0,caves:[],cabins:[],rocks:0,bushRaw:[],treeRaw:[]};
-let HGR=176,HGEXT=52,HGPR=17.5,HGPN=24;const HGTOP=.045,HGDEEP=6.4,HGRISE=7.5,HGCOUNT=10,HGDAY=300,HGNIGHT=180;
+let HGR=176,HGEXT=52,HGPR=17.5,HGPN=24,HGTOP=.045;const HGDEEP=6.4,HGRISE=7.5,HGCOUNT=10,HGDAY=300,HGNIGHT=180;
 const hgss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const hgLerp=(a,b,t)=>a+(b-a)*t;
 /* places that are flattened or cleared */
@@ -7186,7 +7186,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
    geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('rockw',new THREE.BufferAttribute(rw,1));geo.computeVertexNormals();
    const ter=new THREE.Mesh(geo,hgHoles(new THREE.MeshStandardMaterial({map:tx.ter,vertexColors:true,roughness:1}),tx.rock2));ter.receiveShadow=true;sc.add(ter);solids.push(ter);{const gi=solids.indexOf(ground);if(gi>=0)solids.splice(gi,1)};HGM.terM=ter}
   /* the packed dirt around the cornucopia */
-  {const pg=new THREE.Mesh(new THREE.CircleGeometry(HGM.q?50:31,72),hgHoles(new THREE.MeshStandardMaterial({map:tx.dirt,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xd8c8a8})));pg.rotation.x=-Math.PI/2;pg.position.y=.012;sc.add(pg)}
+  {const pg=new THREE.Mesh(new THREE.CircleGeometry(HGM.q?24:31,72),hgHoles(new THREE.MeshStandardMaterial({map:tx.dirt,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xd8c8a8})));pg.rotation.x=-Math.PI/2;pg.position.y=.012;sc.add(pg)}
   /* the force field round the arena: only shows up when you are close to it */
   {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#3a8cff22';g.fillRect(0,0,128,128);g.strokeStyle='#9fd0ff';g.lineWidth=3;for(let i=0;i<=128;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.moveTo(0,i);g.lineTo(128,i);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,3);
    const m=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}),E=HGR-2,L=2*E;HGM.ff=m;
@@ -7206,7 +7206,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
     const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.58,1.58,.4,32),mm);g.add(disc);
     const edge=new THREE.Mesh(new THREE.TorusGeometry(1.44,.03,6,32),glow);edge.rotation.x=Math.PI/2;g.add(edge);
     const rim=new THREE.Mesh(new THREE.RingGeometry(1.5,2.1,40),new THREE.MeshStandardMaterial({map:tx.metal,color:0x8d939b,roughness:.5,metalness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));rim.rotation.x=-Math.PI/2;rim.position.y=.03;g.add(rim);
-    sc.add(g);HGM.plat.push({g,disc,edge,x,z})}
+    rim.position.y=HGM.q?.64:.03;sc.add(g);HGM.plat.push({g,disc,edge,x,z})}
    hgPlatY(HGTOP)}
   if(HGM.q)hgQCorn(tx);else hgCornucopia(tx);hgForest(tx);if(HGM.q)hgQExtras(tx);hgCaves(tx);hgCabins(tx)}};
 Object.defineProperty(MAPS,'hg',{value:{n:MD.hg.n,d:MD.hg.d,gc:MD.hg.gc,fog:MD.hg.fog},enumerable:false,writable:true,configurable:true});
@@ -7290,9 +7290,10 @@ function hgMkBot(i,dist){const g=new THREE.Group(),M=c=>new THREE.MeshStandardMa
  const arm=s=>{const A=new THREE.Group();A.position.set(s*.255,1.5,0);g.add(A);mk(new THREE.SphereGeometry(.075,8,6),shirt,0,0,0,A);mk(lim(.062,.052,.3),shirt,0,0,0,A);const E=new THREE.Group();E.position.y=-.3;A.add(E);mk(new THREE.SphereGeometry(.05,8,6),skin,0,0,0,E);mk(lim(.05,.04,.28),skin,0,0,0,E);mk(new THREE.SphereGeometry(.055,8,6),skin,0,-.3,0,E);A.E=E;return A};
  const lL=leg(-1),lR=leg(1),aL=arm(-1),aR=arm(1);g.traverse(o=>{if(o.isMesh)o.castShadow=false});
  return{g,body,head,lL,lR,aL,aR,skinC:HGSKIN[(i*5+dist)%6],hairC:HGHAIR[(i*7+3)%6]}}
+function hgDistOf(slot){return (slot>>(HGPN>24?2:1))+1}
 function hgBots(){HGM.bots.forEach(b=>{try{sc.remove(b.g)}catch(e){}});HGM.bots=[];const idx=[...Array(HGPN).keys()];for(let i=idx.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[idx[i],idx[j]]=[idx[j],idx[i]]}
  if(HGM.forceMe!=null&&idx.indexOf(HGM.forceMe)>0){idx.splice(idx.indexOf(HGM.forceMe),1);idx.unshift(HGM.forceMe)}HGM.me=idx[0];HGM.slot=idx;const ks=(HGPN>24?HGKINDS.concat(HGKINDS,['hunter']):HGKINDS).slice().sort(()=>Math.random()-.5);
- for(let n=0;n<HGPN-1;n++){const slot=idx[n+1],dist=(slot>>1)+1,m=hgMkBot(slot,dist),p=hgPlat(slot);
+ for(let n=0;n<HGPN-1;n++){const slot=idx[n+1],dist=hgDistOf(slot),m=hgMkBot(slot,dist),p=hgPlat(slot);
   const b=Object.assign(m,{n,slot,dist,name:(slot<23||!window.HGNAMES2?HGNAMES[slot%HGNAMES.length]:window.HGNAMES2[(slot-23)%window.HGNAMES2.length]),kind:ks[n],x:p[0],z:p[1],y:HGTOP,yaw:Math.atan2(-p[0],-p[1]),hp:500,st:'wait',goal:null,gt:0,ph:Math.random()*6,sp:0,thi:100,hun:100,idle:0,sx:p[0],sz:p[1],sT:0,dead:false,drink:0,first:1,lean:0});
   b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=b.yaw;sc.add(b.g);HGM.bots.push(b)}}
 function hgFree(x,z){if(Math.max(Math.abs(x),Math.abs(z))>HGR-4)return false;if(hgHit(x,z,.5))return false;if(hgDepth(x,z)>.7)return false;if(hgSlope(x,z)>1.5)return false;return true}
@@ -7351,7 +7352,7 @@ addEventListener('keydown',e=>{if(HGM.on&&!HGM.typing&&e.code==='KeyE'){e.preven
 addEventListener('keyup',e=>{if(HGM.on&&e.code==='KeyE'){if(!HGM.typing){e.preventDefault();e.stopImmediatePropagation()}HGM.eHeld=0}},true);
 hgI.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();HGM.eHeld=1;HGM.eEdge=1});['pointerup','pointercancel','pointerleave'].forEach(n=>hgI.addEventListener(n,()=>{HGM.eHeld=0}));
 /* ---------- your arms: no weapon, they swing as you walk and run ---------- */
-function hgArms(){if(HGM.arms)return HGM.arms;const G=new THREE.Group(),sk=new THREE.MeshStandardMaterial({color:0xd9a77e,roughness:.7}),sl=new THREE.MeshStandardMaterial({color:HGSHIRT[(HGM.me>>1)%HGSHIRT.length],roughness:.8});
+function hgArms(){if(HGM.arms)return HGM.arms;const G=new THREE.Group(),sk=new THREE.MeshStandardMaterial({color:0xd9a77e,roughness:.7}),sl=new THREE.MeshStandardMaterial({color:HGSHIRT[(hgDistOf(HGM.me)-1)%HGSHIRT.length],roughness:.8});
  const lim=(r1,r2,len)=>{const g=new THREE.CylinderGeometry(r1,r2,len,10);g.translate(0,-len/2,0);return g};
  const arm=s=>{const A=new THREE.Group();A.position.set(s*.27,-.2,-.2);const u=new THREE.Mesh(lim(.058,.05,.3),sl);A.add(u);const E=new THREE.Group();E.position.y=-.3;A.add(E);const f=new THREE.Mesh(lim(.05,.042,.26),sk);E.add(f);const h=new THREE.Mesh(new THREE.SphereGeometry(.058,8,6),sk);h.position.y=-.28;h.scale.set(1,1.2,.8);E.add(h);G.add(A);A.E=E;A.u=u;return A};
  const L=arm(-1),R=arm(1);G.L=L;G.R=R;G.traverse(o=>{if(o.isMesh){o.renderOrder=40;o.material.depthTest=true}});cam.add(G);HGM.arms=G;return G}
@@ -8014,7 +8015,7 @@ function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend
 {const _c=hgCleanup;hgCleanup=function(){_c();if(!HGM.keepNet)hgNetClose();HGM.view=0;HGM.guest=0;HGM.vs=null;HGM.bar=0;HGM.seed=null;HGM.forceMe=null;HGN.live=0;HGN.mode=''}}
 /* ---- viewer: watch the arena, sponsor, call supply drops ---- */
 function hgViewEnd(f){if(HGM.view||f){HGM.view=0;HGM.guest=0;try{$('bMenu').onclick()}catch(e){}}}
-function hgViewAddHost(name){const b=hgMkBot(HGM.me,(HGM.me>>1)+1),p=hgPlat(HGM.me);Object.assign(b,{n:23,slot:HGM.me,dist:1,name:(name||'TRIBUTE 24').toUpperCase(),kind:'survivor',x:p[0],z:p[1],y:HGTOP,yaw:0,hp:500,st:'wait',goal:null,gt:0,ph:0,sp:0,thi:100,hun:100,idle:0,dead:false,drink:0,lean:0,isHost:1});b.g.position.set(b.x,b.y,b.z);sc.add(b.g);HGM.bots.push(b)}
+function hgViewAddHost(name){const b=hgMkBot(HGM.me,hgDistOf(HGM.me)),p=hgPlat(HGM.me);Object.assign(b,{n:23,slot:HGM.me,dist:1,name:(name||'TRIBUTE 24').toUpperCase(),kind:'survivor',x:p[0],z:p[1],y:HGTOP,yaw:0,hp:500,st:'wait',goal:null,gt:0,ph:0,sp:0,thi:100,hun:100,idle:0,dead:false,drink:0,lean:0,isHost:1});b.g.position.set(b.x,b.y,b.z);sc.add(b.g);HGM.bots.push(b)}
 function hgViewBegin(name){HGN.ended=0;HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.view=1;HGM.net=1;HGN.mode='view';HGM.ph='view';P.alive=false;P.prot=1e6;[hgBt,hgBb,hgCt,hgH_,hgU,hgCB].forEach(e=>e.style.display='none');hgS.style.display='block';try{HGM.arms.visible=false}catch(e){}
  hgViewAddHost(name||'TRIBUTE 24');hgSpecOn();toast('WATCHING THE HUNGER GAMES')}
 function hgViewStart(id){if(!AX.tok){toast('LOG IN FIRST TO WATCH');return}
@@ -8086,7 +8087,7 @@ const HGW=[
 {const _l=hgLoot;hgLoot=function(){hgSeeded(()=>_l())}}
 {const _b=hgBerryBushes;hgBerryBushes=function(){hgSeeded(()=>_b())}}
 /* names and who is a real player */
-{const _b=hgBots;hgBots=function(){_b();if(HGM.seed!=null&&HGN.sl){const inv={};for(const k in HGN.sl)inv[HGN.sl[k]]=+k;for(const b of HGM.bots){const nm=HGN.nm&&HGN.nm[b.slot];if(nm){b.name=String(nm).toUpperCase();if(HGN.mode!=='view')b.human=inv[b.slot]||0;b.kind='human';b.dist=(b.slot>>1)+1}}}}}
+{const _b=hgBots;hgBots=function(){_b();if(HGM.seed!=null&&HGN.sl){const inv={};for(const k in HGN.sl)inv[HGN.sl[k]]=+k;for(const b of HGM.bots){const nm=HGN.nm&&HGN.nm[b.slot];if(nm){b.name=String(nm).toUpperCase();if(HGN.mode!=='view')b.human=inv[b.slot]||0;b.kind='human';b.dist=hgDistOf(b.slot)}}}}}
 {const _a=hgViewAddHost;hgViewAddHost=function(n){_a(n);const b=HGM.bots[HGM.bots.length-1];if(b&&HGN.nm)for(const bb of HGM.bots){const nm=HGN.nm[bb.slot];if(nm)bb.name=String(nm).toUpperCase()}}}
 const hgNetHost=()=>HGM.net&&HGN.mode==='host'&&HGN.live;
 const hgNetGuest=()=>HGM.net&&HGM.guest;
@@ -8302,26 +8303,30 @@ function hgHQ(x,z){let h=hgQBase0(x,z);
  {const dx=Math.abs(x-hgQRX(z));if(dx<40){const rw=hgss(200,165,z)*hgss(-345,-315,z);h=hgLerp(h,HGQ.BANK,hgss(40,22,dx)*rw);h=hgLerp(h,HGQ.RL-1.8,hgss(14,5,dx)*rw)}}
  for(const p of HGQ.lakes){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r*2.1){const k=1-hgss(p.r*1.05,p.r*2,d);h+=(p.b0-h)*k;h-=p.d*(1-hgss(0,p.r*1.05,d))}}
  h+=hgBorder(x,z)*(1-hgss(HGR-16,HGR-4,x));
- {const e=hgss(HGR-14,HGR+10,x);if(e>0)h=hgLerp(h,62+hgss(HGR+40,HGR+140,x)*34*(.6+.4*Math.sin(z*.03+x*.02)),e)}
+ {const e=hgss(HGR-3,HGR+8,x);if(e>0){let basin=-46+3*Math.sin(x*.05+z*.04)+2*Math.sin(z*.07);const fl=hgss(HGR+25,HGR+40,x)*(1-hgss(HGR+100,HGR+112,x))*(1-hgss(60,90,Math.abs(z)));basin=hgLerp(basin,-46,fl);
+  const mt=hgss(HGR+82,HGR+118,x)*(150+30*Math.sin(z*.025+x*.01)+25*Math.sin(z*.06));h=hgLerp(h,basin+mt,e)}}
  return h}
 function hgQBio(x,z,h){const dV=Math.hypot(x-HGQ.VX,z-HGQ.VZ),vm=1-hgss(HGQ.VR*.55,HGQ.VR*1.25,dV),lh=hgss(-110,-190,x),sm=hgss(190,250,z),rr=hgss(240,300,x),f=hgss(-105,-150,z);
  const val=Math.max(0,1-Math.max(vm,lh,sm,rr,f)),foot=hgss(HGQ.VR*.7,HGQ.VR*1.1,dV)*(1-hgss(HGQ.VR*1.5,HGQ.VR*1.9,dV));
- let tr=f*.95+val*.035+lh*(1-vm)*.1+foot*.22;tr=Math.min(1,tr)*(1-vm*.9);
+ const pat=hgss(.45,.85,.5+.5*Math.sin(x*.021+1)*Math.sin(z*.017-.6)+.25*Math.sin(x*.05+z*.04));let tr=f*.95+val*(.02+.13*pat)+lh*(1-vm)*.03+foot*.14;tr=Math.min(1,tr)*(1-vm*.9);if(h!=null)tr*=1-hgss(7,20,h);tr*=1-sm*.9;
  const rk=1+3*(vm+sm)+2*rr+lh*2,bu=.72+f*.5-vm*.4;
- let rw=Math.max(vm*.8,sm*.7,lh*.6,rr*.4);if(h!=null)rw=Math.max(rw,hgss(18,30,h)*.7);
+ let rw=Math.max(vm*.8,sm*.7,lh*.6,rr*.4,f*.22,hgss(HGR-4,HGR+30,x)*.9);if(h!=null)rw=Math.max(rw,hgss(18,30,h)*.7);
  return{tr,rk,bu,rw,bad:Math.max(vm,lh*.6,rr*.4,sm*.5),mtn:sm,val,pl:0}}
 function hgQTint(x,z,h){const dV=Math.hypot(x-HGQ.VX,z-HGQ.VZ),ash=1-hgss(HGQ.VR*.35,HGQ.VR*.95,dV),hot=1-hgss(HGQ.CR*.7,HGQ.CR+6,dV),dr=Math.abs(x-hgQRX(z)),sand=1-hgss(9,24,dr);
  let r=1,g=1,b=1;r*=hgLerp(1,.52,ash);g*=hgLerp(1,.46,ash);b*=hgLerp(1,.44,ash);r*=hgLerp(1,1.9,hot);g*=hgLerp(1,.9,hot);b*=hgLerp(1,.35,hot);
  if(z<190&&z>-320){r*=hgLerp(1,1.14,sand);g*=hgLerp(1,1.06,sand);b*=hgLerp(1,.84,sand)}
- g*=1.06;return[r,g,b]}
+ g*=1.06;
+ {const f=hgss(-70,-185,z)*(.78+.22*Math.sin(x*.045)*Math.sin(z*.05+1)),sp=.5+.5*Math.sin(x*.19+z*.13)*Math.sin(x*.07-z*.11);r*=hgLerp(1,.82+.1*sp,f);g*=hgLerp(1,.6+.08*sp,f);b*=hgLerp(1,.52,f)}
+ {const e=hgss(HGR-4,HGR+14,x);r*=hgLerp(1,.55,e);g*=hgLerp(1,.55,e);b*=hgLerp(1,.58,e)}
+ return[r,g,b]}
 function hgQSnow(x,z,h){return hgss(HGQ.VR*1.0,HGQ.VR*1.2,Math.hypot(x-HGQ.VX,z-HGQ.VZ))}
 {const _h=hgH,_b=hgBio,_d=hgDais;hgH=function(x,z){return HGM.q?hgHQ(x,z):_h(x,z)};hgBio=function(x,z,h){return HGM.q?hgQBio(x,z,h):_b(x,z,h)};
  hgDais=function(x,z){if(!HGM.q)return _d(x,z);const r=Math.hypot(x,z);return r<16.2?1:r<20?(20-r)/3.8:0}}
 /* choose the map before a game: lakes, the river, caves, huts */
 function hgQApply(id){const q=id==='quell';HGM.q=q?1:0;const f=HGQ.f;HGP.length=0;HGCV.length=0;HGCB.length=0;HGCL.length=0;
- if(!q){HGR=176;HGEXT=52;HGPR=17.5;HGPN=24;HGM.fogMul=1;cam.far=220;cam.updateProjectionMatrix();f.HGP.forEach(p=>HGP.push(p));f.HGCL.forEach(p=>HGCL.push(p));f.HGCV.forEach(p=>HGCV.push(p));f.HGCB.forEach(p=>HGCB.push(p));HGQ.sites=[];HGQ.lakes=[];return}
- HGR=352;HGEXT=130;HGPR=35;HGPN=48;HGM.fogMul=5.8;cam.far=900;cam.updateProjectionMatrix();
- const cv=[[-170,-130],[-150,120],[240,-200],[120,265],[-60,240],[-215,40]],cb=[[-120,-190,.3],[-40,-240,-.4],[40,-200,.2],[120,-285,-.3],[205,-235,.5],[-205,-215,-.2],[0,-305,.1],[-85,-290,.4],[150,80,-.5],[-130,170,.3]];
+ if(!q){HGR=176;HGEXT=52;HGPR=17.5;HGPN=24;HGTOP=.045;HGM.fogMul=1;cam.far=220;cam.updateProjectionMatrix();f.HGP.forEach(p=>HGP.push(p));f.HGCL.forEach(p=>HGCL.push(p));f.HGCV.forEach(p=>HGCV.push(p));f.HGCB.forEach(p=>HGCB.push(p));HGQ.sites=[];HGQ.lakes=[];return}
+ HGR=352;HGEXT=215;HGPR=35;HGPN=48;HGTOP=.75;HGM.fogMul=5.8;cam.far=900;cam.updateProjectionMatrix();
+ const cv=[[-170,-130],[-150,120],[240,-200],[120,265],[-60,240],[-215,40],[-60,-175],[110,-180],[190,-300],[-170,-290]],cb=[[-120,-190,.3],[-40,-240,-.4],[40,-200,.2],[120,-285,-.3],[205,-235,.5],[-205,-215,-.2],[0,-305,.1],[-85,-290,.4],[150,80,-.5],[-130,170,.3]];
  cv.forEach(c=>HGCV.push({x:c[0],z:c[1],yaw:Math.atan2(-c[0],-c[1])}));cb.forEach(c=>HGCB.push({x:c[0],z:c[1],yaw:c[2]}));
  HGQ.sites=HGCV.concat(HGCB);HGQ.sites.forEach(c=>{c.h=hgQBase0(c.x,c.z)});
  HGQ.lakes=[{x:-90,z:-215,r:16,d:3},{x:75,z:-255,r:12,d:2.6},{x:165,z:-195,r:10,d:2.4},{x:-195,z:-255,r:14,d:2.8}];
@@ -8329,7 +8334,7 @@ function hgQApply(id){const q=id==='quell';HGM.q=q?1:0;const f=HGQ.f;HGP.length=
  HGQ.lakes.forEach(p=>{for(let d=0;d<p.r*2;d+=.1){if(hgHQ(p.x+d,p.z)>=p.L){p.sr=d;break}}});
  for(let z=-325;z<=160;z+=12){HGP.push({x:hgQRX(z),z,r:10,d:0,L:HGQ.RL,sr:8.5,b0:HGQ.RL,river:1})}}
 /* ----- world cache: the forest and the Quell are each built once ----- */
-const HGQF=['cg','plat','ch','waters','caves','cabins','bushRaw','treeRaw','terM','ff','ffp','tx','wtx','corn','horn','thorns','treeN','lavaM'];
+const HGQF=['cg','plat','ch','waters','caves','cabins','bushRaw','treeRaw','terM','ff','ffp','tx','wtx','corn','horn','thorns','treeN','lavaM','crates','springs'];
 {const _s=hgStart;hgStart=function(){const sd=HGM.seed,fm=HGM.forceMe;if(HGM.on)hgCleanup();HGM.seed=sd;HGM.forceMe=fm;const id=HGM.mapSel==='quell'?'quell':'forest';hgQApply(id);
   if(HGQ.cache[id]){HGQF.forEach(k=>{HGM[k]=HGQ.cache[id][k]})}else{HGM.cg=new Map();HGM.ffp=[];HGM.thorns=null}
   const r=_s.apply(this,arguments);
@@ -8366,12 +8371,16 @@ function hgQExtras(tx){const rnd=Math.random,fl=[];const PU=[0x7a3fc8,0x9b59d6,0
   const TN=14,ib=new THREE.InstancedMesh(body,bm,list.length),it=new THREE.InstancedMesh(th,tmt,list.length*TN),up=new THREE.Vector3(0,1,0);
   list.forEach((b,i)=>{b.i=i;b.y=hgH(b.x,b.z);b.hp=b.max=90;b.dead=0;b.th=[];for(let k=0;k<TN;k++){const d=new THREE.Vector3(rnd()-.5,rnd()*.9+.1,rnd()-.5).normalize();b.th.push(d)}hgCAdd(b.x,b.z,1.7);const arr=HGM.cg.get(hgCK(b.x,b.z));b.ent=arr[arr.length-1]});
   HGM.thorns={list,ib,it,TN};ib.frustumCulled=false;it.frustumCulled=false;sc.add(ib,it);list.forEach(hgThornVis);ib.instanceMatrix.needsUpdate=true;it.instanceMatrix.needsUpdate=true}
- /* the factory behind the cliff */
- {const y0=hgH(410,0),g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:0x6a6e74,roughness:.8,metalness:.3}),rust=new THREE.MeshStandardMaterial({color:0x7a4a32,roughness:.9}),box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||mat);o.position.set(x,y,z);g.add(o);return o};
-  box(70,24,36,0,12,0);box(40,14,24,-10,31,0,rust);box(26,10,16,40,5,-20,rust);box(20,8,14,38,4,24);
-  [[-25,16],[0,16],[25,16]].forEach(c=>{const ch=new THREE.Mesh(new THREE.CylinderGeometry(3,3.8,54,14),rust);ch.position.set(c[0],24+27,c[1]);g.add(ch);const sm=new THREE.Mesh(new THREE.SphereGeometry(7,10,8),new THREE.MeshBasicMaterial({color:0x777777,transparent:true,opacity:.45,fog:true}));sm.position.set(c[0]+6,92,c[1]);g.add(sm)});
-  for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(6,6,16,18),mat);t.position.set(-45,8,-30+i*14);g.add(t)}
-  g.position.set(410,y0,0);g.rotation.y=-Math.PI/2;sc.add(g)}
+ /* the factory: in the basin at the foot of the cliff, mountains behind it */
+ {const fx=HGR+64,y0=-46,g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:0x6a6e74,roughness:.8,metalness:.3}),rust=new THREE.MeshStandardMaterial({color:0x7a4a32,roughness:.9}),dk=new THREE.MeshStandardMaterial({color:0x3a3d42,roughness:.9}),win=new THREE.MeshBasicMaterial({color:0xffd070}),box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||mat);o.position.set(x,y,z);g.add(o);return o};
+  box(90,30,52,0,15,0);box(60,18,34,-6,39,0,rust);box(34,14,22,58,7,-26,rust);box(26,10,18,56,5,30);box(40,22,26,-62,11,-34,dk);box(28,16,20,-60,8,38,rust);
+  for(let r=0;r<2;r++)for(let i=0;i<14;i++)box(2.4,3.2,.3,-39+i*6,10+r*9,26.2,win);
+  [[-30,-10],[0,-10],[30,-10],[-15,16],[15,16]].forEach(c=>{const ch=new THREE.Mesh(new THREE.CylinderGeometry(3.4,4.4,64,14),rust);ch.position.set(c[0],30+32,c[1]);g.add(ch);const sm=new THREE.Mesh(new THREE.SphereGeometry(9,10,8),new THREE.MeshBasicMaterial({color:0x7a7a7a,transparent:true,opacity:.4,fog:true}));sm.position.set(c[0]+8,104,c[1]);g.add(sm)});
+  for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(7,7,18,18),mat);t.position.set(-30+i*12,9,-48);g.add(t)}
+  for(let i=0;i<5;i++){const pp=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,70,8),dk);pp.rotation.z=Math.PI/2;pp.position.set(0,6+i*3,34+i*1.6);g.add(pp)}
+  for(let i=0;i<10;i++){const c=box(8,3.6,3,-40+i*9,2.2,-70,i%2?rust:dk)}
+  g.position.set(fx,y0,0);g.rotation.y=-Math.PI/2;sc.add(g)}
+
  /* the crater: a lake of lava and a warm light */
  {const lv=new THREE.Mesh(new THREE.CircleGeometry(HGQ.CR*.85,40),new THREE.MeshBasicMaterial({color:0xff5a14}));lv.rotation.x=-Math.PI/2;lv.position.set(HGQ.VX,hgHQ(HGQ.VX,HGQ.VZ)+.4,HGQ.VZ);sc.add(lv);HGM.lavaM=lv;
   const li=new THREE.PointLight(0xff7a30,1.4,220,1.5);li.position.set(HGQ.VX,lv.position.y+12,HGQ.VZ);sc.add(li)}
@@ -8391,8 +8400,8 @@ function hgThornHit(it){if(!(HGM.on&&HGM.q&&HGM.ph==='play'&&P.alive&&HGM.thorns
  if(any){try{snd(180,.08,'sawtooth',.1)}catch(e){}}}
 {const _m=hgMelee;hgMelee=function(it,style){try{hgThornHit(it)}catch(e){}return _m(it,style)}}
 {const _o=hgOnlineMsg;hgOnlineMsg=function(m,spec){if(m&&m.t==='hg'){if(m.a==='go'||m.a==='meta')HGM.mapSel=m.map==='quell'?'quell':'forest';
-  if(m.a==='thn'){hgThornSet(m.i|0,+m.hp||0);if(HGN.mode==='host'&&m.f)hgSend({t:'hg',a:'thn',i:m.i|0,hp:+m.hp||0});return}}return _o(m,spec)}}
-{const _h=hgHostMsg;hgHostMsg=function(m){if(m.a==='thn'){hgThornSet(m.i|0,+m.hp||0);hgSend({t:'hg',a:'thn',i:m.i|0,hp:+m.hp||0});return}return _h(m)}}
+  if(m.a==='thn'){if((m.i|0)>=1000)hgCrateOpen((m.i|0)-1000,0);else hgThornSet(m.i|0,+m.hp||0);if(HGN.mode==='host'&&m.f)hgSend({t:'hg',a:'thn',i:m.i|0,hp:+m.hp||0});return}}return _o(m,spec)}}
+{const _h=hgHostMsg;hgHostMsg=function(m){if(m.a==='thn'){if((m.i|0)>=1000)hgCrateOpen((m.i|0)-1000,0);else hgThornSet(m.i|0,+m.hp||0);hgSend({t:'hg',a:'thn',i:m.i|0,hp:+m.hp||0});return}return _h(m)}}
 /* thorns cut whoever touches them */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!(HGM.q&&HGM.thorns&&HGM.ph==='play'))return;HGM.thT=(HGM.thT||0)-dt;if(HGM.thT>0)return;HGM.thT=.5;
   for(const b of HGM.thorns.list){if(b.dead)continue;if(P.alive&&Math.hypot(P.x-b.x,P.z-b.z)<2.1&&Math.abs(P.y-b.y)<2.5){P.hp-=4;HGM.cod='CUT DOWN BY THORNS';try{snd(240,.1,'sawtooth',.12)}catch(e){}if(P.hp<=0)hgFall()}
@@ -8420,6 +8429,26 @@ bHg.onclick=()=>hgPickMap(m=>{HGM.mapSel=m;hgStart()});
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.q&&HGM.ph==='play'&&!HGM.over&&!HGM.guest&&!HGM.view){const k=Math.floor((HGM.t-300)/180);if(k>=0&&k>(HGM.zk==null?-1:HGM.zk)){HGM.zk=k;hgShrink(.2,'THE GAMEMAKERS')}}}catch(e){}}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.zk=null}}
 
+/* ----- more to find on the Quell: Gamemaker crates, healing springs, the fountain ----- */
+function hgQPlaces(tx){const rnd=Math.random,wood=new THREE.MeshStandardMaterial({map:tx.bark,color:0xa8845a,roughness:.9}),band=new THREE.MeshStandardMaterial({color:0x8a8f96,roughness:.5,metalness:.7});HGM.crates=[];HGM.springs=[];
+ const spots=[[120,40],[-100,100],[200,-40],[-60,-60],[60,-110],[-150,-30],[30,150],[240,100],[-210,-150],[-30,-200],[130,-230],[-140,-250],[290,-90],[0,-330]];
+ spots.forEach((p,k)=>{let x=p[0]+(rnd()-.5)*14,z=p[1]+(rnd()-.5)*14;if(hgHit(x,z,1.2)||hgDepth(x,z)>0)return;const y=hgH(x,z),g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(1.4,.9,1),wood);b.position.y=.45;g.add(b);
+  const lid=new THREE.Group(),l=new THREE.Mesh(new THREE.BoxGeometry(1.46,.2,1.06),wood);l.position.set(0,.1,.5);lid.add(l);lid.position.set(0,.9,-.5);g.add(lid);
+  const bd=new THREE.Mesh(new THREE.BoxGeometry(.2,.96,1.06),band);bd.position.set(0,.45,0);g.add(bd);const gl=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.1),new THREE.MeshBasicMaterial({color:0xf2d98a}));gl.position.set(0,.95,.55);g.add(gl);
+  g.position.set(x,y,z);g.rotation.y=rnd()*6.283;sc.add(g);hgCAdd(x,z,.85);HGM.crates.push({x,z,y,lid,opened:0,k:HGM.crates.length})});
+ [[60,-150],[-140,-110],[150,150]].forEach(p=>{const x=p[0],z=p[1],y=hgH(x,z),g=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(2.4,28),new THREE.MeshBasicMaterial({color:0x6af0d0,transparent:true,opacity:.65,fog:false}));d.rotation.x=-Math.PI/2;d.position.y=.15;g.add(d);
+  for(let i=0;i<8;i++){const a=i/8*6.283,s=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0x9a968c,roughness:1}));s.position.set(Math.cos(a)*2.7,.3,Math.sin(a)*2.7);g.add(s)}
+  g.position.set(x,y,z);sc.add(g);HGM.springs.push({x,z,y,t:0})})}
+function hgCrateOpen(k,send){const c=HGM.crates&&HGM.crates[k];if(!c||c.opened)return;c.opened=1;c.lid.rotation.x=-1.9;try{snd(260,.12,'triangle',.14)}catch(e){}
+ if(send&&HGM.net)hgSend({t:'hg',a:'thn',i:1000+k,hp:0});
+ if(!HGM.guest&&!HGM.view){const pool=['medkit','water','bread','apple','sword','axe','spear','bow','shield','backpack','survkit','knife','hammer'];for(let i=0;i<2;i++){const id=pool[(Math.random()*pool.length)|0];hgGround(id,id==='tknife'?5:1,c.x+(i?.9:-.9),c.z+(Math.random()-.5)*.8)}}}
+HGM.acts.push(dt=>{if(!HGM.q||!HGM.crates||HGM.ph!=='play'||HGM.climb)return null;let best=null,bd=2.5;for(const c of HGM.crates){if(c.opened)continue;const d=Math.hypot(c.x-P.x,c.z-P.z);if(d<bd&&Math.abs(c.y-P.y)<3){bd=d;best=c}}if(!best)return null;
+ return{t:'OPEN GAMEMAKER CRATE',f(){if(HGM.guest){best.opened=1;best.lid.rotation.x=-1.9;hgSend({t:'hg',a:'thn',i:1000+best.k,hp:0})}else hgCrateOpen(best.k,1)}}});
+HGM.acts.push(dt=>{if(!HGM.q||HGM.ph!=='play'||!HGM.springs)return null;for(const s of HGM.springs){if(Math.hypot(s.x-P.x,s.z-P.z)<3.4&&P.alive){if(HGM.clock-(s.t||-999)<45)return{t:'SPRING IS RESTING…',f(){}};return{t:'DRINK FROM THE HEALING SPRING',f(){s.t=HGM.clock;P.hp=Math.min(500,P.hp+140);HGM.thi=Math.min(100,HGM.thi+25);try{snd(660,.2,'sine',.12);toast('THE SPRING HEALS YOU')}catch(e){}}}}}return null});
+HGM.acts.push(dt=>{if(!HGM.q||HGM.ph!=='play')return null;if(Math.hypot(P.x,P.z)<7.4&&P.y>.5&&P.y<4){if(HGM.clock-(HGM.fdT||-999)<8)return null;return{t:'DRINK FROM THE FOUNTAIN',f(){HGM.fdT=HGM.clock;HGM.thi=Math.min(100,HGM.thi+40);try{snd(520,.15,'sine',.1)}catch(e){}}}}return null});
+{const _r=hgS2Reset;hgS2Reset=function(){_r();try{(HGM.crates||[]).forEach(c=>{c.opened=0;c.lid.rotation.x=0});(HGM.springs||[]).forEach(s=>s.t=-999)}catch(e){}}}
+{const _x=hgQExtras;hgQExtras=function(tx){_x(tx);hgQPlaces(tx)}}
+
 /* =====================================================================
    THE VOLCANO · admin eruption: lava bombs that kill on impact, a lava flow, burning forest, people on fire
    ===================================================================== */
@@ -8442,13 +8471,13 @@ function hgVolInit(){if(HGV.fx)return;const F={fire:hgPS(2600,3.2,true),smoke:hg
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);
  const lm=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,fog:false}));lm.frustumCulled=false;lm.visible=false;sc.add(lm);F.lava={m:lm,pos,col,RN,SG,RM};
  const ov=hgDiv('hgburn');ov.style.cssText='position:fixed;inset:0;z-index:55;pointer-events:none;display:none;background:radial-gradient(ellipse at center,rgba(255,80,0,0) 35%,rgba(255,60,0,.55) 100%)';F.ov=ov;HGV.fx=F}
-function hgVolErupt(seed){if(!(HGM.on&&HGM.q&&HGM.ph==='play'))return false;if(HGM.vol&&HGM.vol.on)return false;hgVolInit();const rng=hgRngS(seed),V=HGQ,mets=[];
+function hgVolErupt(seed){if(!(HGM.on&&HGM.q&&HGM.ph==='play'))return false;if(HGM.vol&&HGM.vol.on&&!HGM.vol.done)return false;hgVolInit();const rng=hgRngS(seed),V=HGQ,mets=[];
  for(let k=0;k<150;k++){let x,z,n=0;do{const r=50+Math.pow(rng(),.8)*300,a=rng()*6.2832;x=V.VX+Math.cos(a)*r;z=V.VZ+Math.sin(a)*r;n++}while((x>25||Math.abs(z)>HGR-6||x<-HGR+6)&&n<8);if(x>25)x=-rng()*200;x=Math.max(-HGR+6,Math.min(HGR-6,x));z=Math.max(-HGR+6,Math.min(HGR-6,z));
   mets.push({t0:5+k*.62+rng()*.5,fl:3.2+rng()*2.6,x,z,y:hgG(x,z),done:0,landed:0})}
  const burn=HGM.treeRaw.map(t=>({x:t.x,z:t.z,d:Math.hypot(t.x-V.VX,t.z-V.VZ)})).filter(t=>t.d>V.CR&&t.d<225).map(t=>{t.ig=10+(t.d-V.CR)*.28;return t});
  HGM.vol={on:1,t:0,seed,mets,burn,patches:[],lt:0,rumT:0,burnN:0,fleeT:0,ringI:0};HGV.fx.lava.m.visible=true;
  toast('THE VOLCANO IS ERUPTING!');try{ctfBanner('THE VOLCANO ERUPTS','#ff8a3a',3500)}catch(e){}return true}
-function hgVolAdmin(){if(!HGM.q){toast('THE VOLCANO IS ONLY ON THE QUARTER QUELL');return}if(!(HGM.on&&HGM.ph==='play')){toast('WAIT FOR THE GAMES TO BEGIN');return}if(HGM.vol&&HGM.vol.on){toast('THE VOLCANO IS ALREADY ERUPTING');return}
+function hgVolAdmin(){if(!HGM.q){toast('THE VOLCANO IS ONLY ON THE QUARTER QUELL');return}if(!(HGM.on&&HGM.ph==='play')){toast('WAIT FOR THE GAMES TO BEGIN');return}if(HGM.vol&&HGM.vol.on&&!HGM.vol.done){toast('THE VOLCANO IS ALREADY ERUPTING');return}
  const seed=(Math.random()*2147483647)|0;if(HGM.net)hgSend({t:'hg',a:'vol',seed});hgVolErupt(seed)}
 (function(){const d=document.createElement('div');d.textContent='🌋 ERUPT VOLCANO';d.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();hgVolAdmin()});hgAP.appendChild(d)})();
 {const _o=hgOnlineMsg;hgOnlineMsg=function(m,spec){if(m&&m.t==='hg'&&m.a==='vol'){if(HGN.mode==='host'&&m.f)hgSend({t:'hg',a:'vol',seed:m.seed});hgVolErupt(m.seed|0);return}return _o(m,spec)}}
@@ -8456,7 +8485,7 @@ function hgVolAdmin(){if(!HGM.q){toast('THE VOLCANO IS ONLY ON THE QUARTER QUELL
 /* lava reach: it spreads unevenly and stays lethal once it has come */
 function hgLavaR(t,a){const vt=Math.max(0,Math.min(200,(t-6)*2.6));return vt*(.72+.28*(.5+.5*Math.sin(a*3+1.3)*Math.cos(a*2+.4)))}
 function hgOnLava(x,z){const v=HGM.vol;if(!v)return false;const dx=x-HGQ.VX,dz=z-HGQ.VZ,d=Math.hypot(dx,dz);if(d>215||d<3)return false;return d<hgLavaR(v.t,Math.atan2(dz,dx))}
-function hgVolLavaMesh(){const v=HGM.vol,L=HGV.fx.lava;for(let k=0;k<=L.RN;k++){const r=k/L.RN*L.RM;for(let a=0;a<L.SG;a++){const i=(k*L.SG+a)*3,ang=a/L.SG*6.2832,Ra=hgLavaR(v.t,ang);if(r<=Ra&&Ra>6){const x=HGQ.VX+Math.cos(ang)*r,z=HGQ.VZ+Math.sin(ang)*r;L.pos[i]=x;L.pos[i+1]=hgH(x,z)+.9;L.pos[i+2]=z;const q=Math.max(0,Math.min(1,1-(Ra-r)/32));L.col[i]=.55+.45*q;L.col[i+1]=.1+.5*q*q;L.col[i+2]=.02+.06*q}else{L.pos[i]=HGQ.VX;L.pos[i+1]=-60;L.pos[i+2]=HGQ.VZ;L.col[i]=L.col[i+1]=L.col[i+2]=0}}}
+function hgVolLavaMesh(){const v=HGM.vol,L=HGV.fx.lava;for(let k=0;k<=L.RN;k++){const r=k/L.RN*L.RM;for(let a=0;a<L.SG;a++){const i=(k*L.SG+a)*3,ang=a/L.SG*6.2832,Ra=hgLavaR(v.t,ang);if(r<=Ra&&Ra>6){const x=HGQ.VX+Math.cos(ang)*r,z=HGQ.VZ+Math.sin(ang)*r;L.pos[i]=x;L.pos[i+1]=hgH(x,z)+.9;L.pos[i+2]=z;const q=Math.max(0,Math.min(1,1-(Ra-r)/32));const cl=1-.55*Math.min(1,Math.max(0,(v.t-(HGV.T+25))/40));L.col[i]=(.55+.45*q)*cl;L.col[i+1]=(.1+.5*q*q)*cl;L.col[i+2]=(.02+.06*q)*cl}else{L.pos[i]=HGQ.VX;L.pos[i+1]=-60;L.pos[i+2]=HGQ.VZ;L.col[i]=L.col[i+1]=L.col[i+2]=0}}}
  L.m.geometry.attributes.position.needsUpdate=true;L.m.geometry.attributes.color.needsUpdate=true}
 function hgVolKillMe(why){if(!P.alive)return;HGM.cod=why;P.hp=0;hgFall()}
 function hgVolStep(dt){const v=HGM.vol;if(!(v&&v.on))return;const F=HGV.fx,rnd=Math.random,t=v.t+=dt,V=HGQ,auth=!HGM.guest&&!HGM.view;
@@ -8483,21 +8512,21 @@ function hgVolStep(dt){const v=HGM.vol;if(!(v&&v.on))return;const F=HGV.fx,rnd=M
  for(const r of F.rings){if(!r.visible)continue;const u=r.userData;u.t+=dt;const s=1+u.t*16;r.position.set(u.x,u.y,u.z);r.scale.set(s,s,s);r.material.opacity=Math.max(0,.8-u.t*1.4);if(u.t>.6)r.visible=false}
  /* burning ground, burning forest */
  v.patches=v.patches.filter(p=>p.until>t);for(const p of v.patches){if(rnd()<.6)F.fire.emit(p.x+(rnd()-.5)*5,p.y+.3,p.z+(rnd()-.5)*5,0,3+rnd()*4,0,1.1,1,.4+rnd()*.3,.05)}
- let bn=0;for(const b of v.burn){if(t<b.ig)continue;bn++}v.burnN=bn;
+ let bn=0;for(const b of v.burn){if(t<b.ig)continue;bn++}v.burnN=t<200?bn:0;bn=v.burnN;if(t>=HGV.T+25&&!v.done){v.done=1;toast('THE ERUPTION HAS ENDED — THE LAVA STAYS DEADLY')}
  for(let i=0;i<14&&bn>0;i++){const b=v.burn[(rnd()*v.burn.length)|0];if(b&&t>=b.ig){const y=hgH(b.x,b.z);F.fire.emit(b.x+(rnd()-.5),y+1+rnd()*5,b.z+(rnd()-.5),0,3+rnd()*3,0,1.2,1,.35+rnd()*.3,.04);if(rnd()<.3)F.smoke.emit(b.x,y+7,b.z,(rnd()-.5)*2,5,(rnd()-.5)*2,5,.18,.18,.18)}}
  /* the lava flow */
  v.lt-=dt;if(v.lt<=0){v.lt=.25;hgVolLavaMesh()}
  /* people: lava kills, fire hurts */
- const fire=(x,z)=>{for(const p of v.patches)if(Math.hypot(x-p.x,z-p.z)<3.4)return 1;const dx=x-V.VX,dz=z-V.VZ,d=Math.hypot(dx,dz);if(d<225&&d>V.CR&&d<hgLavaR(t,Math.atan2(dz,dx))+12)return 1;for(let i=0;i<v.burn.length;i+=1){const b=v.burn[i];if(t>=b.ig&&Math.abs(b.x-x)<2.8&&Math.abs(b.z-z)<2.8)return 1}return 0};
- if(P.alive&&HGM.ph==='play'){if(hgOnLava(P.x,P.z))hgVolKillMe('BURNED IN THE LAVA');else{if(fire(P.x,P.z))P.burn=5;if(P.burn>0){P.burn-=dt;P.hp-=32*dt;HGM.cod='BURNED ALIVE';if(hgDepth(P.x,P.z)>.3)P.burn=0;if(rnd()<.5)F.fire.emit(P.x,P.y+.4+rnd()*1.2,P.z,0,3,0,.7,1,.45,.05);if(P.hp<=0)hgFall()}}}
+ const fire=(x,z)=>{for(const p of v.patches)if(Math.hypot(x-p.x,z-p.z)<3.4)return 1;const dx=x-V.VX,dz=z-V.VZ,d=Math.hypot(dx,dz);if(d<225&&d>V.CR&&d<hgLavaR(t,Math.atan2(dz,dx))+12)return 1;if(t<200)for(let i=0;i<v.burn.length;i+=1){const b=v.burn[i];if(t>=b.ig&&Math.abs(b.x-x)<2.8&&Math.abs(b.z-z)<2.8)return 1}return 0};
+ if(P.alive&&HGM.ph==='play'){if(hgOnLava(P.x,P.z))hgVolKillMe('BURNED IN THE LAVA');else{const wet=hgDepth(P.x,P.z)>.1||hgPond(P.x,P.z,0);if(wet&&P.burn>0){P.burn=0;toast('THE WATER PUT OUT THE FIRE');for(let i=0;i<14;i++)F.smoke.emit(P.x,P.y+.5,P.z,(rnd()-.5)*3,3+rnd()*3,(rnd()-.5)*3,2,.5,.5,.5)}if(!wet&&fire(P.x,P.z))P.burn=5;if(P.burn>0){P.burn-=dt;P.hp-=32*dt;HGM.cod='BURNED ALIVE';if(rnd()<.5)F.fire.emit(P.x,P.y+.4+rnd()*1.2,P.z,0,3,0,.7,1,.45,.05);if(P.hp<=0)hgFall()}}}
  F.ov.style.display=P.alive&&P.burn>0?'block':'none';if(P.burn>0)F.ov.style.opacity=.6+.4*Math.sin(t*20);
  if(auth){v.fleeT-=dt;const tick=v.fleeT<=0;if(tick)v.fleeT=1.4;for(const b of HGM.bots){if(b.dead||b.human)continue;
    if(hgOnLava(b.x,b.z)){hgHurtBot(b,99999,0,0,'lava');continue}
-   if(fire(b.x,b.z))b.burn=5;if(b.burn>0){b.burn-=dt;b.bt=(b.bt||0)-dt;if(b.bt<=0){b.bt=.25;hgHurtBot(b,8,0,0,'fire')}if(hgDepth(b.x,b.z)>.3)b.burn=0;if(rnd()<.35)F.fire.emit(b.x,b.y+.4+rnd()*1.2,b.z,0,3,0,.7,1,.45,.05)}
+   const wetb=hgDepth(b.x,b.z)>.1||hgPond(b.x,b.z,0);if(wetb)b.burn=0;if(!wetb&&fire(b.x,b.z))b.burn=5;if(b.burn>0){b.burn-=dt;b.bt=(b.bt||0)-dt;if(b.bt<=0){b.bt=.25;hgHurtBot(b,8,0,0,'fire')}if(hgDepth(b.x,b.z)>.3)b.burn=0;if(rnd()<.35)F.fire.emit(b.x,b.y+.4+rnd()*1.2,b.z,0,3,0,.7,1,.45,.05)}
    if(tick){const dx=b.x-V.VX,dz=b.z-V.VZ,d=Math.hypot(dx,dz);if(d<hgLavaR(t,Math.atan2(dz,dx))+95||d<150&&t<30){const k=140/(d||1),gx=Math.max(-HGR+8,Math.min(HGR-8,b.x+dx*k)),gz=Math.max(-HGR+8,Math.min(HGR-8,b.z+dz*k));b.goal=[gx,gz];b.why='flee';b.gt=30;b.idle=0}}}}
  F.fire.step(dt,-4);F.smoke.step(dt,.6)}
 /* sky turns to ash */
-{const _e=hgEnv;hgEnv=function(dt){_e(dt);try{const v=HGM.vol;if(v&&v.on){const s=Math.min(1,v.t/18);sc.background.lerp(HGC.tmp2.setHex(0x5a2a1a),.55*s);sc.fog.color.copy(sc.background);sc.fog.far*=1-.35*s;sun.intensity*=1-.3*s}}catch(e){}}}
+{const _e=hgEnv;hgEnv=function(dt){_e(dt);try{const v=HGM.vol;if(v&&v.on){const s=Math.min(1,v.t/18)*Math.max(0,1-(v.t-(HGV.T+20))/25);sc.background.lerp(HGC.tmp2.setHex(0x5a2a1a),.55*s);sc.fog.color.copy(sc.background);sc.fog.far*=1-.35*s;sun.intensity*=1-.3*s}}catch(e){}}}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.vol&&HGM.vol.on){hgVolStep(dt);if(HGM.vol.t<45&&HGM.ph==='play'){const sh=.07*(1-HGM.vol.t/45);cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh}}}catch(e){console.error('vol',e)}}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();try{HGM.vol=null;P.burn=0;if(HGV.fx){HGV.fx.fire.clear();HGV.fx.smoke.clear();HGV.fx.lava.m.visible=false;HGV.fx.mets.forEach(m=>m.visible=false);HGV.fx.rings.forEach(m=>m.visible=false);HGV.fx.warn.forEach(m=>{m.visible=false;m.userData={}});HGV.fx.ov.style.display='none'}}catch(e){}}}
 {const _c=hgCleanup;hgCleanup=function(){_c();try{HGM.vol=null;if(HGV.fx){HGV.fx.ov.style.display='none';HGV.fx.lava.m.visible=false;HGV.fx.fire.clear();HGV.fx.smoke.clear();HGV.fx.mets.forEach(m=>m.visible=false)}}catch(e){}}}
