@@ -7399,7 +7399,7 @@ function hgCleanup(){HGM.on=0;document.body.classList.remove('hg');hgS2Clear();H
 {const _b=$('bMenu').onclick;$('bMenu').onclick=function(){if(HGM.on)hgCleanup();return _b.apply(this,arguments)}}
 /* the map, the ground and the trees and rocks */
 {const _s=setMap;setMap=function(k){_s(k);HGM.map=(curMap==='hg'||curMap==='hgq');if(HGM.map)ground.visible=false}}
-{const _g=groundAt;groundAt=function(x,z,f,r){const v=_g(x,z,f,r);if(!HGM.map)return v;if((HGM.ph==='rise'||HGM.ph==='count'||HGM.ph==='fly')&&Math.hypot(x-hgPlat(HGM.me)[0],z-hgPlat(HGM.me)[1])<1.65)return HGM.py;return Math.max(v,hgG(x,z))}}
+{const _g=groundAt;groundAt=function(x,z,f,r){const v=_g(x,z,f,r);if(!HGM.map)return v;if((HGM.ph==='rise'||HGM.ph==='count'||HGM.ph==='fly')&&Math.hypot(x-hgPlat(HGM.me)[0],z-hgPlat(HGM.me)[1])<1.65)return HGM.py;return HGM.q?hgG(x,z):Math.max(v,hgG(x,z))}}
 {const _bl=blocked;blocked=function(x,z,f,t,r){if(HGM.map&&HGM.on){if(hgHit(x,z,r,1))return true;const g=hgG(x,z);if(g>f+.6)return true;if(g>f+.12&&hgSlope(x,z)>1.7)return true;return false}return _bl(x,z,f,t,r)}}
 {const _a=abTry;abTry=function(){if(HGM.on)return false;return _a.apply(this,arguments)};window.__abTry=abTry}
 {const _l=launch;launch=function(){if(HGM.on)return;return _l.apply(this,arguments)}}
