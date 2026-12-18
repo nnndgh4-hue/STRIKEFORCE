@@ -7846,7 +7846,7 @@ const pick=a=>a[(Math.random()*a.length)|0];
 /* speech bubbles above the head */
 function hgBubble(b,txt){if(b.bub){b.g.remove(b.bub);b.bub=null}const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.font='700 34px Inter,sans-serif';const w=Math.min(500,g.measureText(txt).width+34);g.fillStyle='rgba(12,14,20,.82)';g.strokeStyle='#f2d98a';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(256-w/2,10,w,58,14):g.rect(256-w/2,10,w,58);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,40);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(2.6,.49,1);s.position.y=2.3;s.renderOrder=60;b.g.add(s);b.bub=s;b.bubT=3.6}
-function hgBotSay(b,kind,txt,force){if(HGM.guest||HGM.view)return;if(b.dead||(!force&&(b.sayT||0)>0&&kind!=='hurt'&&kind!=='kill'))return;let L=HGLINES[kind];if(kind==='start')L=L[b.kind]||L.survivor;if(!L&&!txt)return;txt=txt||pick(L);b.sayT=4+Math.random()*3;try{hgSaySend(b,txt,force)}catch(e){}const d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;if(d<60||sp||force){if(d<45||sp||force)hgBubble(b,txt);hgChatLog(b.name,txt)}}
+function hgBotSay(b,kind,txt,force){if(HGM.guest||HGM.view||b.human)return;if(b.dead||(!force&&(b.sayT||0)>0&&kind!=='hurt'&&kind!=='kill'))return;let L=HGLINES[kind];if(kind==='start')L=L[b.kind]||L.survivor;if(!L&&!txt)return;txt=txt||pick(L);b.sayT=4+Math.random()*3;try{hgSaySend(b,txt,force)}catch(e){}const d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;if(d<60||sp||force){if(d<45||sp||force)hgBubble(b,txt);hgChatLog(b.name,txt)}}
 const hgCompass=(dx,dz)=>['NORTH','NORTH-EAST','EAST','SOUTH-EAST','SOUTH','SOUTH-WEST','WEST','NORTH-WEST'][((Math.round(Math.atan2(dx,-dz)/.7854)%8)+8)%8];
 function hgReply(b,t){const k=b.kind,hostile=b.enemy===P&&b.rev>0;
  if(hostile)return pick(['SAVE YOUR BREATH.','YOU\'LL BLEED FOR THAT.','I\'M COMING FOR YOU.','NO MORE TALKING.']);
@@ -7994,7 +7994,7 @@ function hgOnlineMsg(m,spec){
  if(m.a==='begin'){hgBeginNow();return}
  if(m.a==='end'){hgOnEnd(m);return}
  if(m.a==='host'){if(m.host===HGN.pid&&HGM.guest)hgBecomeHost(m);else if(HGM.guest||HGN.mode==='host')toast('THE HOST LEFT — THE GAME CONTINUES');return}
- if(m.a==='chat'){hgChatLog(String(m.who||'').toUpperCase(),String(m.txt||''));return}
+ if(m.a==='chat'){hgChatLog(String(m.who||'').toUpperCase(),String(m.txt||''));try{hgChatBubble(m.who,m.txt)}catch(e){}return}
  if(m.a==='say'){if(HGN.mode!=='host')hgSayRecv(m);return}
  if(HGN.mode==='host'&&HGM.on){hgHostMsg(m);return}
  if(HGM.guest){hgGuestMsg(m);return}
@@ -8273,6 +8273,11 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.6</i> If the host leaves, another player takes over and the games go on. When someone wins, they get 8,000 points, 8,000 coins and 3,000 XP and the match ends for everyone</li>'
 +'<li><i>11.7</i> Hunger Games: a shield you carry now works while holding a weapon, arrows hit harder, held weapons are turned so they are not flat to the screen, and bots eat, drink and heal, kite with bows and block with shields</li>'
 +'<li><i>11.8</i> Fixes: bots walking backwards while running, the career pack freezing after a kill, frozen bots online, other players walking backwards online, and a stray dead body on the normal server</li></ul>')}catch(e){}
+
+/* ---- no speech bubbles on the dead; real players only show what they actually typed ---- */
+{const _b=hgBubble;hgBubble=function(b,txt){if(b.dead)return;return _b(b,txt)}}
+function hgChatBubble(who,txt){const nm=String(who||'').toUpperCase(),b=HGM.bots.find(x=>x.human&&!x.dead&&x.name===nm);if(b&&Math.hypot(b.x-P.x,b.z-P.z)<60)hgBubble(b,String(txt||'').slice(0,60))}
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{for(const b of HGM.bots){if(!b.bub)continue;if(b.dead){b.g.remove(b.bub);b.bub=null;continue}if(HGM.guest||HGM.view||b.human){b.bubT=(b.bubT||0)-dt;if(b.bubT<=0){b.g.remove(b.bub);b.bub=null}}}}catch(e){}}}
 
 
 })();
