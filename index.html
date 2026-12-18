@@ -7846,7 +7846,7 @@ const pick=a=>a[(Math.random()*a.length)|0];
 /* speech bubbles above the head */
 function hgBubble(b,txt){if(b.bub){b.g.remove(b.bub);b.bub=null}const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.font='700 34px Inter,sans-serif';const w=Math.min(500,g.measureText(txt).width+34);g.fillStyle='rgba(12,14,20,.82)';g.strokeStyle='#f2d98a';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(256-w/2,10,w,58,14):g.rect(256-w/2,10,w,58);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,40);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(2.6,.49,1);s.position.y=2.3;s.renderOrder=60;b.g.add(s);b.bub=s;b.bubT=3.6}
-function hgBotSay(b,kind,txt,force){if(b.dead||(!force&&(b.sayT||0)>0&&kind!=='hurt'&&kind!=='kill'))return;let L=HGLINES[kind];if(kind==='start')L=L[b.kind]||L.survivor;if(!L&&!txt)return;txt=txt||pick(L);b.sayT=4+Math.random()*3;const d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;if(d<60||sp||force){if(d<45||sp||force)hgBubble(b,txt);hgChatLog(b.name,txt)}}
+function hgBotSay(b,kind,txt,force){if(HGM.guest||HGM.view)return;if(b.dead||(!force&&(b.sayT||0)>0&&kind!=='hurt'&&kind!=='kill'))return;let L=HGLINES[kind];if(kind==='start')L=L[b.kind]||L.survivor;if(!L&&!txt)return;txt=txt||pick(L);b.sayT=4+Math.random()*3;try{hgSaySend(b,txt,force)}catch(e){}const d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;if(d<60||sp||force){if(d<45||sp||force)hgBubble(b,txt);hgChatLog(b.name,txt)}}
 const hgCompass=(dx,dz)=>['NORTH','NORTH-EAST','EAST','SOUTH-EAST','SOUTH','SOUTH-WEST','WEST','NORTH-WEST'][((Math.round(Math.atan2(dx,-dz)/.7854)%8)+8)%8];
 function hgReply(b,t){const k=b.kind,hostile=b.enemy===P&&b.rev>0;
  if(hostile)return pick(['SAVE YOUR BREATH.','YOU\'LL BLEED FOR THAT.','I\'M COMING FOR YOU.','NO MORE TALKING.']);
@@ -7995,6 +7995,7 @@ function hgOnlineMsg(m,spec){
  if(m.a==='end'){hgOnEnd(m);return}
  if(m.a==='host'){if(m.host===HGN.pid&&HGM.guest)hgBecomeHost(m);else if(HGM.guest||HGN.mode==='host')toast('THE HOST LEFT — THE GAME CONTINUES');return}
  if(m.a==='chat'){hgChatLog(String(m.who||'').toUpperCase(),String(m.txt||''));return}
+ if(m.a==='say'){if(HGN.mode!=='host')hgSayRecv(m);return}
  if(HGN.mode==='host'&&HGM.on){hgHostMsg(m);return}
  if(HGM.guest){hgGuestMsg(m);return}
  if(HGM.view){
@@ -8020,7 +8021,7 @@ function hgViewStart(id){if(!AX.tok){toast('LOG IN FIRST TO WATCH');return}
  HGN.started=0;hgNetOpen({spec:id},m=>hgOnlineMsg(m,1),()=>{if(HGM.view){toast('THE MATCH HAS ENDED');hgViewEnd()}})}
 function hgViewBot(b,dt,dd){const s=HGM.vs;if(!dd&&!s)return;const d=dd||s.b[b.slot];if(!d)return;const k=Math.min(1,dt*7),dx=d[0]-b.x,dz=d[2]-b.z,sp=Math.hypot(dx,dz)/Math.max(dt,.001);
  b.x+=dx*k;b.z+=dz*k;b.y+=(d[1]-b.y)*k;let da=d[3]-b.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));b.yaw+=da*k;b.hp=d[4];b.hun=d[5];b.thi=d[6];
- if(d[7]&&!b.dead){b.dead=true;b.fall=0;b.cv=[0,0];b.bl=0;if(!b.human){try{hgCannon();hgChatLog('',b.name+' HAS FALLEN',1)}catch(e){}}if(b.wepM){b.wepM.parent&&b.wepM.parent.remove(b.wepM);b.wepM=null}}
+ if(d[7]&&!b.dead){b.dead=true;b.fall=0;b.cv=[0,0];b.bl=0;try{hgCannon();hgChatLog('',b.name+' HAS FALLEN',1);HGM.fallen=(HGM.fallen||[]);HGM.fallen.push({n:b.name,dist:b.dist,skinC:b.skinC,hairC:b.hairC})}catch(e){}if(b.wepM){b.wepM.parent&&b.wepM.parent.remove(b.wepM);b.wepM=null}}
  if(b.dead){hgFallAnim(b,dt);return}
  if((d[8]||'')!==(b.vw||'')){b.vw=d[8]||'';const id=b.vw;if(b.wepM){b.wepM.parent&&b.wepM.parent.remove(b.wepM);b.wepM=null}b.wep=null;if(id&&HGIT[id]&&HGIT[id].t!=='food'&&HGIT[id].t!=='shield')hgBotEquip(b,id);else b.held=id}
  if(d[9]&&!b.shield)hgBotEquip(b,'shield');
@@ -8238,6 +8239,25 @@ const hgShieldCalc=()=>{const sel=HGM.sel>=0?HGM.inv[HGM.sel]:null,bow=sel&&HGIT
 function hgOnEnd(m){if(HGN.ended)return;HGN.ended=1;HGM.over=1;const me=m.wp&&m.wp===HGN.pid;
  if(me)hgWinRewards();else{toast(String(m.w||'SOMEONE').toUpperCase()+' IS THE VICTOR');hgChatLog('',String(m.w||'SOMEONE').toUpperCase()+' WON THE HUNGER GAMES',1)}
  setTimeout(()=>{if(HGM.on&&(HGM.guest||HGM.view))hgViewEnd(1)},15000)}
+
+/* ---- online: everyone sees the bots talk, talking to bots works for every player, faces for all, no stray bodies ---- */
+function hgSaySend(b,txt,f){if(!(HGM.net&&HGN.mode==='host')||b.human||b.slot==null)return;hgSend({t:'hg',a:'say',s:b.slot,x:String(txt).slice(0,90),f:f?1:0})}
+function hgSayRecv(m){if(m.s<0||m.s==null){hgChatLog('',String(m.x||''),1);return}
+ const b=HGM.bots.find(x=>x.slot===m.s);if(!b||b.dead)return;const txt=String(m.x||'').slice(0,90),d=Math.hypot(b.x-P.x,b.z-P.z),sp=HGM.spec&&HGM.spec.on&&HGM.spec.b===b;
+ if(d<60||sp||m.f){if(d<45||sp||m.f)hgBubble(b,txt);hgChatLog(b.name,txt)}}
+function hgRemoteReply(b,t){const sa=b.allyP,sp=HGM.packP;let r;try{r=hgReply(b,t)}finally{b.allyP=sa;HGM.packP=sp}
+ if(/^(DEAL\.|ALLIES, THEN|FINE — FOR NOW)/.test(r))r=pick(['I WORK ALONE.','NOT TRUSTING ANYONE OUT HERE.']);return r}
+function hgTalkRemote(m){const b0=HGM.bots.find(b=>b.human===m.f&&!b.dead);if(!b0)return;const t=String(m.txt||'').toLowerCase().slice(0,120);
+ const near=HGM.bots.filter(b=>!b.dead&&!b.human&&Math.hypot(b.x-b0.x,b.z-b0.z)<45).sort((a,b)=>Math.hypot(a.x-b0.x,a.z-b0.z)-Math.hypot(b.x-b0.x,b.z-b0.z));
+ if(!near.length){hgSend({t:'hg',a:'say',s:-1,x:'NOBODY IS CLOSE ENOUGH TO HEAR YOU',to:m.f});return}
+ const named=near.find(b=>t.includes(b.name.toLowerCase())),who=named?[named]:near.slice(0,2);
+ who.forEach((b,i)=>setTimeout(()=>{if(!b.dead)hgBotSay(b,'x',hgRemoteReply(b,t),true)},600+i*1200+Math.random()*700))}
+{const _h=hgHostMsg;hgHostMsg=function(m){if(m.a==='talk'){hgTalkRemote(m);return}return _h(m)}}
+{const _c=HGM.onChat;HGM.onChat=function(t){if(HGM.guest&&HGM.net&&!HGM.view)hgSend({t:'hg',a:'talk',txt:String(t).slice(0,120)});return _c&&_c.apply(this,arguments)}}
+/* normal servers: a remote player only leaves a body if we actually saw them alive and then dead; the body fades after 20 s */
+{const _d=mpDie;mpDie=function(p){if(!p.rag){if(!p.wasAl)return;p.wasAl=0;p.ragT=performance.now()}return _d(p)}}
+{const _t=mpTick;mpTick=function(dt){try{if(MP.on)for(const id in MP.pl){const p=MP.pl[id];if(p.al&&p.init)p.wasAl=1}}catch(e){}
+ _t(dt);try{if(MP.on){const now=performance.now();for(const id in MP.pl){const p=MP.pl[id];if(p.rag&&p.ragT&&now-p.ragT>20000){p.g.visible=false}}}}catch(e){}}}
 
 
 })();
