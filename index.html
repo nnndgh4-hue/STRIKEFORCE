@@ -7977,8 +7977,10 @@ function hgLbHide(){hgLb.style.display='none'}
 function hgLbUpd(m){const me=(m.pl||[]).find(p=>p.id===HGN.pid),voted=me&&me.v;
  hgLb.innerHTML='<div style="background:#10151c;border:1px solid #f2d98a;border-radius:14px;padding:18px 20px;min-width:min(340px,92vw);max-width:94vw;max-height:88vh;overflow:auto;text-align:center"><div style="font:900 18px Inter,sans-serif;color:#f2d98a;letter-spacing:.12em">HUNGER GAMES · WAITING AREA</div><div style="opacity:.8;margin:6px 0 10px;font-size:12px">The match starts when half of the tributes vote to start. One random tribute plays, everyone else watches live and can sponsor.</div><div style="text-align:left;margin:8px 0">'+(m.pl||[]).map(p=>'<div style="padding:5px 8px;border-bottom:1px solid #222;display:flex;justify-content:space-between"><span>'+String(p.n).replace(/[<>&]/g,'')+(p.id===HGN.pid?' (YOU)':'')+'</span><span style="color:'+(p.v?'#6fe08a':'#888')+'">'+(p.v?'READY':'WAITING')+'</span></div>').join('')+'</div><div style="margin:8px 0;color:#f2d98a">'+(m.v||0)+' / '+(m.need||1)+' VOTES NEEDED</div><button id="hglv" style="padding:12px 20px;margin:4px;border-radius:9px;border:0;background:'+(voted?'#555':'#2e9e4d')+';color:#fff;font:900 14px Inter,sans-serif;touch-action:manipulation">'+(voted?'CANCEL VOTE':'VOTE TO START')+'</button><button id="hgll" style="padding:12px 20px;margin:4px;border-radius:9px;border:0;background:#a33;color:#fff;font:900 14px Inter,sans-serif;touch-action:manipulation">LEAVE</button></div>';
  $('hglv').onclick=()=>hgSend({t:'hg',a:'vote',v:voted?0:1});$('hgll').onclick=()=>{hgNetClose();hgLbHide()}}
+function hgBeginNow(){clearTimeout(HGN.bt);if(HGM.on&&HGM.bar){HGM.bar=0;HGN.live=1;toast('MAY THE ODDS BE EVER IN YOUR FAVOR')}else if(HGM.on)HGN.live=1}
 function hgGoGame(m){HGN.started=1;hgLbHide();HGN.sl=m.sl||{};HGN.nm=m.nm||{};HGM.seed=m.seed;HGM.forceMe=HGN.sl[HGN.pid];HGN.myName=HGN.nm[HGM.forceMe]||'YOU';HGN.uid=0;HGN.tmp=0;HGN.live=0;
- HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.net=1;HGM.bar=1;HGM.hz=null;
+ HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.net=1;HGM.hz=null;clearTimeout(HGN.bt);
+ if(m.seed!=null){HGM.bar=1;HGN.bt=setTimeout(hgBeginNow,20000);toast('WAITING FOR THE OTHER TRIBUTES TO LOAD…')}else{HGM.bar=0;HGN.live=1}
  if(m.host===HGN.pid){HGN.mode='host';toast('THE GAMES ARE ABOUT TO BEGIN — YOU HOST THE ARENA')}else{HGN.mode='guest';HGM.guest=1;HGM.z5=HGM.z3=1;toast('THE GAMES ARE ABOUT TO BEGIN')}
  hgSend({t:'hg',a:'rdy'})}
 function hgOnlineMsg(m,spec){
@@ -7988,7 +7990,7 @@ function hgOnlineMsg(m,spec){
  if(m.a==='lobby'){if(!HGN.started&&!spec)hgLbUpd(m);return}
  if(m.a==='go'&&!HGN.started&&!spec){hgGoGame(m);return}
  if(m.a==='meta'&&spec&&!HGN.started){HGN.started=1;HGN.sl=m.sl||{};HGN.nm=m.nm||{};HGM.seed=m.seed;HGM.forceMe=null;hgViewBegin(HGN.nm[(HGN.sl||{})[m.host]]||'TRIBUTE 24');return}
- if(m.a==='begin'){HGM.bar=0;HGN.live=1;return}
+ if(m.a==='begin'){hgBeginNow();return}
  if(m.a==='chat'){hgChatLog(String(m.who||'').toUpperCase(),String(m.txt||''));return}
  if(HGN.mode==='host'&&HGM.on){hgHostMsg(m);return}
  if(HGM.guest){hgGuestMsg(m);return}
