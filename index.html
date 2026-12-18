@@ -8259,6 +8259,21 @@ function hgTalkRemote(m){const b0=HGM.bots.find(b=>b.human===m.f&&!b.dead);if(!b
 {const _t=mpTick;mpTick=function(dt){try{if(MP.on)for(const id in MP.pl){const p=MP.pl[id];if(p.al&&p.init)p.wasAl=1}}catch(e){}
  _t(dt);try{if(MP.on){const now=performance.now();for(const id in MP.pl){const p=MP.pl[id];if(p.rag&&p.ragT&&now-p.ragT>20000){p.g.visible=false}}}}catch(e){}}}
 
+/* ---- right click = weapon ability (all normal modes); touch aim button too; Update 11 in the update log ---- */
+function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur];if(!w||!w.ab)return;try{abTry(w.ab)}catch(e){}}
+addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
+try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
+try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.0</i> Christmas homepage for all of December: red and green glow, candy-cane stripes, twinkling lights, snow and a MERRY CHRISTMAS tag. It switches off by itself on 1 January</li>'
++'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
++'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
++'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
++'<li><i>11.4</i> Hunger Games online: a waiting lobby where the match starts when half the players vote, a live WATCH list to spectate any game, and real multiplayer with the bots filling to 24</li>'
++'<li><i>11.5</i> Hunger Games online: everyone sees the same forest, loot, bots, storm, fog, arrows, bot chat and fallen faces. Talking to bots works for every player. Name tags show over all tributes</li>'
++'<li><i>11.6</i> If the host leaves, another player takes over and the games go on. When someone wins, they get 8,000 points, 8,000 coins and 3,000 XP and the match ends for everyone</li>'
++'<li><i>11.7</i> Hunger Games: a shield you carry now works while holding a weapon, arrows hit harder, held weapons are turned so they are not flat to the screen, and bots eat, drink and heal, kite with bows and block with shields</li>'
++'<li><i>11.8</i> Fixes: bots walking backwards while running, the career pack freezing after a kill, frozen bots online, other players walking backwards online, and a stray dead body on the normal server</li></ul>')}catch(e){}
+
 
 })();
 
