@@ -7292,8 +7292,8 @@ function hgMkBot(i,dist){const g=new THREE.Group(),M=c=>new THREE.MeshStandardMa
  return{g,body,head,lL,lR,aL,aR,skinC:HGSKIN[(i*5+dist)%6],hairC:HGHAIR[(i*7+3)%6]}}
 function hgBots(){HGM.bots.forEach(b=>{try{sc.remove(b.g)}catch(e){}});HGM.bots=[];const idx=[...Array(HGPN).keys()];for(let i=idx.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[idx[i],idx[j]]=[idx[j],idx[i]]}
  if(HGM.forceMe!=null&&idx.indexOf(HGM.forceMe)>0){idx.splice(idx.indexOf(HGM.forceMe),1);idx.unshift(HGM.forceMe)}HGM.me=idx[0];HGM.slot=idx;const ks=HGKINDS.slice().sort(()=>Math.random()-.5);
- for(let n=0;n<23;n++){const slot=idx[n+1],dist=(slot>>1)+1,m=hgMkBot(n,dist),p=hgPlat(slot);
-  const b=Object.assign(m,{n,slot,dist,name:HGNAMES[n],kind:ks[n],x:p[0],z:p[1],y:HGTOP,yaw:Math.atan2(-p[0],-p[1]),hp:500,st:'wait',goal:null,gt:0,ph:Math.random()*6,sp:0,thi:100,hun:100,idle:0,sx:p[0],sz:p[1],sT:0,dead:false,drink:0,first:1,lean:0});
+ for(let n=0;n<23;n++){const slot=idx[n+1],dist=(slot>>1)+1,m=hgMkBot(slot,dist),p=hgPlat(slot);
+  const b=Object.assign(m,{n,slot,dist,name:HGNAMES[slot%HGNAMES.length],kind:ks[n],x:p[0],z:p[1],y:HGTOP,yaw:Math.atan2(-p[0],-p[1]),hp:500,st:'wait',goal:null,gt:0,ph:Math.random()*6,sp:0,thi:100,hun:100,idle:0,sx:p[0],sz:p[1],sT:0,dead:false,drink:0,first:1,lean:0});
   b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=b.yaw;sc.add(b.g);HGM.bots.push(b)}}
 function hgFree(x,z){if(Math.max(Math.abs(x),Math.abs(z))>HGR-4)return false;if(hgHit(x,z,.5))return false;if(hgDepth(x,z)>.7)return false;if(hgSlope(x,z)>1.5)return false;return true}
 function hgPickGoal(b){const dc=Math.hypot(b.x,b.z);let gx,gz,why='wander';
@@ -7475,7 +7475,7 @@ const HGIT={
  spear:{n:'SPEAR',e:'🔱',t:'melee',dmg:72,rate:.8,rng:3.9,m:'spear',len:2.1,w:4,thrust:1},
  trident:{n:'TRIDENT',e:'🔱',t:'melee',dmg:120,rate:.8,rng:4.2,m:null,len:2.1,w:0,thrust:1},
  tknife:{n:'THROWING KNIFE',e:'🗡',t:'throw',dmg:62,rate:.4,m:'tknife',len:.3,stack:1,w:4},
- bow:{n:'BOW',e:'🏹',t:'bow',dmg:88,m:'bow',len:1.05,w:3},
+ bow:{n:'BOW',e:'🏹',t:'bow',dmg:125,m:'bow',len:1.05,w:3},
  shield:{n:'SHIELD',e:'🛡',t:'shield',m:'shield',len:.6,w:4},
  bread:{n:'BREAD',e:'🍞',t:'food',use:1.2,hun:38,hp:40,stack:1,w:7},
  apple:{n:'APPLE',e:'🍎',t:'food',use:.9,hun:18,thi:8,hp:20,stack:1,w:5},
@@ -7790,7 +7790,7 @@ function hgSetHeld(){const G=hgArms();['R','L'].forEach(k=>{const E=G[k].E;if(E.
  if(it.t==='shield'){hand=G.L.E;const th=2.4,c=Math.cos(th),s2=Math.sin(th);bs(V(-1,0,0),V(0,c,-s2),V(0,-s2,-c));w.position.set(0,-.2,-.03)}
  else if(it.t==='bow'){hand=G.L.E;bs(V(0,-1,0),V(0,0,-1),V(1,0,0));w.position.set(0,-.28,0);
   const d=HGI.bow,sB=it.len/(d.mx[1]-d.mn[1]),mat=new THREE.MeshBasicMaterial({color:0xf0ead8}),mk=()=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,1,4),mat);c.frustumCulled=false;c.renderOrder=42;m.add(c);return c},ar=hgArrowMesh();ar.traverse(o=>{if(o.isMesh){o.renderOrder=42;o.frustumCulled=false}});ar.rotation.y=Math.PI/2;m.add(ar);HGM.bw={s1:mk(),s2:mk(),ar,hy:it.len/2,tx:(d.mn[0]-d.mx[0])*sB}}
- else if(it.t==='melee'||it.t==='throw'){blade(it.thrust?.12:it.t==='throw'?.5:.8);w.position.set(0,-.27,0)}
+ else if(it.t==='melee'||it.t==='throw'){blade(it.thrust?.12:it.t==='throw'?.5:.8);w.position.set(0,-.27,0);if(!it.thrust)m.rotation.y=1.15}
  else{blade(1.2);w.position.set(0,-.28,0)}
  hand.add(w);hand.item=w}
 function hgSeg(c,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.001;c.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,0);c.scale.set(1,L,1);c.rotation.set(0,0,Math.atan2(-dx,dy))}
@@ -7993,7 +7993,7 @@ function hgOnlineMsg(m,spec){
  if(HGN.mode==='host'&&HGM.on){hgHostMsg(m);return}
  if(HGM.guest){hgGuestMsg(m);return}
  if(HGM.view){
-  if(m.a==='st'){HGM.vs=m.s;const s=m.s;if(Math.abs(HGM.clock-s.c)>2)HGM.clock=s.c;HGM.zt=s.ze;
+  if(m.a==='st'){HGM.vs=m.s;const s=m.s;if(Math.abs(HGM.clock-s.c)>2)HGM.clock=s.c;HGM.zt=s.ze;hgWeatherSync(s);
    if(s.o&&!HGM.over){HGM.over=1;toast((s.w||'SOMEONE')+' IS THE VICTOR')}}
   else if(m.a==='wait'){toast('SUPPLY DROP READY IN '+m.s+' S')}}}
 function hgHostOnline(){if(!AX.tok){toast('LOG IN TO PLAY ONLINE');return}
@@ -8001,14 +8001,14 @@ function hgHostOnline(){if(!AX.tok){toast('LOG IN TO PLAY ONLINE');return}
 function hgPubEntry(b){return[r1(b.x),r1(b.y),r1(b.z),Math.round(b.yaw*100)/100,Math.round(b.hp),Math.round(b.hun),Math.round(b.thi),b.dead?1:0,b.wep||'',b.shield?1:0,b.atkT>0?1:0]}
 const hgMeEntry=()=>[r1(P.x),r1(P.y),r1(P.z),Math.round(P.yaw*100)/100,Math.round(P.hp),Math.round(HGM.hun),Math.round(HGM.thi),P.alive?0:1,HGM.hold==='shield'?'':(HGM.hold||''),HGM.hold==='shield'?1:0,HGM.atkT>0?1:0];
 function hgPublish(){if(!HGN.ws||HGN.mode!=='host')return;const arr=new Array(24).fill(null);HGM.bots.forEach(b=>{if(b.slot!=null)arr[b.slot]=hgPubEntry(b)});arr[HGM.me]=hgMeEntry();
- hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?(HGN.myName||'YOU'):'',b:arr}})}
+ hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,sv:Math.round(HGM.storm||0),fg:Math.round(HGM.fogT||0),o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?(HGN.myName||'YOU'):'',b:arr}})}
 function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend({t:'hg',a:'p',d:hgMeEntry()})}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.net&&HGN.mode==='host'){HGN.t-=dt;if(HGN.t<=0){HGN.t=.1;hgPublish()}}
   if(HGM.net&&HGN.mode==='guest'&&HGN.live)hgPosePub(dt);if(HGM.view||HGM.guest){hgViewZone(dt)}}catch(e){console.error('hg10',e)}}}
 {const _c=hgCleanup;hgCleanup=function(){_c();if(!HGM.keepNet)hgNetClose();HGM.view=0;HGM.guest=0;HGM.vs=null;HGM.bar=0;HGM.seed=null;HGM.forceMe=null;HGN.live=0;HGN.mode=''}}
 /* ---- viewer: watch the arena, sponsor, call supply drops ---- */
 function hgViewEnd(f){if(HGM.view||f){HGM.view=0;HGM.guest=0;try{$('bMenu').onclick()}catch(e){}}}
-function hgViewAddHost(name){const b=hgMkBot(23,1),p=hgPlat(HGM.me);Object.assign(b,{n:23,slot:HGM.me,dist:1,name:(name||'TRIBUTE 24').toUpperCase(),kind:'survivor',x:p[0],z:p[1],y:HGTOP,yaw:0,hp:500,st:'wait',goal:null,gt:0,ph:0,sp:0,thi:100,hun:100,idle:0,dead:false,drink:0,lean:0,isHost:1});b.g.position.set(b.x,b.y,b.z);sc.add(b.g);HGM.bots.push(b)}
+function hgViewAddHost(name){const b=hgMkBot(HGM.me,(HGM.me>>1)+1),p=hgPlat(HGM.me);Object.assign(b,{n:23,slot:HGM.me,dist:1,name:(name||'TRIBUTE 24').toUpperCase(),kind:'survivor',x:p[0],z:p[1],y:HGTOP,yaw:0,hp:500,st:'wait',goal:null,gt:0,ph:0,sp:0,thi:100,hun:100,idle:0,dead:false,drink:0,lean:0,isHost:1});b.g.position.set(b.x,b.y,b.z);sc.add(b.g);HGM.bots.push(b)}
 function hgViewBegin(name){HGM.keepNet=1;hgStart();HGM.keepNet=0;HGM.view=1;HGM.net=1;HGN.mode='view';HGM.ph='view';P.alive=false;P.prot=1e6;[hgBt,hgBb,hgCt,hgH_,hgU,hgCB].forEach(e=>e.style.display='none');hgS.style.display='block';try{HGM.arms.visible=false}catch(e){}
  hgViewAddHost(name||'TRIBUTE 24');hgSpecOn();toast('WATCHING THE HUNGER GAMES')}
 function hgViewStart(id){if(!AX.tok){toast('LOG IN FIRST TO WATCH');return}
@@ -8051,7 +8051,7 @@ const HGW=[
  {k:'trident',n:'TIDEBREAKER',dmg:115,rate:.8,len:2.1,rng:4.6,sty:'sp',p:40000,l:200,sc:.85,two:1}];
 {const base=W.length,ids=[];
  HGW.forEach((s,j)=>{const id=base+j;s.id=id;ids.push(id);W.push({n:s.n,melee:1,dmg:s.dmg,rate:s.rate,len:s.len,rng:s.rng,col:0x8a8f8a,mk:'hgw',hgw:s});WI[id]={p:s.p,l:s.l};GLEN[id]=s.len;HND[id]=[[0,0,0]]});
- const hgwBuild=i=>{const s=W[i].hgw,g=new THREE.Group(),piv=new THREE.Group(),m=hgModel(s.k,s.sc);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});const ln=(HGIT[s.k]?HGIT[s.k].len:s.len)*(s.sc||1);m.position.y=-(s.sty==='sp'?.3:.18)*ln;piv.add(m);
+ const hgwBuild=i=>{const s=W[i].hgw,g=new THREE.Group(),piv=new THREE.Group(),m=hgModel(s.k,s.sc);m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});const ln=(HGIT[s.k]?HGIT[s.k].len:s.len)*(s.sc||1);m.position.y=-(s.sty==='sp'?.3:.18)*ln;if(s.sty!=='sp')m.rotation.y=1.15;piv.add(m);
   const rx=s.sty==='sp'?-1.2:s.sty==='fwd'?-1.05:-.55;piv.rotation.x=rx;g.add(piv);
   try{const h1=mkHand();h1.position.set(0,-.03,.02);h1.rotation.x=rx;g.add(h1);if(s.two){const h2=mkHand(),d=s.sty==='sp'?.4:.24;h2.position.set(0,Math.cos(rx)*d,Math.sin(rx)*d);h2.rotation.x=rx;g.add(h2)}}catch(e){}
   g.userData.cm=[];return g};
@@ -8092,7 +8092,7 @@ const hgNoRep=()=>HGN.evMode;
     if(HGN.mode==='host')hgSend({t:'hg',a:'ia',u:rec.uid,id,n:rec.n,x:r1(rec.x),z:r1(rec.z),y:r1(rec.y),ar:rec.arrs|0,f:rec.from||0,tmp:rec.tmpFrom||0});
     else if(HGN.mode==='guest')hgSend({t:'hg',a:'drop',id,n:rec.n,x:r1(rec.x),z:r1(rec.z),y:r1(rec.y),ar:rec.arrs|0,tmp:Math.abs(tmp)})},0)}
   return rec}}
-{const _r=hgGiRemove;hgGiRemove=function(r){_r(r);if(!HGM.net||HGN.evMode||!HGN.live||r.uid==null||r.flat)return;if(HGN.mode==='host')hgSend({t:'hg',a:'ir',u:r.uid});else if(HGN.mode==='guest'&&r.uid>=0)hgSend({t:'hg',a:'pk',u:r.uid})}}
+{const _r=hgGiRemove;hgGiRemove=function(r){_r(r);if(!HGM.net||HGN.evMode||!HGN.live||r.uid==null)return;if(HGN.mode==='host')hgSend({t:'hg',a:'ir',u:r.uid});else if(HGN.mode==='guest'&&r.uid>=0)hgSend({t:'hg',a:'pk',u:r.uid})}}
 {const _h=hgBerryHide;hgBerryHide=function(b){_h(b);if(!HGM.net||HGN.evMode||!HGN.live)return;const i=HGM.bush.indexOf(b);if(i<0)return;if(HGN.mode==='host')hgSend({t:'hg',a:'bg',i});else if(HGN.mode==='guest')hgSend({t:'hg',a:'bp',i})}}
 {const _s=hgBerryShow;hgBerryShow=function(b){_s(b);b.got=0}}
 /* hits: players send them to the host, the host decides who is hurt */
@@ -8119,12 +8119,12 @@ function hgHostMsg(m){const f=m.f,pup=()=>HGM.bots.find(b=>b.human===f);
   if(m.s===HGM.me){hgHitP(d,b.x,b.z,P.y+(m.z==='head'?1.7:m.z==='legs'?.4:1.1),'KILLED BY '+b.name+' (DISTRICT '+b.dist+')');return}
   if(!tb||tb.dead||tb===b)return;HGM.hz={z:m.z||'torso',sev:+m.sv||0};HGM.atkr=b;hgHurtBot(tb,d,+m.dx||0,+m.dz||0,m.w);HGM.atkr=null;return}
  if(m.a==='pk'){const r=HGM.gi.find(x=>x.uid===m.u);if(r&&Math.hypot(r.x-b.x,r.z-b.z)<8)hgGiRemove(r);return}
- if(m.a==='drop'){if(!HGIT[m.id])return;const rec=hgGround(m.id,Math.max(1,Math.min(9,m.n|0)),+m.x,+m.z,+m.y);if(m.ar)rec.arrs=m.ar|0;rec.from=f;rec.tmpFrom=m.tmp|0;return}
+ if(m.a==='drop'){if(m.fl){const mm=hgFlatMesh(m);const rec=hgArrowRec(mm,+m.x,+m.z,+m.y,m.id);rec.from=f;rec.tmpFrom=m.tmp|0;return}if(!HGIT[m.id])return;const rec=hgGround(m.id,Math.max(1,Math.min(9,m.n|0)),+m.x,+m.z,+m.y);if(m.ar)rec.arrs=m.ar|0;rec.from=f;rec.tmpFrom=m.tmp|0;return}
  if(m.a==='bp'){const bu=HGM.bush[m.i|0];if(bu&&!bu.got){bu.got=1;bu.gotAt=HGM.clock;bu.regrow=480*(1+Math.random());hgBerryHide(bu)}return}}
 /* ----- a joined player receives ----- */
 function hgGuestMsg(m){
- if(m.a==='st'){HGM.vs=m.s;const s=m.s;if(Math.abs(HGM.clock-s.c)>2)HGM.clock=s.c;HGM.zt=s.ze;return}
- if(m.a==='ia'){HGN.evMode=1;HGN.evU=m.u;try{const mine=m.f===HGN.pid&&m.tmp?HGM.gi.find(r=>r.uid===-(m.tmp|0)):null;if(!mine){const rec=hgGround(m.id,m.n,m.x,m.z,m.y);if(m.ar)rec.arrs=m.ar}else mine.uid=m.u}finally{HGN.evMode=0;HGN.evU=null}return}
+ if(m.a==='st'){HGM.vs=m.s;const s=m.s;if(Math.abs(HGM.clock-s.c)>2)HGM.clock=s.c;HGM.zt=s.ze;hgWeatherSync(s);return}
+ if(m.a==='ia'){HGN.evMode=1;HGN.evU=m.u;try{const mine=m.f===HGN.pid&&m.tmp?HGM.gi.find(r=>r.uid===-(m.tmp|0)):null;if(!mine){if(m.fl){hgArrowRec(hgFlatMesh(m),m.x,m.z,m.y,m.id)}else{const rec=hgGround(m.id,m.n,m.x,m.z,m.y);if(m.ar)rec.arrs=m.ar}}else mine.uid=m.u}finally{HGN.evMode=0;HGN.evU=null}return}
  if(m.a==='ir'){const r=HGM.gi.find(x=>x.uid===m.u);if(r){HGN.evMode=1;try{hgGiRemove(r)}finally{HGN.evMode=0}}return}
  if(m.a==='bg'){const bu=HGM.bush[m.i|0];if(bu&&!bu.got){HGN.evMode=1;try{bu.got=1;bu.gotAt=HGM.clock;bu.regrow=480*(1+Math.random());hgBerryHide(bu)}finally{HGN.evMode=0}}return}
  if(m.a==='hurt'){if(!P.alive)return;try{hgHitP(+m.d||0,+m.sx||P.x,+m.sz||P.z,+m.sy||P.y+1.1,String(m.w||'KILLED'))}catch(e){}return}
@@ -8133,6 +8133,51 @@ function hgGuestMsg(m){
 {const _c=HGM.onChat;HGM.onChat=function(t){if(HGM.net&&(HGN.mode==='host'||HGM.guest))hgSend({t:'hg',a:'chat',txt:String(t).slice(0,120)});if(HGM.guest)return;return _c&&_c.apply(this,arguments)}}
 /* a watcher has no use for the loot lying around */
 {const _v=hgViewBegin;hgViewBegin=function(n){_v(n);HGM.gi.slice().forEach(r=>{HGN.evMode=1;try{hgGiRemove(r)}finally{HGN.evMode=0}})}}
+
+/* ===== shared arrows, shared weather, smarter shield and bow bots ===== */
+function hgFlatMesh(m){let g;if(m.id==='arrow')g=hgArrowMesh();else g=hgModel(m.id,1);g.position.set(+m.x,+m.y,+m.z);if(m.q)g.quaternion.set(m.q[0],m.q[1],m.q[2],m.q[3]);g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});sc.add(g);return g}
+{const _a=hgArrowRec;hgArrowRec=function(m,x,z,y,id){const rec=_a(m,x,z,y,id);if(HGM.seed==null||HGN.mode==='view')return rec;
+  if(HGN.evU!=null)rec.uid=HGN.evU;else if(HGN.live&&HGN.mode==='guest')rec.uid=-(++HGN.tmp);else rec.uid=HGN.uid++;
+  if(!HGN.evMode&&HGN.live&&(HGN.mode==='host'||HGN.mode==='guest')&&(rec.id==='arrow'||rec.id==='tknife')){const q=m.quaternion,msg={fl:1,id:rec.id,x:r1(m.position.x),z:r1(m.position.z),y:r1(m.position.y),q:[q.x,q.y,q.z,q.w].map(v=>Math.round(v*1000)/1000)};
+   if(HGN.mode==='host')hgSend(Object.assign({t:'hg',a:'ia',u:rec.uid,f:rec.from||0,tmp:rec.tmpFrom||0},msg));else hgSend(Object.assign({t:'hg',a:'drop',tmp:Math.abs(rec.uid)},msg))}
+  return rec}}
+/* storm and fog the admin starts are felt by everybody */
+function hgWeatherSync(s){if(s.sv>0&&!(HGM.storm>0)){HGM.storm=s.sv;toast('A STORM ROLLS IN')}if(s.fg>0&&!(HGM.fogT>0))HGM.fogT=s.fg}
+/* a shield bot turns to face whoever hits it, so the shield actually does its job */
+{const _h=hgHurtBot;hgHurtBot=function(b,dmg,dx,dz,why){if(b&&b.shield&&!b.dead&&!b.human&&!HGM.guest&&!HGM.view){const a=HGM.atkr||P;if(a&&Math.random()<.75){const t=Math.atan2(a.x-b.x,a.z-b.z);b.yaw=t}}return _h.apply(this,arguments)}}
+/* bow bots: keep their distance, and walk over to pick their arrows back up */
+function hgBotBowCare(b,dt){if(b.dead||!b.wep||HGIT[b.wep].t!=='bow'||HGM.ph!=='play')return;b.bowT=(b.bowT||0)-dt;if(b.bowT>0)return;b.bowT=.7;
+ const e=b.enemy;if(e&&!e.dead){const d=Math.hypot(e.x-b.x,e.z-b.z);if(d<5.2&&(b.arrows||0)>0&&!(b.hp<150)){const dx=b.x-e.x,dz=b.z-e.z,l=Math.hypot(dx,dz)||1,gx=b.x+dx/l*12,gz=b.z+dz/l*12;if(hgFree(gx,gz)){b.goal=[gx,gz];b.why='flee';b.gt=1.6;b.idle=0}}return}
+ if((b.arrows||0)<4){let best=null,bd=32;for(const r of HGM.gi){if(r.id!=='arrow')continue;const d=Math.hypot(r.x-b.x,r.z-b.z);if(d<bd){bd=d;best=r}}
+  if(best){if(bd<1.6){b.arrows=(b.arrows||0)+1;hgGiRemove(best)}else{b.goal=[best.x,best.z];b.why='horn';b.gt=3;b.idle=0}}}}
+{const _o=hgBotUpd;hgBotUpd=function(b,dt){if(!HGM.view&&!HGM.guest&&!b.human){try{hgBotBowCare(b,dt)}catch(e){}}_o(b,dt)}}
+
+/* ===== Christmas homepage: on for the whole of December, then it turns itself off on 1 January ===== */
+(function(){let on=false;try{on=new Date().getMonth()===11}catch(e){}if(!on)return;
+ const st=document.createElement('style');st.textContent=`
+body.xm #nh .nfeed:after{background:radial-gradient(ellipse at 50% 38%,rgba(90,8,22,.38),rgba(20,8,12,.88) 84%),linear-gradient(rgba(120,10,26,.6),rgba(11,14,16,0) 32%,rgba(10,80,44,.65))!important}
+body.xm #nh .nttl h1{text-shadow:0 5px 0 #4a0f16,0 0 46px rgba(255,70,70,.75)!important}
+#xmas{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#xmas .xc{position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(-45deg,#fff 0 10px,#d4122e 10px 20px);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#xmas .xc.t{top:0}#xmas .xc.b{bottom:0}
+#xmas .xw{position:absolute;left:0;right:0;top:12px;height:46px}
+#xmas .xb{position:absolute;top:0;width:11px;height:16px;border-radius:50% 50% 55% 55%;animation:xtw 2.4s ease-in-out infinite}
+#xmas .xb:before{content:"";position:absolute;left:3px;top:-5px;width:5px;height:6px;background:#2a2a2a;border-radius:1px}
+#xmas .xs{position:absolute;top:-12px;background:#fff;border-radius:50%;opacity:.85;animation:xfall linear infinite}
+#xmas .xg{position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(transparent,rgba(255,255,255,.10))}
+#xmas .xt{position:absolute;top:62px;left:50%;transform:translateX(-50%);font:800 12px Inter,"Segoe UI",sans-serif;letter-spacing:.3em;color:#ffe9b8;text-shadow:0 0 12px rgba(255,80,80,.8);white-space:nowrap;opacity:.85}
+@keyframes xtw{0%,100%{opacity:1;filter:brightness(1.25)}50%{opacity:.45;filter:brightness(.7)}}
+@keyframes xfall{0%{transform:translate(0,-12px)}50%{transform:translate(16px,52vh)}100%{transform:translate(-10px,106vh)}}
+@media (prefers-reduced-motion:reduce){#xmas .xb,#xmas .xs{animation:none}}`;
+ document.head.appendChild(st);
+ const cols=['#ff3b3b','#ffd23f','#3bdc6a','#4aa8ff','#ff8a2a'];
+ function mount(){const nh=document.getElementById('nh');if(!nh)return false;if(document.getElementById('xmas'))return true;
+  const x=document.createElement('div');x.id='xmas';let h='<div class="xg"></div><div class="xc t"></div><div class="xc b"></div><div class="xw">';
+  const n=Math.max(12,Math.min(34,Math.round(innerWidth/48)));for(let i=0;i<n;i++){const l=(i+.5)/n*100,y=Math.sin(i/n*Math.PI*6)*7+10,c=cols[i%cols.length];h+='<i class="xb" style="left:'+l+'%;top:'+y.toFixed(1)+'px;background:'+c+';box-shadow:0 0 14px 3px '+c+';animation-delay:'+((i*.37)%2.4).toFixed(2)+'s"></i>'}
+  h+='</div>';const fl=innerWidth<600?36:70;for(let i=0;i<fl;i++){const s=2+Math.random()*4,d=9+Math.random()*10;h+='<i class="xs" style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;animation-duration:'+d.toFixed(1)+'s;animation-delay:-'+(Math.random()*d).toFixed(1)+'s;opacity:'+(.4+Math.random()*.5).toFixed(2)+'"></i>'}
+  h+='<div class="xt">🎄 MERRY CHRISTMAS 🎄</div>';x.innerHTML=h;nh.insertBefore(x,nh.firstChild);document.body.classList.add('xm');return true}
+ setInterval(()=>{try{mount()}catch(e){}},1500);try{mount()}catch(e){}
+})();
 
 
 })();
