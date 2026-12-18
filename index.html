@@ -7326,7 +7326,7 @@ function hgBotUpd(b,dt){if(b.dead){if(b.fall==null||b.fall<1)hgFallAnim(b,dt);re
   const gy=hgG(b.x,b.z)+.03;b.y+=(gy-b.y)*Math.min(1,dt*18);if(Math.abs(gy-b.y)>.4)b.y=gy;
   if(b.drink>0)b.drink-=dt}
  /* limbs */
- const sp=b.sp,k=Math.min(1,sp/5.4),amp=.35+.6*k;b.ph+=dt*(sp>.15?3.2+sp*1.55:0);const s=Math.sin(b.ph),c=Math.cos(b.ph),mv=sp>.15?1:0;
+ const sp=b.sp,k=Math.min(1,sp/5.4),amp=.35+.6*k;b.ph+=dt*(sp>.15?Math.max(3,1.25*sp/(.92*amp)):0);const s=Math.sin(b.ph),c=Math.cos(b.ph),mv=sp>.15?1:0;
  b.lL.rotation.x=s*amp*mv;b.lR.rotation.x=-s*amp*mv;b.lL.K.rotation.x=Math.max(0,-c)*(.4+k*1.1)*mv;b.lR.K.rotation.x=Math.max(0,c)*(.4+k*1.1)*mv;
  b.aL.rotation.x=-s*amp*.9*mv;b.aR.rotation.x=s*amp*.9*mv;b.aL.E.rotation.x=-(.12+k*1.0)*mv-.05;b.aR.E.rotation.x=-(.12+k*1.0)*mv-.05;
  const idleS=Math.sin(performance.now()*.0016+b.n);b.aL.rotation.z=.07+(1-mv)*.02*idleS;b.aR.rotation.z=-.07-(1-mv)*.02*idleS;
@@ -8005,7 +8005,7 @@ function hgViewBot(b,dt){const s=HGM.vs;if(!s)return;const d=b.n===23?s.me:s.b[b
  if((d[8]||'')!==(b.vw||'')){b.vw=d[8]||'';const id=b.vw;if(b.wepM){b.wepM.parent&&b.wepM.parent.remove(b.wepM);b.wepM=null}b.wep=null;if(id&&HGIT[id]&&HGIT[id].t!=='food'&&HGIT[id].t!=='shield')hgBotEquip(b,id);else b.held=id}
  if(d[9]&&!b.shield)hgBotEquip(b,'shield');
  b.sp+=(Math.min(6,sp)-b.sp)*Math.min(1,dt*4);b.atkT=d[10]?.3:0;b.atkD=.5;b.atkStyle=HGIT[b.wep||'']&&HGIT[b.wep].thrust?'stab':b.wep?'swing':'punch';
- const spd=b.sp,kk=Math.min(1,spd/5.4),amp=.35+.6*kk,mv=spd>.15?1:0;b.ph+=dt*(spd>.15?3.2+spd*1.55:0);const sn=Math.sin(b.ph),cs=Math.cos(b.ph);
+ const spd=b.sp,kk=Math.min(1,spd/5.4),amp=.35+.6*kk,mv=spd>.15?1:0;b.ph+=dt*(spd>.15?Math.max(3,1.25*spd/(.92*amp)):0);const sn=Math.sin(b.ph),cs=Math.cos(b.ph);
  b.lL.rotation.x=sn*amp*mv;b.lR.rotation.x=-sn*amp*mv;b.lL.K.rotation.x=Math.max(0,-cs)*(.4+kk*1.1)*mv;b.lR.K.rotation.x=Math.max(0,cs)*(.4+kk*1.1)*mv;b.aL.rotation.x=-sn*amp*.9*mv;b.aR.rotation.x=sn*amp*.9*mv;b.aL.E.rotation.x=-(.12+kk)*mv-.05;b.aR.E.rotation.x=-(.12+kk)*mv-.05;
  b.body.position.y=.92+Math.abs(sn)*.035*mv;b.body.rotation.x=.12*kk;b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=b.yaw;b.g.visible=true;try{hgBotArms(b,dt)}catch(e){}}
 {const _o=hgBotUpd;hgBotUpd=function(b,dt){if(HGM.view){hgViewBot(b,dt);return}_o(b,dt)}}
