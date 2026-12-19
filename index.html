@@ -7200,7 +7200,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
   /* the 24 platforms */
   {const mm=new THREE.MeshStandardMaterial({map:tx.metal,color:0x9aa0a8,roughness:.45,metalness:.7}),shaft=new THREE.MeshStandardMaterial({map:tx.metal,color:0x555a62,roughness:.6,metalness:.6,side:THREE.BackSide,emissive:0x0a0a0c}),glow=new THREE.MeshBasicMaterial({color:0xffc864}),dk=new THREE.MeshStandardMaterial({color:0x0e0f12,roughness:1});
    for(let i=0;i<HGPN;i++){const[x,z]=hgPlat(i),g=new THREE.Group();g.position.set(x,0,z);
-    const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,HGDEEP,28,1,true),shaft);sh.position.y=-HGDEEP/2;g.add(sh);
+    const th=Math.max(0,hgH(x,z))+.25,sh=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,HGDEEP+th,28,1,true),shaft);sh.position.y=(th-HGDEEP)/2;g.add(sh);
     const fl=new THREE.Mesh(new THREE.CircleGeometry(1.6,24),dk);fl.rotation.x=-Math.PI/2;fl.position.y=-HGDEEP;g.add(fl);
     [1.1,2.5,3.9,5.3].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1.57,.035,6,28),glow);r.rotation.x=Math.PI/2;r.position.y=-y;g.add(r)});
     const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.58,1.58,.4,32),mm);g.add(disc);
@@ -7673,13 +7673,13 @@ function hgSpecOn(){if(!HGM.spec)HGM.spec={on:1,b:null,ang:0,drag:0,lx:0,ly:0,la
 function hgSpecOff(){if(HGM.spec)HGM.spec.on=0;hgSp.style.display='none';try{HGM.arms&&(HGM.arms.visible=true)}catch(e){}}
 $('hgsp1').onclick=()=>hgSpecNext(-1);$('hgsp2').onclick=()=>hgSpecNext(1);$('hgsp3').onclick=()=>{hgSpecOff();hgSp.style.display='none';$('hgdb').onclick()};
 {const b=document.createElement('div');b.className='b';b.id='hgsb';b.textContent='SPECTATE';b.onclick=()=>hgSpecOn();hgD.insertBefore(b,$('hgdb'))}
-addEventListener('keydown',e=>{if(!(HGM.on&&HGM.spec&&HGM.spec.on)||HGM.typing)return;if(e.code==='ArrowLeft'||e.code==='KeyQ'){hgSpecNext(-1)}else if(e.code==='ArrowRight'||e.code==='KeyE'){hgSpecNext(1)}else return;e.preventDefault();e.stopImmediatePropagation()},true);
+addEventListener('keydown',e=>{if(!(HGM.on&&HGM.spec&&HGM.spec.on)||HGM.typing||(typeof HGFC!=='undefined'&&HGFC.on))return;if(e.code==='ArrowLeft'||e.code==='KeyQ'){hgSpecNext(-1)}else if(e.code==='ArrowRight'||e.code==='KeyE'){hgSpecNext(1)}else return;e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('pointerdown',e=>{const s=HGM.spec;if(!(HGM.on&&s&&s.on)||e.target.closest&&e.target.closest('#hgsp,#hga,#hgap'))return;s.drag=1;s.lx=e.clientX;s.ly=e.clientY},true);
 addEventListener('pointermove',e=>{const s=HGM.spec;if(!(HGM.on&&s&&s.on&&s.drag))return;s.ang-=(e.clientX-s.lx)*.006;s.lx=e.clientX;s.ly=e.clientY},true);
 addEventListener('pointerup',()=>{if(HGM.spec)HGM.spec.drag=0},true);
 /* spectator camera + info */
 {const _r=R.render.bind(R);R.render=function(s,c){try{hgSpecCam()}catch(e){}return _r(s,c)}}
-function hgSpecCam(){const s=HGM.spec;if(!(HGM.on&&HGM.map&&s&&s.on))return;const b=s.b;if(!b||b.dead){hgSpecNext(1);return}
+function hgSpecCam(){const s=HGM.spec;if(!(HGM.on&&HGM.map&&s&&s.on))return;if(HGFC.on)return;const b=s.b;if(!b||b.dead){hgSpecNext(1);return}
  if(s.last){const dx=b.x-s.last[0],dz=b.z-s.last[1];if(dx*dx+dz*dz>.0004){const a=Math.atan2(dx,dz);let d=a-s.fa;if(isNaN(d))d=0;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.fa=(s.fa||0)+d*.03}}else s.fa=b.yaw||0;s.last=[b.x,b.z];
  const a=(s.fa||0)+s.ang,D=4.6,tx=b.x-Math.sin(a)*D,tz=b.z-Math.cos(a)*D,ty=Math.max(hgG(tx,tz)+.9,b.y+2.1);cam.position.set(tx,ty,tz);cam.lookAt(b.x,b.y+3.1,b.z);try{cam.updateMatrixWorld()}catch(e){}}
 function hgSpecHud(){const s=HGM.spec;if(!(s&&s.on))return;const b=s.b;if(!b)return;const hp=Math.max(0,b.hp);
@@ -8267,7 +8267,7 @@ try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
 +'<li><i>11.0</i> Christmas homepage for all of December: red and green glow, candy-cane stripes, twinkling lights, snow and a MERRY CHRISTMAS tag. It switches off by itself on 1 January</li>'
 +'<li><i>11.11</i> Axe beheadings are rarer now (about 1 in 5 head hits) and an axe swing can only take one head at a time</li>'
-+'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, swords hit slightly softer and behead much less often. All of this only applies in the Hunger Games. The hammer overhead slam now hits only one target, for less, and comes up less often. The free cam button now sits under the ADMIN button so both can be pressed, and the night-time tribute photo is centred with its name and text underneath, easy to read. The volcano smoke and fire puffs can no longer cover the whole screen and hide the world (they are capped to a small size on screen). A beheaded neck now shows a bloody stump instead of a floating ball</li>'
++'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, swords hit slightly softer and behead much less often. All of this only applies in the Hunger Games. The hammer overhead slam now hits only one target, for less, and comes up less often. The free cam button now sits under the ADMIN button so both can be pressed, and the night-time tribute photo is centred with its name and text underneath, easy to read. The volcano smoke and fire puffs can no longer cover the whole screen and hide the world (they are capped to a small size on screen). Free cam now works while spectating, and the Quarter Quell platform shafts reach the grass so you no longer see the void through the ground as you rise. A beheaded neck now shows a bloody stump instead of a floating ball</li>'
 +'<li><i>11.13</i> Bot personalities: brave, coward, cocky, kind, cold and joker. Each reacts in its own way to cannons, the volcano, the zone closing, night and day, getting hurt, a kill and low health</li>'
 +'<li><i>11.14</i> Bots talk much more: they answer yes, no or maybe to real questions (do you have water, are there 10 left, is it night, is the volcano erupting), say how they are, tell jokes, give directions, and beg for their family when dying. Hello and ally still work as before</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
