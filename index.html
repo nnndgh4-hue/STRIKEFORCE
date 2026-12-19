@@ -7790,7 +7790,7 @@ function hgSetHeld(){const G=hgArms();['R','L'].forEach(k=>{const E=G[k].E;if(E.
  m.traverse(o=>{if(o.isMesh){o.renderOrder=41;o.frustumCulled=false}});const w=new THREE.Group();w.add(m);let hand=G.R.E;const V=(a,b,c)=>new THREE.Vector3(a,b,c),bs=(x,y,z)=>w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
  const blade=phi=>{const c=Math.cos(phi),s2=Math.sin(phi);bs(V(1,0,0),V(0,-c,-s2),V(0,s2,-c))};
  if(it.t==='shield'){hand=G.L.E;const th=2.4,c=Math.cos(th),s2=Math.sin(th);bs(V(-1,0,0),V(0,c,-s2),V(0,-s2,-c));w.position.set(0,-.2,-.03)}
- else if(it.t==='bow'){hand=G.L.E;bs(V(0,-1,0),V(0,0,-1),V(1,0,0));w.position.set(0,-.28,0);
+ else if(it.t==='bow'){hand=G.L.E;bs(V(0,1,0),V(0,0,-1),V(-1,0,0));w.position.set(0,-.28,0);
   const d=HGI.bow,sB=it.len/(d.mx[1]-d.mn[1]),mat=new THREE.MeshBasicMaterial({color:0xf0ead8}),mk=()=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,1,4),mat);c.frustumCulled=false;c.renderOrder=42;m.add(c);return c},ar=hgArrowMesh();ar.traverse(o=>{if(o.isMesh){o.renderOrder=42;o.frustumCulled=false}});ar.rotation.y=Math.PI/2;m.add(ar);HGM.bw={s1:mk(),s2:mk(),ar,hy:it.len/2,tx:(d.mn[0]-d.mx[0])*sB}}
  else if(it.t==='melee'||it.t==='throw'){blade(it.thrust?.12:it.t==='throw'?.5:.8);w.position.set(0,-.27,0);if(!it.thrust)m.rotation.y=1.15}
  else{blade(1.2);w.position.set(0,-.28,0)}
@@ -7818,8 +7818,8 @@ function hgHeldUpd(dt){if(HGM.typing&&hgCI.style.display==='none')HGM.typing=0;c
  const t=it?it.t:'',mv=Math.min(1,Math.hypot(P.vx||0,P.vz||0)/7),sw=Math.sin(HGM.aph||0);
  if(t==='melee'||t==='throw'){let p=hgIdle.slice();p[0]+=sw*.1*mv;p[3]+=Math.sin(performance.now()*.002)*.02;if(HGM.atkT>0||u>0){const W=HGSW[HGM.style]||HGSW.slashRL;if(u<.3)p=hgMix(p,W[0],hgE(u/.3));else if(u<.5)p=hgMix(W[0],W[1],hgE((u-.3)/.2));else if(u<.62)p=W[1].slice();else p=hgMix(W[1],hgIdle,hgE((u-.62)/.38))}
   R.rotation.x=p[0];R.rotation.y=p[1];R.rotation.z=p[2];R.E.rotation.x=p[3];R.position.z=p[4];R.position.x=.27;R.position.y=-.2}
- else if(t==='bow'){const d=HGM.draw,bw=HGM.bw;L.rotation.set(1.5,.18,0);L.E.rotation.x=.1;L.position.set(-.27+.06,-.17,-.24);R.rotation.set(1.3,.7-d*.1,.3);R.E.rotation.x=.55+d*.55;R.position.set(.27-d*.04,-.17,-.2+d*.12);
-  if(bw){const nx=bw.tx-d*.4-(HGM.snap>0?0:0);hgSeg(bw.s1,[bw.tx,bw.hy],[HGM.snap>0?bw.tx:nx,0]);hgSeg(bw.s2,[HGM.snap>0?bw.tx:nx,0],[bw.tx,-bw.hy]);bw.ar.visible=HGM.arrows>0&&HGM.snap<=0;bw.ar.position.set(nx,0,0)}}
+ else if(t==='bow'){const d=HGM.draw,bw=HGM.bw;L.rotation.set(1.5,.18,0);L.E.rotation.x=.1;L.position.set(-.27+.06,-.17,-.4);R.rotation.set(1.3,.7-d*.1,.3);R.E.rotation.x=.55+d*.55;R.position.set(.27-d*.04,-.17,-.2+d*.12);
+  if(bw){const nx=bw.tx+d*.13;hgSeg(bw.s1,[bw.tx,bw.hy],[HGM.snap>0?bw.tx:nx,0]);hgSeg(bw.s2,[HGM.snap>0?bw.tx:nx,0],[bw.tx,-bw.hy]);bw.ar.visible=HGM.arrows>0&&HGM.snap<=0;bw.ar.position.set(nx,0,0)}}
  else if(t==='shield'){const b=HGM.block;L.rotation.set(.85+b*.2,-.25+b*.3,0);L.E.rotation.x=1.55+b*.1;L.position.set(-.2+b*.1,-.14+b*.1,-.25-b*.1);R.rotation.set(.55,0,0)}
  else if(t==='food'){const k=it.use?HGM.useT/it.use:0;R.rotation.x=.7+k*.9;R.rotation.y=0;R.rotation.z=0;R.E.rotation.x=.9+k*1.0;R.position.y=-.2+k*.28;R.position.z=-.2}
  else{R.rotation.y=R.rotation.z=L.rotation.y=L.rotation.z=0;R.position.set(.27,-.2,R.position.z);L.position.set(-.27,-.2,L.position.z)}
@@ -8274,6 +8274,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.24</i> Bow fixed: it now faces the right way in your hands (string toward you), and the bow\'s own string is gone so there is just the one string that you pull back. The sack\'s two slots are labelled in the inventory</li>'
 +'<li><i>11.23</i> Inventory screen (INVENTORY button or the B key): hotbar boxes you can drag to swap, your character, a left-hand box for the shield and an armor box for the bark vest, plus a sack you can craft for 2 extra storage slots. Shields no longer jump to your left hand on their own. The bark vest has a new smooth look, drops when it breaks, and other players see you wearing it. Stone axe removed</li>'
 +'<li><i>11.22</i> Crafting: 18 recipes in five groups (stone axe, club, bow and arrows, throwing knives, shield, bark vest, poultice, dew water, foraged paste, snare trap, tripwire alarm, smoke pot). Bodies now fall away from walls and trees instead of into them, and blood sprays onto nearby walls and trees, hugging their shape</li>'
 +'<li><i>11.21</i> Realistic gore: blood is drawn as wet splatter with spray streaks, drips and lobed pools. Pools spread out under bodies, blood darkens as it dries, wounded tributes leave drip trails, anyone who walks through a fresh pool leaves bloody footprints, and hard hits throw streaking droplets and spray the ground ahead</li>'
@@ -9139,7 +9140,7 @@ function hgSlHTML(d,lab){const it=hgSlGet(d),k=d.t+(d.i==null?'':d.i);let x='';i
 function hgInvUI(){HGM.invDirty=0;if(!HGM.invOpen){hgIn.style.display='none';return}
  let h='<h3><span>🎒 INVENTORY</span><u data-x="1">CLOSE (B)</u></h3><div class="lb">HOTBAR · '+HGM.inv.length+'/'+HGM.cap+(HGM.cap>5?' · BACKPACK':'')+'</div><div class="row">';
  for(let i=0;i<HGM.cap;i++)h+=hgSlHTML({t:'h',i});h+='</div>';
- if(HGM.sack){h+='<div class="lb">SACK · EXTRA STORAGE (NOT ON YOUR HOTBAR)</div><div class="row">'+hgSlHTML({t:'s',i:0})+hgSlHTML({t:'s',i:1})+'</div>'}
+ if(HGM.sack){h+='<div class="lb">SACK · 2 EXTRA SLOTS (NOT ON YOUR HOTBAR)</div><div class="row">'+hgSlHTML({t:'s',i:0},'SACK')+hgSlHTML({t:'s',i:1},'SACK')+'</div>'}
  h+='<div class="eq"><div class="c"><div class="lb">LEFT HAND · SHIELD</div>'+hgSlHTML({t:'L'},'SHIELD')+'</div><div class="c"><div class="lb">ARMOR</div>'+hgSlHTML({t:'A'},'ARMOR')+'</div></div>';
  const sd=HGM.invSel,it=sd&&hgSlGet(sd);let acts='';if(it){const I=HGIT[it.id];if(sd.t==='L'||sd.t==='A')acts+='<div data-a="un">TAKE OFF</div>';else if(it.id==='shield')acts+='<div data-a="eq">EQUIP LEFT</div>';else if(it.id==='vest')acts+='<div data-a="eq">WEAR</div>';else if(sd.t==='h'&&HGM.sack)acts+='<div data-a="st">TO SACK</div>';else if(sd.t==='s')acts+='<div data-a="out">TO HOTBAR</div>';acts+='<div class="d" data-a="dr">DROP</div>'}
  h+='<div class="acts">'+acts+'</div><div class="hp">DRAG BOXES TO SWAP · TAP A BOX FOR BUTTONS · DRAG OUT OF THE PANEL TO DROP</div>';
@@ -9171,6 +9172,17 @@ addEventListener('keydown',e=>{if(!HGM.on||HGM.typing||document.activeElement===
 /* a fallen player drops what they wore and stored */
 {const _f=hgFall;hgFall=function(){if(P.alive){try{const f=hgFwd();[{t:'L'},{t:'A'},{t:'s',i:0},{t:'s',i:1}].forEach((d,k)=>{const it=hgSlGet(d);if(it){hgGround(it.id,1,P.x+Math.cos(k*1.6)*1.1,P.z+Math.sin(k*1.6)*1.1,null);const r=HGM.gi[HGM.gi.length-1];if(r&&it.id==='vest')r.arrs=it.d}});HGM.lh=null;HGM.armor=null;HGM.armH=0;if(HGM.sack)HGM.sack=[null,null];HGM.invOpen=0;hgIn.style.display='none'}catch(e){}}return _f.apply(this,arguments)}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.lh=null;HGM.armor=null;HGM.armH=0;HGM.sack=null;HGM.invOpen=0;HGM.invSel=null;hgIn.style.display='none'}}
+
+/* ===== bow fix: it faces the right way, and there is only ONE string (the pulled one) ===== */
+const hgBNS={};
+function hgBowNoStr(g){if(hgBNS[g.uuid])return hgBNS[g.uuid];const col=g.attributes.color,idx=g.index;if(!col||!idx)return g;const gray=i=>Math.abs(col.getX(i)-.639)<.02&&Math.abs(col.getY(i)-.639)<.02&&Math.abs(col.getZ(i)-.639)<.02,out=[];
+ for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);if(gray(a)&&gray(b)&&gray(c))continue;out.push(a,b,c)}
+ const n=new THREE.BufferGeometry();for(const k in g.attributes)n.setAttribute(k,g.attributes[k]);n.setIndex(new THREE.BufferAttribute(new Uint16Array(out),1));n.computeBoundingSphere();return hgBNS[g.uuid]=n}
+{const _s=hgSetHeld;hgSetHeld=function(){_s();try{const s=HGM.sel>=0?HGM.inv[HGM.sel]:null;if(!s||s.id!=='bow'||!HGM.bw)return;const w=hgArms().L.E.item;if(!w)return;const m=w.children[0],mesh=m&&m.children[0],d=HGI.bow,it=HGIT.bow,sB=it.len/(d.mx[1]-d.mn[1]);
+  if(mesh&&mesh.geometry)mesh.geometry=hgBowNoStr(mesh.geometry);
+  if(mesh)mesh.position.x=-0.04*sB;                 /* the grip sits in the hand */
+  HGM.bw.tx=.976*sB;HGM.bw.hy=2.549*sB;            /* the string ends where the bow tips are */
+  HGM.bw.ar.rotation.y=-Math.PI/2}catch(e){console.error('bow',e)}}}
 
 
 })();
