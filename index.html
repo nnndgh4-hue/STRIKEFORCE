@@ -8009,7 +8009,7 @@ function hgPubEntry(b){return[r1(b.x),r1(b.y),r1(b.z),Math.round(b.yaw*100)/100,
 const hgMeEntry=()=>[r1(P.x),r1(P.y),r1(P.z),Math.round((P.yaw+Math.PI)*100)/100,Math.round(P.hp),Math.round(HGM.hun),Math.round(HGM.thi),P.alive?0:1,HGM.hold==='shield'?'':(HGM.hold||''),(HGM.shieldOn||HGM.hold==='shield')?1:0,HGM.atkT>0?1:0];
 function hgPublish(){if(!HGN.ws||HGN.mode!=='host')return;const arr=new Array(HGPN).fill(null);HGM.bots.forEach(b=>{if(b.slot!=null)arr[b.slot]=hgPubEntry(b)});arr[HGM.me]=hgMeEntry();
  hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,sv:Math.round(HGM.storm||0),fg:Math.round(HGM.fogT||0),o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?(HGN.myName||'YOU'):'',b:arr}})}
-function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend({t:'hg',a:'p',d:hgMeEntry(),v:Math.round((HGM.vis||1)*100)/100,nz:Math.round(HGM.nz||0)})}
+function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend({t:'hg',a:'p',d:hgMeEntry(),v:Math.round((HGM.vis||1)*100)/100,nz:Math.round(HGM.nz||0),av:(HGM.armor&&HGM.armH>0)?1:0})}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.net&&HGN.mode==='host'){HGN.t-=dt;if(HGN.t<=0){HGN.t=.1;hgPublish()}}
   if(HGM.net&&HGN.mode==='guest'&&HGN.live)hgPosePub(dt);if(HGM.view||HGM.guest){hgViewZone(dt)}}catch(e){console.error('hg10',e)}}}
 {const _c=hgCleanup;hgCleanup=function(){_c();if(!HGM.keepNet)hgNetClose();HGM.view=0;HGM.guest=0;HGM.vs=null;HGM.bar=0;HGM.seed=null;HGM.forceMe=null;HGN.live=0;HGN.mode=''}}
@@ -8120,7 +8120,7 @@ function hgHostMsg(m){const f=m.f,pup=()=>HGM.bots.find(b=>b.human===f);
  if(m.a==='sup'){const b=HGM.bots.find(x=>x.slot===(m.bi|0)),tx=b?b.x:P.x,tz=b?b.z:P.z,a=Math.random()*6.283,r=12+Math.random()*14;hgDrop(tx+Math.cos(a)*r,tz+Math.sin(a)*r,[['medkit',1],['water',2],['bread',2],[['sword','axe','spear','bow','hammer','shield'][(Math.random()*6)|0],1]],false);toast('A SPECTATOR SENT A SUPPLY PARACHUTE');return}
  if(m.a==='left'){const b=pup();if(b){hgPuppetDie(b);hgChatLog('',b.name+' LEFT THE GAMES',1)}return}
  const b=pup();if(!b)return;
- if(m.a==='p'&&Array.isArray(m.d)){const d=m.d.slice(0,11);if(d.length<8||d.some((v,i)=>(i<7&&typeof v!=='number')))return;b.pd=d;b.hp=d[4];b.vis=Math.max(.3,Math.min(1.5,+m.v||1));b.nz=Math.max(0,Math.min(40,+m.nz||0));if(d[7]&&!b.dead)hgPuppetDie(b);return}
+ if(m.a==='p'&&Array.isArray(m.d)){const d=m.d.slice(0,11);if(d.length<8||d.some((v,i)=>(i<7&&typeof v!=='number')))return;b.pd=d;b.hp=d[4];b.vis=Math.max(.3,Math.min(1.5,+m.v||1));b.nz=Math.max(0,Math.min(40,+m.nz||0));b.av=+m.av?1:0;if(d[7]&&!b.dead)hgPuppetDie(b);return}
  if(b.dead)return;
  if(m.a==='hit'){const tb=m.s===HGM.me?null:HGM.bots.find(x=>x.slot===m.s),d=Math.max(0,Math.min(200,+m.d||0));if(Math.hypot((tb?tb.x:P.x)-b.x,(tb?tb.z:P.z)-b.z)>14)return;
   if(m.s===HGM.me){hgHitP(d,b.x,b.z,P.y+(m.z==='head'?1.7:m.z==='legs'?.4:1.1),'KILLED BY '+b.name+' (DISTRICT '+b.dist+')');return}
@@ -8229,7 +8229,7 @@ const HGAB={
 {const _st=start;start=function(){for(const k in CDS)if(k.startsWith('x_'))CDS[k]=0;return _st.apply(this,arguments)}}
 
 /* ===== a shield you carry works while you hold a weapon, and online matches end with the victor's rewards ===== */
-const hgShieldCalc=()=>{const sel=HGM.sel>=0?HGM.inv[HGM.sel]:null,bow=sel&&HGIT[sel.id]&&HGIT[sel.id].t==='bow';return HGM.inv.some(i=>i.id==='shield')&&!bow};
+const hgShieldCalc=()=>{const sel=HGM.sel>=0?HGM.inv[HGM.sel]:null,bow=sel&&HGIT[sel.id]&&HGIT[sel.id].t==='bow';return HGM.lh==='shield'&&!bow};
 {const _s=hgSetHeld;hgSetHeld=function(){_s();HGM.shieldOn=hgShieldCalc();const sel=HGM.sel>=0?HGM.inv[HGM.sel]:null;
   if(HGM.shieldOn&&!(sel&&sel.id==='shield')){const E=hgArms().L.E;if(E.item){E.remove(E.item);E.item=null}const m=hgModel('shield',1);m.traverse(o=>{if(o.isMesh){o.renderOrder=41;o.frustumCulled=false}});const w=new THREE.Group();w.add(m);const th=2.4,c=Math.cos(th),s2=Math.sin(th);
    w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1,0,0),new THREE.Vector3(0,c,-s2),new THREE.Vector3(0,-s2,-c)));w.position.set(0,-.2,-.03);E.add(w);E.item=w}}}
@@ -8274,6 +8274,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.23</i> Inventory screen (INVENTORY button or I): hotbar boxes you can drag to swap, your character, a left-hand box for the shield and an armor box for the bark vest, plus a sack you can craft for 2 extra storage slots. Shields no longer jump to your left hand on their own. The bark vest has a new smooth look, drops when it breaks, and other players see you wearing it. Stone axe removed</li>'
 +'<li><i>11.22</i> Crafting: 18 recipes in five groups (stone axe, club, bow and arrows, throwing knives, shield, bark vest, poultice, dew water, foraged paste, snare trap, tripwire alarm, smoke pot). Bodies now fall away from walls and trees instead of into them, and blood sprays onto nearby walls and trees, hugging their shape</li>'
 +'<li><i>11.21</i> Realistic gore: blood is drawn as wet splatter with spray streaks, drips and lobed pools. Pools spread out under bodies, blood darkens as it dries, wounded tributes leave drip trails, anyone who walks through a fresh pool leaves bloody footprints, and hard hits throw streaking droplets and spray the ground ahead</li>'
 +'<li><i>11.20</i> Softer, more realistic wounds: blood is now drawn as irregular splatters with drips and no hard edges, scars are thin pale slashes, claw scratches or stitched lines (a few tributes start with one, heavy hits can leave a new one), and torn clothes show a jagged hole with loose threads over the skin</li>'
@@ -8962,12 +8963,11 @@ function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2
  }catch(e){console.error('gore',e)}}}
 
 /* ===== many more crafting options: weapons, ranged, defence, medicine/food, traps and tools ===== */
-HGIT.saxe={n:'STONE AXE',e:'🪓',t:'melee',dmg:78,rate:.85,rng:2.4,m:'axe',len:.8,w:0};
 HGIT.club={n:'WOODEN CLUB',e:'🏏',t:'melee',dmg:54,rate:.7,rng:2.5,m:'hammer',len:.85,w:0};
+HGIT.vest={n:'BARK VEST',e:'🥋',t:'gear',w:0};
 HGIT.poult={n:'HERBAL POULTICE',e:'🌿',t:'food',use:2,hp:75,stack:1,w:0};
 HGIT.dew={n:'DEW WATER',e:'💧',t:'food',use:1,thi:38,stack:1,w:0};
 HGIT.paste={n:'FORAGED PASTE',e:'🥣',t:'food',use:1.6,hun:30,hp:12,stack:1,w:0};
-try{hgSharp.saxe=.07}catch(e){}
 {const _m=hgModel;hgModel=function(id,s){const C={poult:0x4f8a3a,dew:0x7fc4ec,paste:0xb8a070};if(!C[id])return _m(id,s);const S=s||1,g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.07*S,10,8),new THREE.MeshStandardMaterial({color:C[id],roughness:.7}));b.scale.y=.75;g.add(b);return g}}
 {const _a=hgApply;hgApply=function(s,it){_a(s,it);try{if(it===HGIT.poult){const I=hgInj();if(I.bleed){hgInjClear(false);toast('THE POULTICE STOPPED THE BLEEDING')}}}catch(e){}}}
 HGM.armH=0;HGM.traps=[];HGM.smokes=[];
@@ -8976,13 +8976,13 @@ HGREC.length=0;
 [
  ['WEAPONS',{k:'sknife',n:'STONE KNIFE',e:'🔪',d:'QUICK AND WEAK',c:{stick:1,flint:1}},
   {k:'cspear',n:'SHARP SPEAR',e:'🔱',d:'LONG REACH',c:{stick:2,flint:1,vine:1}},
-  {k:'saxe',n:'STONE AXE',e:'🪓',d:'HEAVY CHOPS',c:{stick:2,flint:2,vine:1}},
   {k:'club',n:'WOODEN CLUB',e:'🏏',d:'SOLID AND CHEAP',c:{stick:3,vine:1}}],
  ['RANGED',{k:'bowc',n:'BOW + 6 ARROWS',e:'🏹',d:'SHOOT FROM A DISTANCE',c:{stick:3,vine:2},run(){if(!hgAdd('bow',1,false,6)){toast('INVENTORY FULL');return false}}},
   {k:'arrows',n:'6 ARROWS',e:'➳',d:'FOR ANY BOW',c:{stick:2,flint:1},run(){HGM.arrows+=6;toast('+6 ARROWS');hgBarDirty()}},
   {k:'tk2',n:'2 THROWING KNIVES',e:'🗡',d:'THROW THEM AT RANGE',c:{stick:1,flint:2},run(){if(!hgAdd('tknife',2)){toast('INVENTORY FULL');return false}}}],
- ['DEFENCE',{k:'shield',n:'WOODEN SHIELD',e:'🛡',d:'BLOCK WITH IT',c:{stick:4,vine:2}},
-  {k:'vest',n:'BARK VEST',e:'🥋',d:'SOAKS 35% OF DAMAGE UNTIL IT BREAKS',c:{stick:3,vine:3,moss:1},run(){HGM.armH=220;toast('YOU PUT ON A BARK VEST')}}],
+ ['DEFENCE AND STORAGE',{k:'shield',n:'WOODEN SHIELD',e:'🛡',d:'BLOCK WITH IT',c:{stick:4,vine:2}},
+  {k:'vest',n:'BARK VEST',e:'🥋',d:'WEAR IT IN INVENTORY · SOAKS 35% OF DAMAGE UNTIL IT BREAKS',c:{stick:3,vine:3,moss:1}},
+  {k:'sack',n:'SACK',e:'👝',d:'+2 STORAGE SLOTS IN YOUR INVENTORY',c:{vine:3,moss:2,stick:1},run(){if(HGM.sack){toast('YOU ALREADY HAVE A SACK');return false}HGM.sack=[null,null];toast('SACK: 2 EXTRA STORAGE SLOTS (OPEN INVENTORY)');HGM.invDirty=1}}],
  ['MEDICINE AND FOOD',{k:'bandage',n:'BANDAGE',e:'🩹',d:'STOPS BLEEDING',c:{moss:2,vine:1}},
   {k:'poult',n:'HERBAL POULTICE',e:'🌿',d:'HEALS AND STOPS BLEEDING',c:{moss:3,vine:1}},
   {k:'dew',n:'DEW WATER',e:'💧',d:'A SIP OF CLEAN WATER',c:{moss:2,vine:1}},
@@ -9022,12 +9022,12 @@ function hgTrapFire(t,who,b){const f=t.k;
    if(!HGM.guest&&!HGM.view){for(const b of HGM.bots){if(b.dead||b.human||b.hp==null)continue;if(Math.abs(b.x-t.x)<(t.k?1.6:.95)&&Math.abs(b.z-t.z)<(t.k?1.6:.95)&&t.t<=0){hgTrapFire(t,'b',b);break}}}}
  }catch(e){console.error('trap',e)}}}
 /* the bark vest soaks part of every hit */
-{const _h=hgHitP;hgHitP=function(dmg,sx,sz,sy,why){try{if(HGM.armH>0&&dmg>0){const ab=Math.min(HGM.armH,dmg*.35);HGM.armH-=ab;dmg-=ab;if(HGM.armH<=0){HGM.armH=0;toast('YOUR BARK VEST BROKE')}}}catch(e){}return _h.call(this,dmg,sx,sz,sy,why)}}
-{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(HGM.armH>0){const el=document.getElementById('hgs');if(el)el.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:#6aa8e0;background:#0c1a2ad0">🛡 BARK VEST · '+Math.round(HGM.armH)+'</div>')}}catch(e){}}}
+{const _h=hgHitP;hgHitP=function(dmg,sx,sz,sy,why){try{if(HGM.armor&&HGM.armH>0&&dmg>0){const ab=Math.min(HGM.armH,dmg*.35);HGM.armH-=ab;dmg-=ab;if(HGM.armH<=0){HGM.armH=0;HGM.armor=null;HGM.invDirty=1;toast('YOUR BARK VEST BROKE AND FELL APART')}}}catch(e){}return _h.call(this,dmg,sx,sz,sy,why)}}
+{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(HGM.armor&&HGM.armH>0){const el=document.getElementById('hgs');if(el)el.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:#6aa8e0;background:#0c1a2ad0">🛡 BARK VEST · '+Math.round(HGM.armH)+'</div>')}}catch(e){}}}
 /* a categorised crafting list */
 function hgCraftUI(){if(!HGM.crOpen){hgCr.style.display='none';return}const M=HGM.mats;hgCr.innerHTML='<h3>🔨 CRAFTING</h3><div class="m">'+Object.keys(HGRES).map(k=>'<span>'+HGRES[k].e+' '+HGRES[k].p+' '+M[k]+'</span>').join('')+'</div>'+HGREC.map((r,i)=>(r.cat?'<div style="margin:10px 0 3px;font:900 10px Inter,sans-serif;letter-spacing:.2em;color:#f2d98a">'+r.cat+'</div>':'')+'<div class="r'+(hgCan(r)?'':' no')+'" data-i="'+i+'"><div style="font-size:22px">'+r.e+'</div><div><b>'+r.n+'</b><i>'+r.d+' · '+Object.keys(r.c).map(k=>r.c[k]+' '+HGRES[k].n).join(' + ')+'</i></div><div class="go">MAKE</div></div>').join('')+'<div class="x">CLOSE (X)</div>';hgCr.style.display='block'}
 {const _c=hgCraft;hgCraft=function(r){if(!r||!r.run)return _c.apply(this,arguments);if(!hgCan(r)){toast('NOT ENOUGH MATERIALS');return}if(r.run()===false)return;for(const k in r.c)HGM.mats[k]-=r.c[k];toast('CRAFTED '+r.n);try{snd(420,.12,'triangle',.14)}catch(e){}hgCraftUI()}}
-{const _r=hgS2Reset;hgS2Reset=function(){_r();(HGM.traps||[]).forEach(t=>sc.remove(t.m));(HGM.smokes||[]).forEach(t=>sc.remove(t.m));HGM.traps=[];HGM.smokes=[];HGM.armH=0}}
+{const _r=hgS2Reset;hgS2Reset=function(){_r();(HGM.traps||[]).forEach(t=>sc.remove(t.m));(HGM.smokes||[]).forEach(t=>sc.remove(t.m));HGM.traps=[];HGM.smokes=[];HGM.armH=0;HGM.armor=null;HGM.lh=null;HGM.sack=null}}
 
 /* ===== bodies never fall into walls/trees, and blood sprays onto them, hugging the real surface ===== */
 function hgFallPick(b){const Y=b.yaw+(b.sy||0),offs=[0,.5,-.5,1,-1,1.5,-1.5,2.2,-2.2,Math.PI];let best=Y,bs=-1e9;
@@ -9068,6 +9068,108 @@ function hgWallSplat(x,y,z,dx,dz,amt,death){if(!HGM.on||!HGM.dec||!HGM.cg)return
  return n}
 {const _b=hgBlood;hgBlood=function(x,y,z,dx,dz,amt,pool){_b(x,y,z,dx,dz,amt,pool);try{amt=amt||12;if(pool||amt>=24)hgWallSplat(x,y+(pool?.4:0),z,dx,dz,amt,!!pool)}catch(e){console.error('wallblood',e)}}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.wl=null}}
+
+/* ===== inventory screen: hotbar boxes, character, left hand (shield), armor, sack; drag to swap; bark vest model ===== */
+/* ---- the bark vest: curved overlapping bark plates, laced with vine, shoulder straps, all smooth round shapes ---- */
+function hgVestMesh(S){S=S||1;const g=new THREE.Group(),dk=new THREE.MeshStandardMaterial({color:0x4a3322,roughness:1,side:THREE.DoubleSide}),lt=new THREE.MeshStandardMaterial({color:0x6e4d2f,roughness:1,side:THREE.DoubleSide}),vn=new THREE.MeshStandardMaterial({color:0x3f5a2a,roughness:.9});
+ const rows=[[.27,.215],[.41,.21],[.55,.205]];
+ rows.forEach((r,ri)=>{[1,-1].forEach(sd=>{for(let k=0;k<3;k++){const w=.62,a0=(sd>0?0:Math.PI)-.95+k*.65;const p=new THREE.Mesh(new THREE.CylinderGeometry(r[1]+.004*k%2,r[1]+.012,.14,8,1,true,a0,w),(ri+k)%2?lt:dk);p.position.y=r[0];p.scale.z=.82;p.rotation.z=(k-1)*.015;g.add(p)}})});
+ for(const sd of[-1,1]){const cur=new THREE.CatmullRomCurve3([new THREE.Vector3(sd*.1,.5,.17),new THREE.Vector3(sd*.13,.68,.15),new THREE.Vector3(sd*.15,.77,.02),new THREE.Vector3(sd*.13,.68,-.14),new THREE.Vector3(sd*.1,.5,-.17)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(cur,10,.016,5,false),vn));
+  for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.2,4),vn);l.position.set(sd*.205,.2+i*.12,0);l.rotation.z=sd*.1;g.add(l)}}
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.198,.014,5,18),vn);belt.rotation.x=Math.PI/2;belt.position.y=.2;belt.scale.y=.82;g.add(belt);
+ g.scale.setScalar(S);return g}
+{const _m=hgModel;hgModel=function(id,s){if(id!=='vest')return _m(id,s);const G=new THREE.Group(),v=hgVestMesh(.9*(s||1));v.position.y=-.2*(s||1);G.add(v);return G}}
+/* other players wear it too */
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{HGM.vsT=(HGM.vsT||0)-dt;if(HGM.vsT>0||!HGM.on)return;HGM.vsT=.7;for(const b of HGM.bots){if(!b.body||!b.human)continue;const want=!!b.av&&!b.dead;if(want&&!b.vestM){b.vestM=hgVestMesh(1);b.body.add(b.vestM)}else if(!want&&b.vestM){b.body.remove(b.vestM);b.vestM=null}}}catch(e){}}}
+/* ---- state helpers ---- */
+const hgIn=document.createElement('div');hgIn.id='hginv';document.body.appendChild(hgIn);
+const hgInB=document.createElement('div');hgInB.id='hginvb';hgInB.textContent='🎒 INVENTORY';document.body.appendChild(hgInB);
+{const st=document.createElement('style');st.textContent='#hginvb{position:fixed;right:10px;top:92px;z-index:44;display:none;padding:7px 11px;border-radius:9px;background:#10141ce8;border:1.5px solid #f2d98a;color:#f2d98a;font:900 11px Inter,sans-serif;letter-spacing:.08em;cursor:pointer;user-select:none;touch-action:manipulation}'
++'#hginv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:72;display:none;width:min(94vw,440px);max-height:92vh;overflow:auto;padding:12px;background:#10141cf4;border:2px solid #f2d98a;border-radius:14px;color:#fff;font-family:Inter,sans-serif;user-select:none;-webkit-user-select:none}'
++'#hginv h3{margin:0;font:900 14px Inter,sans-serif;letter-spacing:.2em;color:#f2d98a;display:flex;justify-content:space-between;align-items:center}#hginv h3 u{text-decoration:none;cursor:pointer;padding:3px 9px;border:1px solid #f2d98a66;border-radius:7px;font-size:11px}'
++'#hginv .lb{margin:9px 0 4px;font:900 9.5px Inter,sans-serif;letter-spacing:.16em;color:#9fb0c8}#hginv .row{display:flex;gap:6px;flex-wrap:wrap}'
++'#hginv .sl{position:relative;width:62px;height:62px;border-radius:9px;background:#1b2330;border:2px solid #3a4658;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:grab;flex:0 0 auto}#hginv .sl.sel{border-color:#f2d98a;box-shadow:0 0 0 2px #f2d98a55}#hginv .sl.dn{border-color:#7fe08a}#hginv .sl.off{opacity:.35}'
++'#hginv .sl b{font-size:25px;line-height:1}#hginv .sl i{font:800 7.5px Inter,sans-serif;font-style:normal;margin-top:3px;color:#cdd7e6;letter-spacing:.04em;text-align:center;max-width:58px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#hginv .sl em{position:absolute;right:4px;top:2px;font:800 9px Inter,sans-serif;font-style:normal;color:#f2d98a}#hginv .sl u{position:absolute;left:5px;top:2px;font:800 8px Inter,sans-serif;text-decoration:none;color:#7f8ea6}'
++'#hginv .mid{display:flex;flex-direction:column;align-items:center;margin-top:6px}#hginv canvas{width:150px;height:210px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#27324a,#141a26)}#hginv .eq{display:flex;gap:16px;margin-top:8px;justify-content:center}#hginv .eq div.c{display:flex;flex-direction:column;align-items:center}#hginv .eq .lb{margin:0 0 3px;text-align:center}'
++'#hginv .acts{display:flex;gap:7px;margin-top:10px;justify-content:center;min-height:34px}#hginv .acts div{padding:8px 14px;border-radius:8px;background:#2a3446;border:1px solid #4a5870;font:900 11px Inter,sans-serif;letter-spacing:.1em;cursor:pointer}#hginv .acts div.d{background:#4a1c1c;border-color:#8a3a3a}#hginv .hp{margin-top:8px;text-align:center;font:600 10px Inter,sans-serif;color:#8fa0b8}'
++'#hgdrag{position:fixed;z-index:90;pointer-events:none;width:54px;height:54px;border-radius:10px;background:#2a3446e8;border:2px solid #f2d98a;display:none;align-items:center;justify-content:center;font-size:28px}';document.head.appendChild(st)}
+HGM.lh=null;HGM.armor=null;HGM.sack=null;HGM.invOpen=0;HGM.invSel=null;
+const hgDrag=document.createElement('div');hgDrag.id='hgdrag';document.body.appendChild(hgDrag);
+const hgSlGet=d=>{if(d.t==='h')return d.i<HGM.cap?(HGM.inv[d.i]||null):null;if(d.t==='s')return HGM.sack?HGM.sack[d.i]:null;if(d.t==='L')return HGM.lh?{id:'shield',n:1}:null;if(d.t==='A')return(HGM.armor&&HGM.armH>0)?{id:'vest',n:1,d:HGM.armH}:null;return null};
+function hgSlSet(d,it){if(d.t==='h'){if(it){if(d.i<HGM.inv.length)HGM.inv[d.i]=it;else HGM.inv.push(it)}else if(d.i<HGM.inv.length)HGM.inv.splice(d.i,1)}else if(d.t==='s')HGM.sack[d.i]=it||null;else if(d.t==='L')HGM.lh=it?'shield':null;else if(d.t==='A'){if(it){HGM.armor='vest';HGM.armH=it.d||220}else{HGM.armor=null;HGM.armH=0}}}
+const hgSlOk=(d,it)=>!it||(d.t==='L'?it.id==='shield':d.t==='A'?it.id==='vest':true);
+function hgInvChange(){const so=HGM.invSelObj;HGM.sel=so?HGM.inv.indexOf(so):-1;HGM.draw=0;HGM.useT=0;try{hgSetHeld()}catch(e){}hgBarDirty();HGM.invDirty=1}
+function hgInvMove(f,t){if(f.t===t.t&&f.i===t.i)return;const a=hgSlGet(f),b=hgSlGet(t);if(!a)return;
+ if(!hgSlOk(t,a)){toast(t.t==='L'?'ONLY A SHIELD GOES IN THE LEFT HAND':'ONLY ARMOR GOES THERE');return}
+ if(b&&!hgSlOk(f,b)){toast('THAT BOX IS TAKEN. EMPTY IT FIRST');return}
+ HGM.invSelObj=HGM.sel>=0?HGM.inv[HGM.sel]:null;
+ if(f.t==='h'&&t.t==='h'&&!b){HGM.inv.splice(f.i,1);HGM.inv.push(a)}
+ else if(f.t==='h'&&t.t==='h'){HGM.inv[f.i]=b;HGM.inv[t.i]=a}
+ else{hgSlSet(f,b);hgSlSet(t,a)}
+ /* a hotbar item sent to the left hand / armor is removed from the hotbar, taking nothing else with it */
+ hgInvChange();try{snd(520,.05,'square',.08)}catch(e){}}
+function hgInvDrop(d){const it=hgSlGet(d);if(!it)return;HGM.invSelObj=HGM.sel>=0?HGM.inv[HGM.sel]:null;let arrs;if(it.id==='bow'&&d.t==='h'){arrs=HGM.arrows;HGM.arrows=0}if(it.id==='vest')arrs=it.d;
+ hgSlSet(d,null);const f=hgFwd(),x=P.x+f[0]*1.3,z=P.z+f[1]*1.3;hgGround(it.id,it.n||1,x,z,null);const r=HGM.gi[HGM.gi.length-1];if(r&&arrs!=null)r.arrs=arrs;
+ if(HGM.invSelObj&&HGM.inv.indexOf(HGM.invSelObj)<0)HGM.invSelObj=null;HGM.invSel=null;hgInvChange();toast('DROPPED '+HGIT[it.id].n)}
+{const _a=hgAdd;hgAdd=function(id,n,force,arr){if(id==='vest'){if(HGM.inv.length>=HGM.cap&&!force){toast('INVENTORY FULL');return false}HGM.inv.push({id,n:1,d:arr||220});hgBarDirty();return true}return _a.apply(this,arguments)}}
+{const _s=hgSelect;hgSelect=function(i){const s=HGM.inv[i];if(s&&(s.id==='shield'||s.id==='vest')){toast(s.id==='shield'?'PUT THE SHIELD IN YOUR LEFT HAND (INVENTORY)':'PUT THE VEST ON IN INVENTORY (ARMOR BOX)');return}return _s.apply(this,arguments)}}
+/* ---- the character picture ---- */
+function hgInvChar(){const c=hgIn.querySelector('canvas');if(!c)return;const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+ const sh=g.createRadialGradient(W/2,H-18,4,W/2,H-18,50);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.beginPath();g.ellipse(W/2,H-18,50,10,0,0,6.283);g.fill();
+ const grad=(x0,y0,x1,y1,a,b)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ const rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()};
+ const cx=W/2;
+ rr(cx-24,118,20,70,9,grad(0,118,0,188,'#3b4a63','#2a3548'));rr(cx+4,118,20,70,9,grad(0,118,0,188,'#3b4a63','#2a3548')); /* legs */
+ rr(cx-27,180,25,13,6,'#4a3322');rr(cx+2,180,25,13,6,'#4a3322'); /* boots */
+ rr(cx-34,62,16,62,8,grad(0,62,0,124,'#cf9a74','#b98259'));rr(cx+18,62,16,62,8,grad(0,62,0,124,'#cf9a74','#b98259')); /* arms */
+ rr(cx-27,56,54,72,13,grad(0,56,0,128,'#5b7ba8','#41608a')); /* shirt */
+ g.fillStyle='#d9a47a';g.fillRect(cx-6,46,12,14); /* neck */
+ const hd=g.createRadialGradient(cx-4,32,3,cx,36,24);hd.addColorStop(0,'#e8b88e');hd.addColorStop(1,'#c58f66');g.fillStyle=hd;g.beginPath();g.ellipse(cx,36,19,22,0,0,6.283);g.fill();
+ g.fillStyle='#3a2a1c';g.beginPath();g.ellipse(cx,22,20,13,0,Math.PI,0);g.fill();g.fillRect(cx-20,20,6,12);g.fillRect(cx+14,20,6,12);
+ g.fillStyle='#fff';g.beginPath();g.ellipse(cx-7,36,3.4,2.4,0,0,6.283);g.ellipse(cx+7,36,3.4,2.4,0,0,6.283);g.fill();g.fillStyle='#2a3a2a';g.beginPath();g.arc(cx-7,36,1.7,0,6.283);g.arc(cx+7,36,1.7,0,6.283);g.fill();
+ g.strokeStyle='#8a4a3a';g.lineWidth=1.6;g.beginPath();g.moveTo(cx-5,48);g.quadraticCurveTo(cx,51,cx+5,48);g.stroke();
+ if(HGM.armor&&HGM.armH>0){ /* the bark vest: overlapping curved plates, vine ties and straps */
+  const cols=['#4a3322','#6e4d2f','#5a3f28'];for(let r=0;r<3;r++)for(let k=0;k<4;k++){const x=cx-25+k*12.6+(r%2)*3,y=66+r*17;g.fillStyle=cols[(r+k)%3];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-3,x+13,y);g.lineTo(x+12,y+17);g.quadraticCurveTo(x+6,y+19,x+1,y+17);g.closePath();g.fill();g.strokeStyle='rgba(20,10,4,.55)';g.lineWidth=.8;g.stroke();g.strokeStyle='rgba(255,230,190,.12)';g.beginPath();g.moveTo(x+3,y+3);g.lineTo(x+4,y+14);g.stroke()}
+  g.strokeStyle='#3f5a2a';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(cx-17,58);g.quadraticCurveTo(cx-15,50,cx-8,56);g.moveTo(cx+17,58);g.quadraticCurveTo(cx+15,50,cx+8,56);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(cx-26,100);g.lineTo(cx+26,100);g.stroke()}
+ if(HGM.lh==='shield'){const sx=cx-50,sy=88;g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;const sg=g.createLinearGradient(sx,sy,sx+30,sy+54);sg.addColorStop(0,'#b9c2cf');sg.addColorStop(1,'#6a7788');g.fillStyle=sg;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+30,sy);g.quadraticCurveTo(sx+32,sy+40,sx+15,sy+58);g.quadraticCurveTo(sx-2,sy+40,sx,sy);g.fill();g.restore();g.strokeStyle='#3a4658';g.lineWidth=2;g.stroke();g.fillStyle='#e6c25a';g.beginPath();g.arc(sx+15,sy+22,6,0,6.283);g.fill()}
+ const s=HGM.sel>=0?HGM.inv[HGM.sel]:null;if(s&&HGIT[s.id].t!=='gear'){g.font='26px serif';g.textAlign='center';g.fillText(HGIT[s.id].e,cx+44,118)}}
+/* ---- the panel ---- */
+function hgSlHTML(d,lab){const it=hgSlGet(d),k=d.t+(d.i==null?'':d.i);let x='';if(it){const I=HGIT[it.id];x='<b>'+I.e+'</b><i>'+I.n+'</i>'+(it.n>1?'<em>x'+it.n+'</em>':(it.id==='bow'?'<em>'+HGM.arrows+'</em>':(it.id==='vest'?'<em>'+Math.round((it.d||0)/2.2)+'%</em>':'')))}else x='<i style="opacity:.45">'+(lab||'EMPTY')+'</i>';
+ const sel=HGM.invSel&&HGM.invSel.t===d.t&&HGM.invSel.i===d.i;return '<div class="sl'+(sel?' sel':'')+(d.t==='h'&&d.i===HGM.sel&&it?' dn':'')+'" data-t="'+d.t+'" data-i="'+(d.i==null?'':d.i)+'">'+(d.t==='h'?'<u>'+(d.i+1)+'</u>':'')+x+'</div>'}
+function hgInvUI(){HGM.invDirty=0;if(!HGM.invOpen){hgIn.style.display='none';return}
+ let h='<h3><span>🎒 INVENTORY</span><u data-x="1">CLOSE (I)</u></h3><div class="lb">HOTBAR · '+HGM.inv.length+'/'+HGM.cap+(HGM.cap>5?' · BACKPACK':'')+'</div><div class="row">';
+ for(let i=0;i<HGM.cap;i++)h+=hgSlHTML({t:'h',i});h+='</div>';
+ if(HGM.sack){h+='<div class="lb">SACK · EXTRA STORAGE (NOT ON YOUR HOTBAR)</div><div class="row">'+hgSlHTML({t:'s',i:0})+hgSlHTML({t:'s',i:1})+'</div>'}
+ h+='<div class="mid"><canvas width="150" height="210"></canvas></div><div class="eq"><div class="c"><div class="lb">LEFT HAND · SHIELD</div>'+hgSlHTML({t:'L'},'SHIELD')+'</div><div class="c"><div class="lb">ARMOR</div>'+hgSlHTML({t:'A'},'ARMOR')+'</div></div>';
+ const sd=HGM.invSel,it=sd&&hgSlGet(sd);let acts='';if(it){const I=HGIT[it.id];if(sd.t==='L'||sd.t==='A')acts+='<div data-a="un">TAKE OFF</div>';else if(it.id==='shield')acts+='<div data-a="eq">EQUIP LEFT</div>';else if(it.id==='vest')acts+='<div data-a="eq">WEAR</div>';else if(sd.t==='h'&&HGM.sack)acts+='<div data-a="st">TO SACK</div>';else if(sd.t==='s')acts+='<div data-a="out">TO HOTBAR</div>';acts+='<div class="d" data-a="dr">DROP</div>'}
+ h+='<div class="acts">'+acts+'</div><div class="hp">DRAG BOXES TO SWAP · TAP A BOX FOR BUTTONS · DRAG OUT OF THE PANEL TO DROP</div>';
+ hgIn.innerHTML=h;hgIn.style.display='block';hgInvChar()}
+function hgInvToggle(on){if(on===undefined)on=!HGM.invOpen;if(on&&!(HGM.on&&HGM.map&&P.alive&&HGM.ph==='play'&&!HGM.view))return;HGM.invOpen=on?1:0;HGM.invSel=null;if(on){try{document.exitPointerLock()}catch(e){}}hgInvUI()}
+const hgSlOf=el=>{const s=el&&el.closest&&el.closest('.sl');if(!s)return null;const t=s.dataset.t;return{t,i:s.dataset.i===''?null:+s.dataset.i}};
+function hgInvAct(a){const d=HGM.invSel;if(!d)return;if(a==='dr'){hgInvDrop(d);return}
+ if(a==='un'){const tgt=[...Array(HGM.cap).keys()].find(i=>!HGM.inv[i]&&i>=HGM.inv.length);if(HGM.inv.length>=HGM.cap){toast('HOTBAR FULL. DROP IT OR MAKE ROOM');return}hgInvMove(d,{t:'h',i:HGM.inv.length});HGM.invSel=null;HGM.invDirty=1;return}
+ if(a==='eq'){const it=hgSlGet(d);hgInvMove(d,{t:it.id==='shield'?'L':'A'});HGM.invSel=null;return}
+ if(a==='st'){const k=HGM.sack.findIndex(x=>!x);if(k<0){toast('YOUR SACK IS FULL');return}hgInvMove(d,{t:'s',i:k});HGM.invSel=null;return}
+ if(a==='out'){if(HGM.inv.length>=HGM.cap){toast('HOTBAR FULL. SWAP BY DRAGGING');return}hgInvMove(d,{t:'h',i:HGM.inv.length});HGM.invSel=null}}
+let hgDg=null;
+hgIn.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.dataset.x){hgInvToggle(false);return}const a=e.target.dataset.a;if(a){e.preventDefault();hgInvAct(a);return}
+ const d=hgSlOf(e.target);if(!d)return;const it=hgSlGet(d);if(!it){HGM.invSel=null;HGM.invDirty=1;return}e.preventDefault();hgDg={d,it,x:e.clientX,y:e.clientY,on:0}});
+addEventListener('pointermove',e=>{if(!hgDg)return;if(!hgDg.on&&Math.hypot(e.clientX-hgDg.x,e.clientY-hgDg.y)>7){hgDg.on=1;hgDrag.textContent=HGIT[hgDg.it.id].e;hgDrag.style.display='flex'}if(hgDg.on){hgDrag.style.left=(e.clientX-27)+'px';hgDrag.style.top=(e.clientY-27)+'px'}},true);
+addEventListener('pointerup',e=>{if(!hgDg)return;const g=hgDg;hgDg=null;hgDrag.style.display='none';
+ if(!g.on){HGM.invSel=(HGM.invSel&&HGM.invSel.t===g.d.t&&HGM.invSel.i===g.d.i)?null:g.d;HGM.invDirty=1;return}
+ const el=document.elementFromPoint(e.clientX,e.clientY),t=hgSlOf(el);
+ if(t){hgInvMove(g.d,t);HGM.invSel=null}else if(!(el&&el.closest&&el.closest('#hginv'))){hgInvDrop(g.d)}HGM.invDirty=1},true);
+hgInB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hgInvToggle()});
+addEventListener('keydown',e=>{if(!HGM.on||HGM.typing||document.activeElement===hgCI)return;if(e.code==='KeyI'&&!e.repeat){e.preventDefault();hgInvToggle()}else if(e.code==='Escape'&&HGM.invOpen)hgInvToggle(false)});
+{const _b=hgBar;hgBar=function(){_b();HGM.invDirty=1}}
+/* button placement: the first free place in the right-hand column, under CHAT / ADMIN / FREE CAM; refresh the panel */
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{const show=HGM.on&&HGM.map&&P.alive&&HGM.ph==='play'&&!HGM.view&&!HGM.typing&&!HGFC.on;hgInB.style.display=show?'block':'none';
+  if(show){let top=92;if(hgAB.style.display==='block')top+=36;if(hgFcB.style.display==='block')top+=36;hgInB.style.top=top+'px';hgAP.style.top=(top+40)+'px'}
+  if(HGM.invOpen&&(!show||!P.alive)){HGM.invOpen=0;hgIn.style.display='none'}
+  if(HGM.invOpen&&HGM.invDirty&&!(hgDg&&hgDg.on))hgInvUI()}catch(e){console.error('inv',e)}}}
+/* a fallen player drops what they wore and stored */
+{const _f=hgFall;hgFall=function(){if(P.alive){try{const f=hgFwd();[{t:'L'},{t:'A'},{t:'s',i:0},{t:'s',i:1}].forEach((d,k)=>{const it=hgSlGet(d);if(it){hgGround(it.id,1,P.x+Math.cos(k*1.6)*1.1,P.z+Math.sin(k*1.6)*1.1,null);const r=HGM.gi[HGM.gi.length-1];if(r&&it.id==='vest')r.arrs=it.d}});HGM.lh=null;HGM.armor=null;HGM.armH=0;if(HGM.sack)HGM.sack=[null,null];HGM.invOpen=0;hgIn.style.display='none'}catch(e){}}return _f.apply(this,arguments)}}
+{const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.lh=null;HGM.armor=null;HGM.armH=0;HGM.sack=null;HGM.invOpen=0;HGM.invSel=null;hgIn.style.display='none'}}
 
 
 })();
