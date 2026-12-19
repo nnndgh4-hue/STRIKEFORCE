@@ -8271,8 +8271,8 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.13</i> Bot personalities: brave, coward, cocky, kind, cold and joker. Each reacts in its own way to cannons, the volcano, the zone closing, night and day, getting hurt, a kill and low health</li>'
 +'<li><i>11.14</i> Bots talk much more: they answer yes, no or maybe to real questions (do you have water, are there 10 left, is it night, is the volcano erupting), say how they are, tell jokes, give directions, and beg for their family when dying. Hello and ally still work as before</li>'
 +'<li><i>11.15</i> Injuries: heavy hits can make you bleed (stops on its own or with a medkit), and falls or leg hits can break your leg (slow, no sprint, no jump). A broken arm weakens melee. Broken bones heal in about 2 days or at once with a medkit. Your injuries show under hunger and thirst</li>'
-+'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light and heal anyone nearby, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
-+'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires. A bandage stops bleeding</li>'
++'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
++'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
@@ -8709,7 +8709,7 @@ const HGREC=[
  {k:'bandage',n:'BANDAGE',e:'🩹',d:'STOPS BLEEDING',c:{moss:2,vine:1}},
  {k:'sknife',n:'STONE KNIFE',e:'🔪',d:'A QUICK, WEAK BLADE',c:{stick:1,flint:1}},
  {k:'cspear',n:'SHARP SPEAR',e:'🔱',d:'LONG REACH, GOOD DAMAGE',c:{stick:2,flint:1,vine:1}},
- {k:'fire',n:'CAMPFIRE',e:'🔥',d:'WARMTH AND HEALING NEARBY FOR A WHILE',c:{stick:3,flint:1}}];
+ {k:'fire',n:'CAMPFIRE',e:'🔥',d:'LIGHT AND A PLACE TO GATHER FOR A WHILE',c:{stick:3,flint:1}}];
 HGM.mats={stick:0,flint:0,vine:0,moss:0};HGM.nodes=[];HGM.fires=[];
 function hgNodesClear(){(HGM.nodeMs||[]).forEach(m=>{try{sc.remove(m);m.geometry.dispose()}catch(e){}});HGM.nodeMs=[];HGM.nodes=[]}
 function hgNodesBuild(){hgNodesClear();if(HGM.view)return;const Q=HGM.q?2:1,rnd=Math.random,T=HGM.treeRaw||[],B=HGM.bushRaw||[],Rk=HGM.rockRaw||[];
@@ -8748,7 +8748,7 @@ function hgFireMake(x,z,u,send){u=u||('f'+Math.random().toString(36).slice(2,8))
 function hgFireLightInit(){if(HGM.fl)try{sc.remove(HGM.fl)}catch(e){}HGM.fl=new THREE.PointLight(0xff8a30,0,20,1.6);HGM.fl.position.set(0,-50,0);sc.add(HGM.fl)}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{for(let i=HGM.fires.length-1;i>=0;i--){const f=HGM.fires[i];f.ph+=dt*9;const s=1+.18*Math.sin(f.ph)+.1*Math.sin(f.ph*2.3),left=f.end-HGM.clock;if(left<12)f.m.scale.setScalar(Math.max(.1,left/12));f.f1.scale.set(1,s,1);f.f2.scale.set(1,2-s,1);
   if(left<=0){sc.remove(f.m);HGM.fires.splice(i,1);continue}
-  if(P.alive&&HGM.ph==='play'&&Math.hypot(P.x-f.x,P.z-f.z)<3.3&&P.hp<500){P.hp=Math.min(500,P.hp+dt*1.3)}if(!HGM.guest&&!HGM.view)for(const b of HGM.bots){if(!b.dead&&!b.human&&b.hp<500&&Math.hypot(b.x-f.x,b.z-f.z)<3.3)b.hp=Math.min(500,b.hp+dt*1.3)}}
+  }
   if(HGM.fl){let nf=null,nd=1e9;for(const f of HGM.fires){const d=Math.hypot(cam.position.x-f.x,cam.position.z-f.z);if(d<nd){nd=d;nf=f}}if(nf&&nd<90){HGM.fl.position.set(nf.x,nf.y+1.3,nf.z);HGM.fl.intensity=1.5+.35*Math.sin(nf.ph*1.7)}else{HGM.fl.intensity=0;HGM.fl.position.y=-50}}
   hgBotGather(dt)}catch(e){console.error('fires',e)}}}
 /* bots: a few gather and craft, and curious ones walk to a campfire (host only, kept small) */
