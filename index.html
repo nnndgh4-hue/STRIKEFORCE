@@ -8273,7 +8273,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.15</i> Injuries: heavy hits can make you bleed (stops on its own or with a medkit), and falls or leg hits can break your leg (slow, no sprint, no jump). A broken arm weakens melee. Broken bones heal in about 2 days or at once with a medkit. Your injuries show under hunger and thirst</li>'
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
-+'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, fighting, gathering and crafting make noise that nearby bots come to check. A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
@@ -8677,7 +8677,7 @@ function hgSmart(b,t){const k=b.kind,per=b.pers||'brave';
 const HGINJD=480;/* one game day in seconds */
 function hgInj(){return HGM.inj||(HGM.inj={bleed:0,bleedT:0,leg:0,arm:0})}
 function hgInjClear(all){const I=hgInj();I.bleed=0;I.bleedT=0;if(all){I.leg=0;I.arm=0}}
-{const st=document.createElement('style');st.textContent='#hgs .inj{margin:2px 0 0;padding:3px 6px;border-radius:5px;background:#2a0c0cd0;border-left:3px solid #e24a4a;font:800 9.5px Inter,sans-serif;letter-spacing:.07em;line-height:1.35;text-shadow:0 1px 3px #000;max-width:100%}#hgs .inj.b{border-left-color:#c23030}#hgs .inj.k{border-left-color:#e0a020;background:#2a2008d0}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#hgs{max-height:calc(100vh - 290px);overflow:hidden}#hgs .inj{margin:2px 0 0;padding:3px 6px;border-radius:5px;background:#2a0c0cd0;border-left:3px solid #e24a4a;font:800 9.5px Inter,sans-serif;letter-spacing:.07em;line-height:1.35;text-shadow:0 1px 3px #000;max-width:100%}#hgs .inj.b{border-left-color:#c23030}#hgs .inj.k{border-left-color:#e0a020;background:#2a2008d0}';document.head.appendChild(st)}
 function hgInjHurt(zone,d){if(HGM.ph!=='play'||!P.alive||d<35)return;const I=hgInj();
  if(Math.random()<Math.min(.7,.2+d/260)){const lv=d>=120?2:1;if(lv>I.bleed){I.bleed=lv;I.bleedT=lv===2?85:50;toast('YOU ARE BLEEDING')}else I.bleedT=Math.max(I.bleedT,30)}
  if(zone==='legs'&&d>=70&&Math.random()<.4&&!I.leg){I.leg=HGM.clock+2*HGINJD;toast('YOUR LEG IS BROKEN')}
@@ -8694,9 +8694,9 @@ function hgInjHurt(zone,d){if(HGM.ph!=='play'||!P.alive||d<35)return;const I=hgI
  const x0=P.x,z0=P.z;keys.ShiftLeft=0;keys.ShiftRight=0;keys.Space=0;try{DTS.sp=0}catch(e){}const r=_m.apply(this,arguments);P.x=x0+(P.x-x0)*.55;P.z=z0+(P.z-z0)*.55;return r}}
 /* status lines under hunger and thirst */
 {const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{const I=HGM.inj;if(!I||HGM.ph==='rise')return;let s='';const dl=t=>{const d=Math.max(0,(t-HGM.clock)/HGINJD);return d>=1?d.toFixed(1)+' DAYS':Math.ceil(d*24)+' HOURS'};
- if(I.bleed)s+='<div class="inj b">🩸 BLEEDING'+(I.bleed===2?' BADLY':'')+' · STOPS ON ITS OWN OR USE A MEDKIT</div>';
- if(I.leg)s+='<div class="inj k">🦴 BROKEN LEG · SLOW, NO SPRINT OR JUMP · HEALS IN '+dl(I.leg)+' OR USE A MEDKIT</div>';
- if(I.arm)s+='<div class="inj k">🦴 BROKEN ARM · WEAKER MELEE · HEALS IN '+dl(I.arm)+' OR USE A MEDKIT</div>';
+ if(I.bleed)s+='<div class="inj b">🩸 BLEEDING'+(I.bleed===2?' BADLY':'')+' · BANDAGE OR MEDKIT</div>';
+ if(I.leg)s+='<div class="inj k">🦴 BROKEN LEG · HEALS IN '+dl(I.leg)+' OR MEDKIT</div>';
+ if(I.arm)s+='<div class="inj k">🦴 BROKEN ARM · HEALS IN '+dl(I.arm)+' OR MEDKIT</div>';
  if(s)hgS.insertAdjacentHTML('beforeend',s)}catch(e){}}}
 
 /* ===== gathering and crafting ===== */
@@ -8782,8 +8782,8 @@ function hgInBush(x,z){for(const b of HGM.bushRaw||[]){const dx=b.x-x;if(dx>1.8|
 {const _m=hgMelee;hgMelee=function(){hgNzBump(20);return _m.apply(this,arguments)}}
 {const _s=hgShoot;hgShoot=function(){hgNzBump(26);return _s.apply(this,arguments)}}
 {const _h=hgHitP;hgHitP=function(){hgNzBump(16);return _h.apply(this,arguments)}}
-{const _c=hgCraft;hgCraft=function(){hgNzBump(10);return _c.apply(this,arguments)}}
-{const _t=hgNodeTake;hgNodeTake=function(o){if(!o.gone&&HGM.ph==='play')hgNzBump(7);return _t(o)}}
+{const _c=hgCraft;hgCraft=function(){hgNzBump(6);return _c.apply(this,arguments)}}
+{const _t=hgNodeTake;hgNodeTake=function(o){if(!o.gone&&HGM.ph==='play')hgNzBump(4);return _t(o)}}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||HGM.ph!=='play')return;
  HGM.nzB=Math.max(0,HGM.nzB-dt*22);HGM.stT-=dt;
  if(HGM.stT<=0){const step=.25;HGM.stT=step;const lx=HGM.lx==null?P.x:HGM.lx,lz=HGM.lz==null?P.z:HGM.lz,spd=Math.hypot(P.x-lx,P.z-lz)/step;HGM.lx=P.x;HGM.lz=P.z;
@@ -8792,7 +8792,7 @@ function hgInBush(x,z){for(const b of HGM.bushRaw||[]){const dx=b.x-x;if(dx>1.8|
   if(HGM.k<.5)vis*=nf?1.25:.7;else if(nf)vis*=1.1;
   HGM.inBush=hgInBush(P.x,P.z);if(HGM.inBush)vis*=.5;
   HGM.vis=Math.max(.3,Math.min(1.5,vis));
-  let nz=still?0:crouch?3:sprint?24:9;if(hgDepth(P.x,P.z)>.3&&!still)nz=Math.max(nz,14);HGM.nzBase=nz}
+  let nz=sprint?24:0;if(hgDepth(P.x,P.z)>.3&&!still)nz=Math.max(nz,crouch?8:14);HGM.nzBase=nz;HGM.mv=!still}
  HGM.nz=Math.max(HGM.nzBase,HGM.nzB);
  /* bots that hear something go and look (host only) */
  if(!HGM.guest&&!HGM.view){HGM.hearT=(HGM.hearT||0)-dt;if(HGM.hearT<=0){HGM.hearT=1;const src=[];if(P.alive&&HGM.nz>2)src.push({x:P.x,z:P.z,r:HGM.nz});for(const o of HGM.bots)if(o.human&&!o.dead&&o.nz>2)src.push({x:o.x,z:o.z,r:o.nz});
@@ -8801,8 +8801,8 @@ function hgInBush(x,z){for(const b of HGM.bushRaw||[]){const dx=b.x-x;if(dx>1.8|
  if(P.alive||HGM.spec&&HGM.spec.on){HGM.fsT=(HGM.fsT||0)-dt;if(HGM.fsT<=0){HGM.fsT=.42;let n=0;for(const b of HGM.bots){if(b.dead||n>=5)continue;const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<16&&(b.sp||0)>1.5){n++;try{snd(50+Math.random()*30+(b.sp>5?12:0),.05,'triangle',(1-d/16)*(b.sp>5?.13:.08))}catch(e){}}}
    for(const f of HGM.fires||[]){const d=Math.hypot(f.x-P.x,f.z-P.z);if(d<10&&Math.random()<.6)try{snd(1500+Math.random()*900,.02,'square',.02*(1-d/10))}catch(e){}}}}
 }catch(e){console.error('stealth',e)}}}
-/* a small line under hunger and thirst: how easy you are to see and how loud you are */
-{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(!P.alive||HGM.ph!=='play'||HGM.spec&&HGM.spec.on)return;const v=HGM.vis,n=HGM.nz,vt=v<.5?'HIDDEN':v<.8?'HARD TO SEE':v<1.15?'VISIBLE':'EASY TO SEE',nt=n<2?'SILENT':n<12?'QUIET':n<20?'NORMAL':'LOUD';hgS.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:'+(v<.8?'#4caf50':v>1.15?'#e24a4a':'#9aa0a8')+';background:#10161ed0">👁 '+vt+' · 🔊 '+nt+'</div>')}catch(e){}}}
+/* how easy you are to see and how loud you are: added to the tributes row so the panel never grows */
+{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(!P.alive||HGM.ph!=='play'||HGM.spec&&HGM.spec.on)return;const v=HGM.vis,n=HGM.nz,vt=v<.5?'HIDDEN':v<.8?'HARD TO SEE':v<1.15?'VISIBLE':'EASY TO SEE',nt=n>=20?'LOUD':n>=8?'NOISY':HGM.mv?'QUIET':'SILENT',col=v<.8?'#7be07f':v>1.15?'#ff8a8a':'#cfd3d8',t=hgS.querySelectorAll('.tm');if(t.length>1)t[1].insertAdjacentHTML('afterend','<div class="tm" style="font-size:9.5px;opacity:.95;color:'+col+'">👁 '+vt+' · 🔊 '+nt+'</div>')}catch(e){}}}
 
 
 })();
