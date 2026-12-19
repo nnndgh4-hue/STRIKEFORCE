@@ -8549,7 +8549,8 @@ hgFcP.innerHTML='<div class="h">FREE CAM · WASD MOVE · SPACE UP · C DOWN · S
 function hgFcAllowed(){return !!(HGM.on&&HGM.map&&state==='play'&&!(HGM.ph==='rise'||HGM.ph==='count'||HGM.ph==='fly')&&(hgAdminOn()||HGM.view||(HGM.spec&&HGM.spec.on)||!P.alive))}
 function hgFcSet(on){if(on&&!hgFcAllowed())return;if(on===!!HGFC.on)return;HGFC.on=on?1:0;HGM.fcOn=HGFC.on;
  if(on){const c=cam.position;HGFC.x=c.x;HGFC.y=Math.max(c.y,hgG(c.x,c.z)+3);HGFC.z=c.z;toast('FREE CAM — FLY AROUND THE ARENA')}else{for(const k in HGFC.p)HGFC.p[k]=0;HGFC.fast=0;[...hgFcP.querySelectorAll('.k')].forEach(k=>k.classList.remove('on'))}
- hgFcP.style.display=on?'block':'none';hgFcB.textContent=on?'🎥 EXIT FREE CAM':'🎥 FREE CAM'}
+ hgFcP.style.display=on?'block':'none';hgFcB.textContent=on?'🎥 EXIT FREE CAM':'🎥 FREE CAM';
+ try{if(on){const e=new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ');P.yaw=e.y;P.pitch=Math.max(-1.5,Math.min(1.5,e.x));hgSp.style.display='none'}else if(HGM.spec&&HGM.spec.on)hgSp.style.display='flex'}catch(er){}}
 hgFcB.textContent='🎥 FREE CAM';hgFcB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hgFcSet(!HGFC.on)});
 addEventListener('keydown',e=>{if(!HGM.on||HGM.typing||e.code!=='KeyV'||e.repeat)return;if(HGFC.on||hgFcAllowed()){e.preventDefault();e.stopImmediatePropagation();hgFcSet(!HGFC.on)}},true);
 HGFC.kd={};addEventListener('keydown',e=>{if(HGFC.on&&!HGM.typing){HGFC.kd[e.code]=1;if(/^(KeyW|KeyA|KeyS|KeyD|Space|KeyC|ShiftLeft|ShiftRight|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|ControlLeft)$/.test(e.code))e.preventDefault()}},true);addEventListener('keyup',e=>{HGFC.kd[e.code]=0},true);addEventListener('blur',()=>{HGFC.kd={}});
@@ -8560,7 +8561,7 @@ HGFC.kd={};addEventListener('keydown',e=>{if(HGFC.on&&!HGM.typing){HGFC.kd[e.cod
   let f=(K.KeyW||K.ArrowUp||p.f?1:0)-(K.KeyS||K.ArrowDown||p.b?1:0)-jy,s=(K.KeyD||K.ArrowRight||p.r?1:0)-(K.KeyA||K.ArrowLeft||p.l?1:0)+jx,u=(K.Space||p.u?1:0)-(K.KeyC||K.ControlLeft||p.d?1:0);
   const sp=(HGFC.fast||K.ShiftLeft||K.ShiftRight?95:32)*dt;cam.updateMatrixWorld();const d=new THREE.Vector3();cam.getWorldDirection(d);const r=new THREE.Vector3().crossVectors(d,new THREE.Vector3(0,1,0)).normalize();
   HGFC.x+=(d.x*f+r.x*s)*sp;HGFC.y+=(d.y*f+r.y*s+u*.9)*sp;HGFC.z+=(d.z*f+r.z*s)*sp;const L=HGR+80;HGFC.x=Math.max(-L,Math.min(L,HGFC.x));HGFC.z=Math.max(-L,Math.min(L,HGFC.z));HGFC.y=Math.max(hgG(HGFC.x,HGFC.z)+1.2,Math.min(420,HGFC.y));
-  cam.position.set(HGFC.x,HGFC.y,HGFC.z);cam.updateMatrixWorld();if(P.alive)P.prot=Math.max(P.prot||0,2);try{if(HGM.arms)HGM.arms.visible=false}catch(e){}}catch(e){console.error('fc',e)}}}
+  cam.position.set(HGFC.x,HGFC.y,HGFC.z);cam.rotation.z=0;try{hgSp.style.display='none'}catch(e){}cam.updateMatrixWorld();if(P.alive)P.prot=Math.max(P.prot||0,2);try{if(HGM.arms)HGM.arms.visible=false}catch(e){}}catch(e){console.error('fc',e)}}}
 {const _c=hgCleanup;hgCleanup=function(){_c();try{hgFcSet(false);hgFcB.style.display='none'}catch(e){}}}
 
 /* ===== bot personalities and reactions to what happens in the arena ===== */
