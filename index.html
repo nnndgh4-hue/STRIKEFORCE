@@ -8274,6 +8274,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.20</i> Softer, more realistic wounds: blood is now drawn as irregular splatters with drips and no hard edges, scars are thin pale slashes, claw scratches or stitched lines (a few tributes start with one, heavy hits can leave a new one), and torn clothes show a jagged hole with loose threads over the skin</li>'
 +'<li><i>11.19</i> New bodies: every tribute has a real face (eyes, brows, nose, mouth, ears), more hair styles and some beards, proper hands, belts, collars, zips, pockets, knee pads and laced boots, and some wear packs, gloves, scarves and headbands. Clothes and skin get dirtier over the days, wounds show up where a tribute was hit, and clothes tear as they get hurt</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
@@ -8820,8 +8821,29 @@ function hgMergeParts(parts){const pos=[],nor=[],col=[],tc=new THREE.Color(),mat
 const HGWG={};function hgWound(part,lvl){const k=part+lvl;if(HGWG[k])return HGWG[k];const L=[[.5,.14],[.85,.24],[1.25,.36]][lvl-1],a=L[0],h=L[1];let g;
  if(part==='t')g=new THREE.CylinderGeometry(.2*.99+.005,.185+.005,h,14,1,true,-a/2,a);else if(part==='a')g=new THREE.CylinderGeometry(.066,.058,h*.7,10,1,true,-a/2,a);else if(part==='l')g=new THREE.CylinderGeometry(.092,.082,h,10,1,true,-a/2,a);else g=new THREE.CircleGeometry(.018*lvl+.01,10);
  return HGWG[k]=g}
-const HGSTM=new THREE.MeshBasicMaterial({color:0x5c0c0c,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});
-const HGSTM2=new THREE.MeshBasicMaterial({color:0x3a0707,transparent:true,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide});
+/* soft, irregular blood with drips, drawn once as alpha textures (no hard edges) */
+function hgRng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296}}
+const HGBT={};function hgBloodTexL(l,v){const k=l+'_'+v;if(HGBT[k])return HGBT[k];const W=128,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),R=hgRng(l*977+v*131+5);
+ const dot=(x,y,r,a,col)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+col+','+a+')');gr.addColorStop(.6,'rgba('+col+','+a*.8+')');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()};
+ const n=5+l*4,span=14+l*9;for(let i=0;i<n;i++){const a=R()*6.283,d=R()*span;dot(64+Math.cos(a)*d,60+Math.sin(a)*d*.9,8+R()*(10+l*4),.78,l>2?'92,6,8':'124,10,12')}
+ for(let i=0;i<4+l*5;i++){const a=R()*6.283,d=span+8+R()*34;dot(64+Math.cos(a)*d,60+Math.sin(a)*d,1.2+R()*3.2,.85,'110,8,10')}
+ if(l>=2)for(let i=0;i<l;i++){const x=46+R()*36,y0=64+R()*8,len=18+R()*(26+l*8),w=2.2+R()*2.4;const gr=g.createLinearGradient(0,y0,0,y0+len);gr.addColorStop(0,'rgba(100,6,8,.85)');gr.addColorStop(.8,'rgba(86,4,6,.7)');gr.addColorStop(1,'rgba(86,4,6,0)');g.fillStyle=gr;g.beginPath();g.moveTo(x-w/2,y0);g.quadraticCurveTo(x-w/3+R()*2-1,y0+len*.6,x,y0+len);g.quadraticCurveTo(x+w/3+R()*2-1,y0+len*.6,x+w/2,y0);g.closePath();g.fill();dot(x,y0+len-1,w*.7,.8,'100,6,8')}
+ for(let i=0;i<5;i++){g.fillStyle='rgba(190,60,55,.35)';g.beginPath();g.arc(52+R()*28,52+R()*20,1+R()*1.6,0,6.283);g.fill()}
+ const t=new THREE.CanvasTexture(c);return HGBT[k]=t}
+const HGWM={};function hgWoundMat(l,v){const k=l+'_'+v;return HGWM[k]||(HGWM[k]=new THREE.MeshLambertMaterial({map:hgBloodTexL(l,v),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}))}
+/* subtle scars: a pale slash, three claw scratches, or an old stitched line */
+const HGST={};function hgScarTex(v){if(HGST[v])return HGST[v];const W=64,H=128,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),R=hgRng(v*53+9);
+ const line=(x0,y0,cx,cy,x1,y1,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke()};
+ if(v===0){line(24,14,40,64,30,116,3.2,'rgba(120,52,48,.35)');line(24,14,40,64,30,116,1.8,'rgba(214,150,140,.7)');for(let i=0;i<7;i++){const y=26+i*13,x=30+Math.sin(i*.6)*6;g.strokeStyle='rgba(120,60,55,.55)';g.lineWidth=1.1;g.beginPath();g.moveTo(x-5,y);g.lineTo(x+5,y+1);g.stroke()}}
+ else if(v===1){for(let k=0;k<3;k++){const x=16+k*14;line(x,12+R()*8,x+6,64,x+2,108-R()*10,1.6,'rgba(200,110,100,.7)');line(x,12,x+6,64,x+2,108,3,'rgba(120,50,46,.22)')}}
+ else{line(18,30,34,70,44,104,2.6,'rgba(120,58,52,.3)');line(18,30,34,70,44,104,1.3,'rgba(222,170,160,.65)');g.fillStyle='rgba(222,170,160,.55)';g.beginPath();g.ellipse(34,64,3.5,2,.4,0,6.283);g.fill()}
+ return HGST[v]=new THREE.CanvasTexture(c)}
+const HGSM={};function hgScarMat(v){return HGSM[v]||(HGSM[v]=new THREE.MeshLambertMaterial({map:hgScarTex(v),transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}))}
+/* torn cloth: a jagged hole with a shadowed edge and a few loose threads (tinted with the skin colour of the wearer) */
+const HGRT={};function hgRipTex(v){if(HGRT[v])return HGRT[v];const W=96,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),R=hgRng(v*71+3);const pts=[],n=11;for(let i=0;i<n;i++){const a=i/n*6.283,r=(i%2?.3:.42)*W*(.8+R()*.5);pts.push([W/2+Math.cos(a)*r*1.15,W/2+Math.sin(a)*r*.8])}
+ g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();const gr=g.createRadialGradient(W/2,W/2,2,W/2,W/2,W*.5);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.7,'rgba(215,215,215,1)');gr.addColorStop(1,'rgba(120,120,120,1)');g.fillStyle=gr;g.fill();g.strokeStyle='rgba(60,50,45,.55)';g.lineWidth=1.6;g.stroke();
+ g.strokeStyle='rgba(235,235,235,.6)';g.lineWidth=.9;for(let i=0;i<7;i++){const p=pts[(R()*n)|0],a=R()*6.283,l=5+R()*9;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l);g.stroke()}
+ return HGRT[v]=new THREE.CanvasTexture(c)}
 {const _mk=hgMkBot;hgMkBot=function(i,dist){const r=_mk(i,dist);try{hgDress(r,i,dist)}catch(e){console.error('dress',e)}return r}}
 function hgDress(r,i,dist){const rn=n=>{const x=Math.sin((i*131+dist*17+3)*12.9898+n*78.233)*43758.5453;return x-Math.floor(x)};
  if(!(r.head.children[0]&&r.head.children[1]&&r.body.children[0]&&r.lL.children[0]&&r.aL.E&&r.lL.K))return;
@@ -8866,21 +8888,26 @@ function hgDress(r,i,dist){const rn=n=>{const x=Math.sin((i*131+dist*17+3)*12.98
   A('k'+k,'fix',hgBx(.118,.025,.275),[0,-.49,.05],null,null,0x0e0e0e);A('k'+k,'fix',hgSph(.06),[0,-.45,.165],null,[1,.6,1],0x2a2018);A('k'+k,'fix',hgBx(.05,.006,.1),[0,-.415,.1],null,null,0xcfc8b8)}
  for(const k in PL){const[p,mk]=k.split('|');const m=new THREE.Mesh(hgMergeParts(PL[k]),T[mk]);m.frustumCulled=true;par[p].add(m)}
  /* wound marks and torn clothes, shown when the tribute is hurt */
- const W={};const wmk=(name,parent,pos,rotY,part)=>{const m=new THREE.Mesh(hgWound(part,1),HGSTM);m.position.set(pos[0],pos[1],pos[2]);m.rotation.y=rotY;m.visible=false;m.userData={part,lvl:0};parent.add(m);W[name]=m};
+ const W={};const wmk=(name,parent,pos,rotY,part)=>{const v=(rn(30+name.length*3+pos[1]*10)*3)|0,m=new THREE.Mesh(hgWound(part,1),hgWoundMat(1,v));m.position.set(pos[0],pos[1],pos[2]);m.rotation.y=rotY;m.visible=false;m.userData={part,lvl:0,v};parent.add(m);W[name]=m};
  wmk('tf',r.body,[0,.14+rn(20)*.22,0],(rn(21)-.5)*.9,'t');wmk('tb',r.body,[0,.16+rn(22)*.22,0],Math.PI+(rn(23)-.5)*.9,'t');
  wmk('al',r.aL,[0,-.1,0],(rn(24)-.5)*1.4,'a');wmk('ar',r.aR,[0,-.1,0],(rn(25)-.5)*1.4,'a');wmk('ll',r.lL,[0,-.22,0],(rn(26)-.5)*1.2,'l');wmk('lr',r.lR,[0,-.22,0],(rn(27)-.5)*1.2,'l');
- const fc=new THREE.Mesh(hgWound('f',1),HGSTM);fc.position.set(.055,-.03,.113);fc.rotation.y=.45;fc.visible=false;fc.userData={part:'f',lvl:0};r.head.add(fc);W.fc=fc;
- const tear=(parent,pos,sz,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sz[0],sz[1],.01),skinM);m.position.set(pos[0],pos[1],pos[2]);m.rotation.y=ry||0;m.visible=false;parent.add(m);return m};
- r.tears=[tear(r.body,[.09,.5,.194],[.09,.06],.4),tear(r.lL,[0,-.2,.083],[.07,.08],0),tear(r.aR,[0,-.18,.063],[.04,.07],0)];
- r.mats=[[skinM,T.skin,base.skin,.85],[shirtM,T.shirt,base.shirt,1],[pantM,T.pant,base.pant,.9]];r.wm=W;r.wl={tf:0,tb:0,al:0,ar:0,ll:0,lr:0,fc:0}}
-function hgWoundSet(b,k,l){if(!b.wm||!b.wm[k])return;l=Math.max(0,Math.min(3,l));if(l<=(b.wl[k]||0))return;b.wl[k]=l;const m=b.wm[k];m.userData.lvl=l;m.geometry=hgWound(m.userData.part,l);m.material=l>=3?HGSTM2:HGSTM;m.visible=true}
+ const fc=new THREE.Mesh(hgWound('f',1),hgWoundMat(1,1));fc.position.set(.055,-.03,.113);fc.rotation.y=.45;fc.visible=false;fc.userData={part:'f',lvl:0,v:1};r.head.add(fc);W.fc=fc;
+ const rm=new THREE.MeshLambertMaterial({map:hgRipTex((rn(40)*3)|0),color:skinM.color.getHex(),transparent:true,alphaTest:.04,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});
+ const tear=(parent,geo,pos,ry)=>{const m=new THREE.Mesh(geo,rm);m.position.set(pos[0],pos[1],pos[2]);m.rotation.y=ry||0;m.visible=false;parent.add(m);return m};
+ r.tears=[tear(r.body,new THREE.CylinderGeometry(.203,.19,.11,10,1,true,-.34,.68),[0,.5,0],.42),tear(r.lL,new THREE.CylinderGeometry(.094,.086,.12,10,1,true,-.4,.8),[0,-.2,0],0),tear(r.aR,new THREE.CylinderGeometry(.068,.061,.09,8,1,true,-.5,1),[0,-.18,0],0)];
+ /* scars: a few tributes carry an old one, and heavy hits can leave a new one */
+ const sm=(parent,geo,pos,ry)=>{const m=new THREE.Mesh(geo,hgScarMat(0));m.position.set(pos[0],pos[1],pos[2]);m.rotation.y=ry||0;m.visible=false;m.userData={v:0};parent.add(m);return m};
+ r.scars={fc:sm(r.head,new THREE.PlaneGeometry(.06,.1),[-.066,-.015,.1],-.7),fl:sm(r.aL.E,new THREE.CylinderGeometry(.056,.047,.2,8,1,true,-.7,1.4),[0,-.13,0],.3),fr:sm(r.aR.E,new THREE.CylinderGeometry(.056,.047,.2,8,1,true,-.7,1.4),[0,-.13,0],-.3)};
+ if(rn(41)<.32){const ks=['fc','fl','fr'],k=ks[(rn(42)*3)|0],m=r.scars[k];m.userData.v=(rn(43)*3)|0;m.material=hgScarMat(m.userData.v);m.visible=true}
+ r.mats=[[skinM,T.skin,base.skin,.85],[shirtM,T.shirt,base.shirt,1],[pantM,T.pant,base.pant,.9],[rm,rm,base.skin,.85]];r.wm=W;r.wl={tf:0,tb:0,al:0,ar:0,ll:0,lr:0,fc:0}}
+function hgWoundSet(b,k,l){if(!b.wm||!b.wm[k])return;l=Math.max(0,Math.min(3,l));if(l<=(b.wl[k]||0))return;b.wl[k]=l;const m=b.wm[k];m.userData.lvl=l;m.geometry=hgWound(m.userData.part,l);m.material=hgWoundMat(l,m.userData.v||0);m.visible=true}
 function hgBodyLook(b){if(!b.wm)return;const f=Math.max(0,b.hp)/500,dead=b.dead;const lt=dead||f<.28?3:f<.55?2:f<.85?1:0;if(lt)hgWoundSet(b,'tf',lt);if(f<.5||dead)hgWoundSet(b,'ll',f<.3||dead?2:1);if(f<.4||dead){hgWoundSet(b,'ar',dead||f<.25?2:1);hgWoundSet(b,'tb',dead||f<.3?2:1)}if(f<.3||dead)hgWoundSet(b,'fc',dead||f<.2?3:2);
  if(b.tears){const t=dead?3:f<.7?0:0;b.tears[0].visible=f<.6||dead;b.tears[1].visible=f<.45||dead;b.tears[2].visible=f<.3||dead}}
 /* wounds from real hits land where the weapon hit */
 {const _h=hgHurtBot;hgHurtBot=function(b,dmg,dx,dz,why){const hz=HGM.hz,hp0=b.hp,r=_h.apply(this,arguments);try{if(b.wm&&!b.human||b&&b.wm){const amt=hp0-b.hp;if(amt>3){const z=hz&&hz.z||'torso',inc=amt>70?2:1;
   if(z==='head'){hgWoundSet(b,'fc',(b.wl.fc||0)+inc);hgWoundSet(b,'tf',(b.wl.tf||0)+1)}
   else if(z==='legs')hgWoundSet(b,Math.random()<.5?'ll':'lr',((Math.random()<.5?b.wl.ll:b.wl.lr)||0)+inc);
-  else{const fx=Math.sin(b.yaw||0),fz=Math.cos(b.yaw||0),back=(dx*fx+dz*fz)>0;if(Math.random()<.25)hgWoundSet(b,Math.random()<.5?'al':'ar',1+inc);else hgWoundSet(b,back?'tb':'tf',((back?b.wl.tb:b.wl.tf)||0)+inc)}hgBodyLook(b)}}}catch(e){}return r}}
+  else{const fx=Math.sin(b.yaw||0),fz=Math.cos(b.yaw||0),back=(dx*fx+dz*fz)>0;if(Math.random()<.25)hgWoundSet(b,Math.random()<.5?'al':'ar',1+inc);else hgWoundSet(b,back?'tb':'tf',((back?b.wl.tb:b.wl.tf)||0)+inc)}if(amt>45&&b.hp>0&&b.scars&&Math.random()<.3){const ks=z==='head'?['fc']:['fl','fr'],k=ks[(Math.random()*ks.length)|0],m=b.scars[k];if(!m.visible){m.userData.v=(Math.random()*3)|0;m.material=hgScarMat(m.userData.v);m.visible=true}}hgBodyLook(b)}}}catch(e){}return r}}
 /* grime builds up over the days, and wounds follow health for everyone (including other players) */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{HGM.lkT=(HGM.lkT||0)-dt;if(HGM.lkT>0)return;HGM.lkT=.6;const k=Math.min(.5,.05+HGM.clock/(480*3)*.45),dc=new THREE.Color(),bc=new THREE.Color(),dirt=new THREE.Color(0x4a3a2a);
  for(const b of HGM.bots){if(!b.mats)continue;hgBodyLook(b);if(!b.dirtN||HGM.clock-b.dirtN>30){b.dirtN=HGM.clock;for(const m of b.mats){bc.setHex(m[2]);dc.copy(bc).lerp(dirt,k*m[3]);m[0].color.copy(dc);m[1].color.copy(dc)}}}}catch(e){console.error('look',e)}}}
