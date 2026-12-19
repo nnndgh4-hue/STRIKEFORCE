@@ -7172,7 +7172,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
  sky:['#6fb0ee','#a8d4f2','#e8f0e0'],fog:0x9cc8ea,fn:22,ff:118,sun:[0xfff0d0,1.1,[50,80,-30]],hemi:[0xcfe6ff,0x4a5a38,.75],
  T:{step:['#9aa1a8','conc'],cover:['#9fa6ad','conc'],crate:['#b88a4a','wood'],dark:'#33373c',rail:['#8a6a44','wood']},
  crt:[],zones:[[0,0]],bar:[],pvp:{hx:21,hz:17,sp:[[-18.5,0],[18.5,0]],build(){}},
- pve(){if(typeof MZ!=='undefined'&&MZ.dry)return;HGM.cg.clear();HGM.plat=[];HGM.ch=[];HGM.waters=[];HGM.caves=[];HGM.cabins=[];HGM.bushRaw=[];HGM.treeRaw=[];
+ pve(){if(typeof MZ!=='undefined'&&MZ.dry)return;HGM.cg.clear();HGM.plat=[];HGM.ch=[];HGM.waters=[];HGM.caves=[];HGM.cabins=[];HGM.bushRaw=[];HGM.treeRaw=[];HGM.rockRaw=[];
   const A=HGA.tex,tx={ter:hgTex(A.ter,[1,1]),metal:hgTex(A.metal,[2,2]),rock:hgTex(A.rock,[3,1]),rock2:hgTex(A.rock,[1,1]),dirt:hgTex(A.dirt,[6,6]),atlas:hgTex(A.atlas,null),bark:hgTex(A.bark,[2,2])};tx.atlas.flipY=true;HGM.tx=tx;
   /* terrain: reaches well past the playable edge so there is never a void */
   {const S=2*(HGR+HGEXT),N=HGM.q?420:304,geo=new THREE.PlaneGeometry(S,S,N,N);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position,uv=geo.attributes.uv,col=new Float32Array(pos.count*3),rw=new Float32Array(pos.count);
@@ -7231,7 +7231,7 @@ function hgForest(tx){const M=HGA.m,rnd=Math.random,mat=new THREE.MeshStandardMa
   if(rk){const d=M[name],ex=Math.hypot(d.mx[0]-d.mn[0],d.mx[2]-d.mn[2])*.5*s*.8;let lo=hgH(x,z),hi=lo;for(let i=0;i<8;i++){const h=hgH(x+Math.cos(i*.785)*ex,z+Math.sin(i*.785)*ex);if(h<lo)lo=h;if(h>hi)hi=h}
    const round=name==='Rock_1_K';if(!round&&hi-lo>.2*s)return;if(!round)by=lo-.12*s;/* flat-based rocks never sit on slopes or cliff sides */
    if(round&&hi-lo>.15*s)by=lo-.12*s-Math.min(.45*s,(hi-lo)*.5);/* round boulders sink into the slope so they grow out of the cliff */}
-  if(name.startsWith('Bush'))HGM.bushRaw.push({x,z,s});else if(name.startsWith('Tree_')&&!name.startsWith('Tree_Bare'))HGM.treeRaw.push({x,z,r:r||.5,yaw});
+  if(name.startsWith('Rock'))HGM.rockRaw.push({x,z});if(name.startsWith('Bush'))HGM.bushRaw.push({x,z,s});else if(name.startsWith('Tree_')&&!name.startsWith('Tree_Bare'))HGM.treeRaw.push({x,z,r:r||.5,yaw});
   const cx=Math.floor((x+HGR+HGEXT)/CS),cz=Math.floor((z+HGR+HGEXT)/CS),k=name+'|'+cx+'|'+cz;(list[k]=list[k]||{name,cx,cz,a:[]}).a.push([x,z,s,yaw,by]);
   if(rk){const d=M[name],ex=Math.hypot(d.mx[0]-d.mn[0],d.mx[2]-d.mn[2])*.5*s;hgCAdd(x,z,ex,1,0,name,s,yaw,by!==null?by:hgH(x,z)-.12*s)}else if(r)hgCAdd(x,z,r)};
  const sites=HGCV.concat(HGCB);
@@ -8271,6 +8271,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.13</i> Bot personalities: brave, coward, cocky, kind, cold and joker. Each reacts in its own way to cannons, the volcano, the zone closing, night and day, getting hurt, a kill and low health</li>'
 +'<li><i>11.14</i> Bots talk much more: they answer yes, no or maybe to real questions (do you have water, are there 10 left, is it night, is the volcano erupting), say how they are, tell jokes, give directions, and beg for their family when dying. Hello and ally still work as before</li>'
 +'<li><i>11.15</i> Injuries: heavy hits can make you bleed (stops on its own or with a medkit), and falls or leg hits can break your leg (slow, no sprint, no jump). A broken arm weakens melee. Broken bones heal in about 2 days or at once with a medkit. Your injuries show under hunger and thirst</li>'
++'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires. A bandage stops bleeding</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
@@ -8695,6 +8696,62 @@ function hgInjHurt(zone,d){if(HGM.ph!=='play'||!P.alive||d<35)return;const I=hgI
  if(I.leg)s+='<div class="inj k">🦴 BROKEN LEG · SLOW, NO SPRINT OR JUMP · HEALS IN '+dl(I.leg)+' OR USE A MEDKIT</div>';
  if(I.arm)s+='<div class="inj k">🦴 BROKEN ARM · WEAKER MELEE · HEALS IN '+dl(I.arm)+' OR USE A MEDKIT</div>';
  if(s)hgS.insertAdjacentHTML('beforeend',s)}catch(e){}}}
+
+/* ===== gathering and crafting ===== */
+HGIT.bandage={n:'BANDAGE',e:'🩹',t:'food',use:1.5,hp:25,stack:1,w:0};
+HGIT.sknife={n:'STONE KNIFE',e:'🔪',t:'melee',dmg:36,rate:.42,rng:2.1,m:'knife',len:.4,w:0};
+HGIT.cspear={n:'SHARP SPEAR',e:'🔱',t:'melee',dmg:58,rate:.82,rng:3.6,m:'spear',len:2.0,thrust:1,w:0};
+try{hgSharp.sknife=.1;hgSharp.cspear=.06}catch(e){}
+{const _m=hgModel;hgModel=function(id,s){if(id!=='bandage')return _m(id,s);const S=s||1,g=new THREE.Group(),r=new THREE.Mesh(new THREE.CylinderGeometry(.07*S,.07*S,.13*S,14),new THREE.MeshStandardMaterial({color:0xf2efe6,roughness:.9}));r.rotation.z=Math.PI/2;g.add(r);const b=new THREE.Mesh(new THREE.CylinderGeometry(.072*S,.072*S,.03*S,14),new THREE.MeshStandardMaterial({color:0xc8403a,roughness:.8}));b.rotation.z=Math.PI/2;g.add(b);return g}}
+const HGRES={stick:{n:'STICK',e:'🪵',p:'STICKS'},flint:{n:'FLINT',e:'🪨',p:'FLINT'},vine:{n:'VINE',e:'🌿',p:'VINES'},moss:{n:'MOSS',e:'🍃',p:'MOSS'}};
+const HGREC=[
+ {k:'bandage',n:'BANDAGE',e:'🩹',d:'STOPS BLEEDING',c:{moss:2,vine:1}},
+ {k:'sknife',n:'STONE KNIFE',e:'🔪',d:'A QUICK, WEAK BLADE',c:{stick:1,flint:1}},
+ {k:'cspear',n:'SHARP SPEAR',e:'🔱',d:'LONG REACH, GOOD DAMAGE',c:{stick:2,flint:1,vine:1}},
+ {k:'fire',n:'CAMPFIRE',e:'🔥',d:'WARMTH AND HEALING NEARBY FOR A WHILE',c:{stick:3,flint:1}}];
+HGM.mats={stick:0,flint:0,vine:0,moss:0};HGM.nodes=[];HGM.fires=[];
+function hgNodesClear(){(HGM.nodeMs||[]).forEach(m=>{try{sc.remove(m);m.geometry.dispose()}catch(e){}});HGM.nodeMs=[];HGM.nodes=[]}
+function hgNodesBuild(){hgNodesClear();if(HGM.view)return;const Q=HGM.q?2:1,rnd=Math.random,T=HGM.treeRaw||[],B=HGM.bushRaw||[],Rk=HGM.rockRaw||[];
+ const ok=(x,z)=>Math.hypot(x,z)>(HGM.q?30:34)&&Math.abs(x)<HGR-10&&Math.abs(z)<HGR-10&&hgDepth(x,z)<.05&&!hgHit(x,z,.35)&&!(HGM.q&&hgOnLava&&hgOnLava(x,z));
+ const out=[],near=(arr,k,n,rmin,rmax,fn)=>{let t=0;for(let c=0;c<n&&t<n*12;t++){const o=arr.length?arr[(rnd()*arr.length)|0]:null;if(!o)break;const a=rnd()*6.283,r=rmin+rnd()*(rmax-rmin),x=o.x+Math.cos(a)*r,z=o.z+Math.sin(a)*r;if(!ok(x,z)||(fn&&!fn(x,z)))continue;out.push({k,x,z,y:hgG(x,z),yaw:rnd()*6.283,n:k==='moss'||k==='stick'?1+((rnd()*2)|0):1});c++}};
+ near(T,'stick',90*Q,1.2,3,null);near(T,'vine',34*Q,.8,2.2,null);near(B,'vine',16*Q,.6,1.6,null);
+ near(Rk,'flint',26*Q,1.3,2.8,null);
+ if(HGM.q){let c=0;for(let t=0;t<900&&c<30;t++){const x=(rnd()-.5)*2*(HGR-14),z=(rnd()-.5)*2*(HGR-14);if(hgH(x,z)>8&&ok(x,z)){out.push({k:'flint',x,z,y:hgG(x,z),yaw:rnd()*6.283,n:1});c++}}}
+ const ps=(HGP||[]).filter(p=>p.r>2);if(ps.length){let c=0;for(let t=0;t<600&&c<26*Q;t++){const p=ps[(rnd()*ps.length)|0],a=rnd()*6.283,r=p.r*1.15+.8+rnd()*1.6,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(ok(x,z)){out.push({k:'moss',x,z,y:hgG(x,z),yaw:rnd()*6.283,n:2});c++}}}
+ const defs={stick:[new THREE.CylinderGeometry(.035,.045,.95,6),new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:1})],flint:[new THREE.OctahedronGeometry(.16,0),new THREE.MeshStandardMaterial({color:0x4a4f58,roughness:.6,metalness:.2})],vine:[new THREE.TorusGeometry(.2,.035,6,14),new THREE.MeshStandardMaterial({color:0x3f7a34,roughness:.9})],moss:[new THREE.SphereGeometry(.24,8,6),new THREE.MeshStandardMaterial({color:0x5a8f3a,roughness:1})]};
+ const M4=new THREE.Matrix4(),Q4=new THREE.Quaternion(),E=new THREE.Euler(),S3=new THREE.Vector3(),P3=new THREE.Vector3();
+ for(const k in defs){const L=out.filter(o=>o.k===k);if(!L.length)continue;const im=new THREE.InstancedMesh(defs[k][0],defs[k][1],L.length);im.frustumCulled=false;L.forEach((o,i)=>{o.im=im;o.i=i;if(k==='stick')E.set(Math.PI/2,0,o.yaw),S3.set(1,1,1),P3.set(o.x,o.y+.05,o.z);else if(k==='flint')E.set(rnd(),o.yaw,rnd()),S3.set(1,.55,1),P3.set(o.x,o.y+.08,o.z);else if(k==='vine')E.set(Math.PI/2,0,o.yaw),S3.set(1,1,1),P3.set(o.x,o.y+.04,o.z);else E.set(0,o.yaw,0),S3.set(1.3,.4,1.3),P3.set(o.x,o.y+.05,o.z);Q4.setFromEuler(E);M4.compose(P3,Q4,S3);im.setMatrixAt(i,M4);o.mat=M4.clone()});im.instanceMatrix.needsUpdate=true;sc.add(im);HGM.nodeMs.push(im)}
+ HGM.nodes=out}
+function hgNodeTake(o){o.gone=1;const M=new THREE.Matrix4().makeScale(0,0,0);o.im.setMatrixAt(o.i,M);o.im.instanceMatrix.needsUpdate=true}
+{const _l=hgLoot;hgLoot=function(){_l.apply(this,arguments);try{HGM.mats={stick:0,flint:0,vine:0,moss:0};hgNodesBuild()}catch(e){console.error('nodes',e)}}}
+HGM.acts.push(dt=>{if(!P.alive||HGM.ph!=='play'||HGM.climb||!HGM.nodes.length)return null;let best=null,bd=2;for(const o of HGM.nodes){if(o.gone)continue;const dx=o.x-P.x,dz=o.z-P.z;if(Math.abs(dx)>bd||Math.abs(dz)>bd)continue;const d=Math.hypot(dx,dz);if(d<bd&&Math.abs(o.y-P.y)<2.4){bd=d;best=o}}
+ if(!best)return null;const R=HGRES[best.k];return{t:'GATHER '+R.n,f(){hgNodeTake(best);HGM.mats[best.k]+=best.n;toast('+'+best.n+' '+(best.n>1?R.p:R.n));try{snd(260,.08,'triangle',.12)}catch(e){}if(HGM.crOpen)hgCraftUI()}}});
+/* the crafting panel */
+{const st=document.createElement('style');st.textContent='#hgcr{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;display:none;width:min(92vw,400px);max-height:84vh;overflow:auto;padding:14px;background:#10141cf2;border:2px solid #f2d98a;border-radius:14px;color:#fff;font-family:Inter,sans-serif}#hgcr h3{margin:0 0 6px;font:900 15px Inter,sans-serif;letter-spacing:.2em;color:#f2d98a}#hgcr .m{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;font:800 11px Inter,sans-serif;letter-spacing:.08em}#hgcr .m span{padding:4px 8px;background:#1e2633;border-radius:6px}#hgcr .r{display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:8px;background:#1a2230;border-radius:9px;touch-action:manipulation}#hgcr .r b{font:900 12px Inter,sans-serif;letter-spacing:.08em}#hgcr .r i{display:block;font:600 10px Inter,sans-serif;opacity:.75;font-style:normal;margin-top:2px}#hgcr .r .go{margin-left:auto;padding:8px 12px;background:#2f7d3a;border-radius:7px;font:900 11px Inter,sans-serif;letter-spacing:.1em;cursor:pointer;user-select:none}#hgcr .r.no .go{background:#444;opacity:.5;cursor:default}#hgcr .x{margin-top:6px;padding:9px;text-align:center;background:#3a2020;border-radius:8px;font:900 11px Inter,sans-serif;letter-spacing:.14em;cursor:pointer}';document.head.appendChild(st)}
+const hgCr=hgDiv('hgcr');
+function hgCan(r){for(const k in r.c)if((HGM.mats[k]||0)<r.c[k])return false;return true}
+function hgCraftUI(){if(!HGM.crOpen){hgCr.style.display='none';return}const M=HGM.mats;hgCr.innerHTML='<h3>🔨 CRAFTING</h3><div class="m">'+Object.keys(HGRES).map(k=>'<span>'+HGRES[k].e+' '+HGRES[k].p+' '+M[k]+'</span>').join('')+'</div>'+HGREC.map((r,i)=>'<div class="r'+(hgCan(r)?'':' no')+'" data-i="'+i+'"><div style="font-size:22px">'+r.e+'</div><div><b>'+r.n+'</b><i>'+r.d+' · '+Object.keys(r.c).map(k=>r.c[k]+' '+HGRES[k].n).join(' + ')+'</i></div><div class="go">MAKE</div></div>').join('')+'<div class="x">CLOSE (X)</div>';hgCr.style.display='block'}
+hgCr.addEventListener('pointerdown',e=>{e.stopPropagation();const g=e.target.closest('.go'),x=e.target.closest('.x');if(x){hgCraftToggle(false);return}if(g){const i=+g.parentNode.dataset.i;hgCraft(HGREC[i])}});
+function hgCraftToggle(on){if(on===undefined)on=!HGM.crOpen;if(on&&!(HGM.on&&HGM.map&&P.alive&&HGM.ph==='play'&&!HGM.view))return;HGM.crOpen=on;if(on){try{document.exitPointerLock()}catch(e){}}hgCraftUI()}
+function hgCraft(r){if(!hgCan(r)){toast('NOT ENOUGH MATERIALS');return}
+ if(r.k==='fire'){const f=hgFwd();let x=P.x+f[0]*1.6,z=P.z+f[1]*1.6;if(hgDepth(x,z)>.05||hgHit(x,z,.4)){toast('NO ROOM FOR A FIRE HERE');return}hgFireMake(x,z)}
+ else{const ok=hgAdd(r.k,1);if(!ok){const f=hgFwd();hgGround(r.k,1,P.x+f[0]*1.2,P.z+f[1]*1.2)}}
+ for(const k in r.c)HGM.mats[k]-=r.c[k];toast('CRAFTED '+r.n);try{snd(420,.12,'triangle',.14)}catch(e){}hgCraftUI()}
+/* campfires */
+function hgFireMake(x,z){const g=new THREE.Group(),y=hgG(x,z),lg=new THREE.MeshStandardMaterial({color:0x4a3220,roughness:1}),fm=new THREE.MeshBasicMaterial({color:0xff8a20,transparent:true,opacity:.9}),fm2=new THREE.MeshBasicMaterial({color:0xffd060,transparent:true,opacity:.9});
+ for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.7,6),lg);l.rotation.z=Math.PI/2;l.rotation.y=i*1.05;l.position.y=.08;g.add(l)}
+ const f1=new THREE.Mesh(new THREE.ConeGeometry(.2,.6,7),fm),f2=new THREE.Mesh(new THREE.ConeGeometry(.12,.4,6),fm2);f1.position.y=.4;f2.position.y=.34;g.add(f1,f2);g.position.set(x,y,z);sc.add(g);
+ HGM.fires.push({x,z,y,m:g,f1,f2,end:HGM.clock+170,ph:Math.random()*6})}
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{for(let i=HGM.fires.length-1;i>=0;i--){const f=HGM.fires[i];f.ph+=dt*9;const s=1+.18*Math.sin(f.ph)+.1*Math.sin(f.ph*2.3),left=f.end-HGM.clock;if(left<12)f.m.scale.setScalar(Math.max(.1,left/12));f.f1.scale.set(1,s,1);f.f2.scale.set(1,2-s,1);
+  if(left<=0){sc.remove(f.m);HGM.fires.splice(i,1);continue}
+  if(P.alive&&HGM.ph==='play'&&Math.hypot(P.x-f.x,P.z-f.z)<3.3&&P.hp<500){P.hp=Math.min(500,P.hp+dt*1.3)}}}catch(e){}}}
+addEventListener('keydown',e=>{if(e.code!=='KeyX'||e.repeat||!HGM.on||HGM.typing)return;e.preventDefault();hgCraftToggle()},true);
+/* the craft tile in the hotbar */
+{const _b=hgBar;hgBar=function(){_b();try{if(!(HGM.on&&HGM.map)||HGM.view)return;const d=document.createElement('div');d.className='s';d.innerHTML='<u>X</u><b>🔨</b><i>CRAFT</i>';d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hgCraftToggle()});hgH_.appendChild(d)}catch(e){}}}
+/* a bandage stops the bleeding */
+{const _a=hgApply;hgApply=function(s,it){_a(s,it);try{if(it===HGIT.bandage){const I=hgInj();if(I.bleed){hgInjClear(false);toast('YOU BANDAGED THE WOUND')}else toast('YOU HAD NO BLEEDING')}}catch(e){}}}
+{const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.mats={stick:0,flint:0,vine:0,moss:0};HGM.fires.forEach(f=>sc.remove(f.m));HGM.fires=[];HGM.crOpen=0;hgCr.style.display='none'}}
+{const _c=hgCleanup;hgCleanup=function(){_c();try{hgNodesClear();HGM.fires.forEach(f=>sc.remove(f.m));HGM.fires=[];HGM.crOpen=0;hgCr.style.display='none'}catch(e){}}}
 
 
 })();
