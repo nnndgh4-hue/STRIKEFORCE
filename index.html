@@ -8754,13 +8754,13 @@ function hgFireLightInit(){if(HGM.fl)try{sc.remove(HGM.fl)}catch(e){}HGM.fl=new 
   hgBotGather(dt)}catch(e){console.error('fires',e)}}}
 /* bots: a few gather and craft, and curious ones walk to a campfire (host only, kept small) */
 function hgBotGather(dt){if(HGM.guest||HGM.view||HGM.ph!=='play')return;HGM.bgT=(HGM.bgT||0)-dt;if(HGM.bgT>0)return;HGM.bgT=1.5;
- for(const b of HGM.bots){if(b.dead||b.human||b.park)continue;b.mt=b.mt||{stick:0,flint:0,vine:0,moss:0};
+ for(const b of HGM.bots){if(b.dead||b.human||b.park)continue;b.gm=b.gm||{stick:0,flint:0,vine:0,moss:0};
   /* a bot with a bandage kit stops its own bleeding, one with stick and flint makes a stone knife */
-  if(b.bleed>0&&b.mt.moss>=2&&b.mt.vine>=1){b.mt.moss-=2;b.mt.vine-=1;b.bleed=0;continue}
-  if(!b.wep&&b.mt.stick>=1&&b.mt.flint>=1){b.mt.stick--;b.mt.flint--;b.wep='sknife';try{hgBotSay(b,'loot')}catch(e){}continue}
-  const need=b.bleed>0?(b.mt.moss<2?'moss':'vine'):(!b.wep?(b.mt.stick<1?'stick':'flint'):null);
-  if(need&&(b.mtN||0)<4&&HGM.botTook<12){let best=null,bd=16;for(const o of HGM.nodes){if(o.gone||o.k!==need)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;best=o}}
-   if(best){if(bd<1.6){hgNodeTake(best);hgNodeSend(best);b.mt[best.k]+=best.n;b.mtN=(b.mtN||0)+1;HGM.botTook++;b.goal=null}else if(!b.enemy&&(b.why===''||b.why==='loot'||!b.why)){b.goal=[best.x,best.z];b.why='loot';b.gt=6}}}
+  if(b.bleed>0&&b.gm.moss>=2&&b.gm.vine>=1){b.gm.moss-=2;b.gm.vine-=1;b.bleed=0;continue}
+  if(!b.wep&&b.gm.stick>=1&&b.gm.flint>=1){b.gm.stick--;b.gm.flint--;b.wep='sknife';try{hgBotSay(b,'loot')}catch(e){}continue}
+  const need=b.bleed>0?(b.gm.moss<2?'moss':'vine'):(!b.wep?(b.gm.stick<1?'stick':'flint'):null);
+  if(need&&(b.gmN||0)<4&&HGM.botTook<12){let best=null,bd=16;for(const o of HGM.nodes){if(o.gone||o.k!==need)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<bd){bd=d;best=o}}
+   if(best){if(bd<1.6){hgNodeTake(best);hgNodeSend(best);b.gm[best.k]+=best.n;b.gmN=(b.gmN||0)+1;HGM.botTook++;b.goal=null}else if(!b.enemy&&(b.why===''||b.why==='loot'||!b.why)){b.goal=[best.x,best.z];b.why='loot';b.gt=6}}}
   else if(HGM.fires.length&&b.kind!=='hider'&&!b.enemy&&!b.goal&&Math.random()<.12){const f=HGM.fires[(Math.random()*HGM.fires.length)|0];if(Math.hypot(b.x-f.x,b.z-f.z)<32){b.goal=[f.x+(Math.random()-.5)*8,f.z+(Math.random()-.5)*8];b.why='loot';b.gt=8}}}}
 addEventListener('keydown',e=>{if(e.code!=='KeyX'||e.repeat||!HGM.on||HGM.typing)return;e.preventDefault();hgCraftToggle()},true);
 /* the craft tile in the hotbar */
