@@ -7904,7 +7904,7 @@ function hgBotMind(b,dt){if(HGM.ph!=='play')return;b.sayT=Math.max(0,(b.sayT||0)
  /* picking a fight */
  const F=HGFIGHT[b.kind]||HGFIGHT.survivor;if(b.enemy&&(b.enemy.dead||(b.enemy===P&&!P.alive))){b.enemy=null;b.noFight=HGM.t+6;b.idle=Math.max(b.idle||0,1.5+Math.random()*3.5);b.goal=null;b.atkT=0}
  if((b.mt<=0||!b.enemy)&&HGM.t>=(b.kind==='berserker'?16:26)||b.rev>0&&(b.mt<=0||!b.enemy)){let best=null,bd=1e9;const eye=b.rev>0?F.r+14:F.r*(b.wep?1:.7);const cand=[];if(P.alive&&P.prot<=0&&!hgAllyP(b)&&!(b.pack&&HGM.pack&&HGM.pack.spareUntil>HGM.t&&!HGM.pack.hostileP))cand.push(P);for(const o of HGM.bots)if(o!==b&&!o.dead&&!hgAlly(b,o))cand.push(o);
-  for(const o of cand){const d=Math.hypot(o.x-b.x,o.z-b.z);if(d<eye&&d<bd){bd=d;best=o}}
+  for(const o of cand){const d=Math.hypot(o.x-b.x,o.z-b.z)/(o===P?(HGM.vis||1):(o.human?(o.vis||1):1));if(d<eye&&d<bd){bd=d;best=o}}
   /* unarmed bots only start fights they can win */
   if(best&&!b.wep&&best.wep&&b.rev<=0&&b.kind!=='berserker')best=null;if(best&&b.rev<=0&&best!==b.enemy){if(HGM.t<(b.noFight||0)||Math.random()>F.agr){best=null;b.noFight=HGM.t+14}}
   if(best&&best!==b.enemy)if(Math.random()<.5)hgBotSay(b,'see');b.enemy=best}
@@ -8009,7 +8009,7 @@ function hgPubEntry(b){return[r1(b.x),r1(b.y),r1(b.z),Math.round(b.yaw*100)/100,
 const hgMeEntry=()=>[r1(P.x),r1(P.y),r1(P.z),Math.round((P.yaw+Math.PI)*100)/100,Math.round(P.hp),Math.round(HGM.hun),Math.round(HGM.thi),P.alive?0:1,HGM.hold==='shield'?'':(HGM.hold||''),(HGM.shieldOn||HGM.hold==='shield')?1:0,HGM.atkT>0?1:0];
 function hgPublish(){if(!HGN.ws||HGN.mode!=='host')return;const arr=new Array(HGPN).fill(null);HGM.bots.forEach(b=>{if(b.slot!=null)arr[b.slot]=hgPubEntry(b)});arr[HGM.me]=hgMeEntry();
  hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,sv:Math.round(HGM.storm||0),fg:Math.round(HGM.fogT||0),o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?(HGN.myName||'YOU'):'',b:arr}})}
-function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend({t:'hg',a:'p',d:hgMeEntry()})}
+function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend({t:'hg',a:'p',d:hgMeEntry(),v:Math.round((HGM.vis||1)*100)/100,nz:Math.round(HGM.nz||0)})}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.net&&HGN.mode==='host'){HGN.t-=dt;if(HGN.t<=0){HGN.t=.1;hgPublish()}}
   if(HGM.net&&HGN.mode==='guest'&&HGN.live)hgPosePub(dt);if(HGM.view||HGM.guest){hgViewZone(dt)}}catch(e){console.error('hg10',e)}}}
 {const _c=hgCleanup;hgCleanup=function(){_c();if(!HGM.keepNet)hgNetClose();HGM.view=0;HGM.guest=0;HGM.vs=null;HGM.bar=0;HGM.seed=null;HGM.forceMe=null;HGN.live=0;HGN.mode=''}}
@@ -8120,7 +8120,7 @@ function hgHostMsg(m){const f=m.f,pup=()=>HGM.bots.find(b=>b.human===f);
  if(m.a==='sup'){const b=HGM.bots.find(x=>x.slot===(m.bi|0)),tx=b?b.x:P.x,tz=b?b.z:P.z,a=Math.random()*6.283,r=12+Math.random()*14;hgDrop(tx+Math.cos(a)*r,tz+Math.sin(a)*r,[['medkit',1],['water',2],['bread',2],[['sword','axe','spear','bow','hammer','shield'][(Math.random()*6)|0],1]],false);toast('A SPECTATOR SENT A SUPPLY PARACHUTE');return}
  if(m.a==='left'){const b=pup();if(b){hgPuppetDie(b);hgChatLog('',b.name+' LEFT THE GAMES',1)}return}
  const b=pup();if(!b)return;
- if(m.a==='p'&&Array.isArray(m.d)){const d=m.d.slice(0,11);if(d.length<8||d.some((v,i)=>(i<7&&typeof v!=='number')))return;b.pd=d;b.hp=d[4];if(d[7]&&!b.dead)hgPuppetDie(b);return}
+ if(m.a==='p'&&Array.isArray(m.d)){const d=m.d.slice(0,11);if(d.length<8||d.some((v,i)=>(i<7&&typeof v!=='number')))return;b.pd=d;b.hp=d[4];b.vis=Math.max(.3,Math.min(1.5,+m.v||1));b.nz=Math.max(0,Math.min(40,+m.nz||0));if(d[7]&&!b.dead)hgPuppetDie(b);return}
  if(b.dead)return;
  if(m.a==='hit'){const tb=m.s===HGM.me?null:HGM.bots.find(x=>x.slot===m.s),d=Math.max(0,Math.min(200,+m.d||0));if(Math.hypot((tb?tb.x:P.x)-b.x,(tb?tb.z:P.z)-b.z)>14)return;
   if(m.s===HGM.me){hgHitP(d,b.x,b.z,P.y+(m.z==='head'?1.7:m.z==='legs'?.4:1.1),'KILLED BY '+b.name+' (DISTRICT '+b.dist+')');return}
@@ -8273,6 +8273,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.15</i> Injuries: heavy hits can make you bleed (stops on its own or with a medkit), and falls or leg hits can break your leg (slow, no sprint, no jump). A broken arm weakens melee. Broken bones heal in about 2 days or at once with a medkit. Your injuries show under hunger and thirst</li>'
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
++'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, fighting, gathering and crafting make noise that nearby bots come to check. A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
@@ -8773,6 +8774,35 @@ addEventListener('keydown',e=>{if(e.code!=='KeyX'||e.repeat||!HGM.on||HGM.typing
 function hgNetThn(m){const i=m.i|0;if(i>=3000){if(m.u)hgFireMake(+m.x,+m.z,String(m.u),0);return true}if(i>=2000){const o=HGM.nodes&&HGM.nodes[i-2000];if(o)hgNodeTake(o);return true}return false}
 {const _o=hgOnlineMsg;hgOnlineMsg=function(m,spec){if(m&&m.a==='thn'&&(m.i|0)>=2000){hgNetThn(m);if(HGN.mode==='host'&&m.f)hgSend({t:'hg',a:'thn',i:m.i|0,x:m.x,z:m.z,u:m.u});return}return _o(m,spec)}}
 {const _h=hgHostMsg;hgHostMsg=function(m){if(m&&m.a==='thn'&&(m.i|0)>=2000){hgNetThn(m);hgSend({t:'hg',a:'thn',i:m.i|0,x:m.x,z:m.z,u:m.u});return}return _h(m)}}
+
+/* ===== sound and stealth: how visible you are and how loud you are ===== */
+HGM.vis=1;HGM.nz=0;HGM.nzB=0;HGM.nzBase=0;HGM.stT=0;HGM.inBush=0;
+const hgNzBump=r=>{HGM.nzB=Math.max(HGM.nzB||0,r)};
+function hgInBush(x,z){for(const b of HGM.bushRaw||[]){const dx=b.x-x;if(dx>1.8||dx<-1.8)continue;const dz=b.z-z;if(dz>1.8||dz<-1.8)continue;if(Math.hypot(dx,dz)<(b.s||1)*.8+.55)return 1}return 0}
+{const _m=hgMelee;hgMelee=function(){hgNzBump(20);return _m.apply(this,arguments)}}
+{const _s=hgShoot;hgShoot=function(){hgNzBump(26);return _s.apply(this,arguments)}}
+{const _h=hgHitP;hgHitP=function(){hgNzBump(16);return _h.apply(this,arguments)}}
+{const _c=hgCraft;hgCraft=function(){hgNzBump(10);return _c.apply(this,arguments)}}
+{const _t=hgNodeTake;hgNodeTake=function(o){if(!o.gone&&HGM.ph==='play')hgNzBump(7);return _t(o)}}
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||HGM.ph!=='play')return;
+ HGM.nzB=Math.max(0,HGM.nzB-dt*22);HGM.stT-=dt;
+ if(HGM.stT<=0){const step=.25;HGM.stT=step;const lx=HGM.lx==null?P.x:HGM.lx,lz=HGM.lz==null?P.z:HGM.lz,spd=Math.hypot(P.x-lx,P.z-lz)/step;HGM.lx=P.x;HGM.lz=P.z;
+  const crouch=P.crouch>.5,still=spd<.6,sprint=spd>6;let vis=1;if(crouch)vis*=.6;if(still)vis*=.75;if(sprint)vis*=1.35;
+  let nf=false;for(const f of HGM.fires||[])if(Math.hypot(P.x-f.x,P.z-f.z)<9){nf=true;break}
+  if(HGM.k<.5)vis*=nf?1.25:.7;else if(nf)vis*=1.1;
+  HGM.inBush=hgInBush(P.x,P.z);if(HGM.inBush)vis*=.5;
+  HGM.vis=Math.max(.3,Math.min(1.5,vis));
+  let nz=still?0:crouch?3:sprint?24:9;if(hgDepth(P.x,P.z)>.3&&!still)nz=Math.max(nz,14);HGM.nzBase=nz}
+ HGM.nz=Math.max(HGM.nzBase,HGM.nzB);
+ /* bots that hear something go and look (host only) */
+ if(!HGM.guest&&!HGM.view){HGM.hearT=(HGM.hearT||0)-dt;if(HGM.hearT<=0){HGM.hearT=1;const src=[];if(P.alive&&HGM.nz>2)src.push({x:P.x,z:P.z,r:HGM.nz});for(const o of HGM.bots)if(o.human&&!o.dead&&o.nz>2)src.push({x:o.x,z:o.z,r:o.nz});
+  if(src.length)for(const b of HGM.bots){if(b.dead||b.human||b.enemy||b.why==='flee'||b.why==='drink')continue;for(const s of src){const d=Math.hypot(b.x-s.x,b.z-s.z),r=s.r*(b.kind==='hunter'?1.25:b.kind==='hider'?.8:1);if(d<r&&d>3.5&&Math.random()<.35){b.goal=[s.x+(Math.random()-.5)*6,s.z+(Math.random()-.5)*6];b.why='loot';b.gt=7;b.idle=0;if(Math.random()<.12)try{hgBotSay(b,'react',pick(['WHAT WAS THAT?','I HEARD SOMETHING...','WHO\'S THERE?','SOMEONE IS CLOSE.']))}catch(e){}break}}}}}
+ /* you can hear them too: footsteps and the crackle of fires get louder as they get closer */
+ if(P.alive||HGM.spec&&HGM.spec.on){HGM.fsT=(HGM.fsT||0)-dt;if(HGM.fsT<=0){HGM.fsT=.42;let n=0;for(const b of HGM.bots){if(b.dead||n>=5)continue;const d=Math.hypot(b.x-P.x,b.z-P.z);if(d<16&&(b.sp||0)>1.5){n++;try{snd(50+Math.random()*30+(b.sp>5?12:0),.05,'triangle',(1-d/16)*(b.sp>5?.13:.08))}catch(e){}}}
+   for(const f of HGM.fires||[]){const d=Math.hypot(f.x-P.x,f.z-P.z);if(d<10&&Math.random()<.6)try{snd(1500+Math.random()*900,.02,'square',.02*(1-d/10))}catch(e){}}}}
+}catch(e){console.error('stealth',e)}}}
+/* a small line under hunger and thirst: how easy you are to see and how loud you are */
+{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(!P.alive||HGM.ph!=='play'||HGM.spec&&HGM.spec.on)return;const v=HGM.vis,n=HGM.nz,vt=v<.5?'HIDDEN':v<.8?'HARD TO SEE':v<1.15?'VISIBLE':'EASY TO SEE',nt=n<2?'SILENT':n<12?'QUIET':n<20?'NORMAL':'LOUD';hgS.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:'+(v<.8?'#4caf50':v>1.15?'#e24a4a':'#9aa0a8')+';background:#10161ed0">👁 '+vt+' · 🔊 '+nt+'</div>')}catch(e){}}}
 
 
 })();
