@@ -8274,6 +8274,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.22</i> Crafting: 18 recipes in five groups (stone axe, club, bow and arrows, throwing knives, shield, bark vest, poultice, dew water, foraged paste, snare trap, tripwire alarm, smoke pot). Bodies now fall away from walls and trees instead of into them, and blood sprays onto nearby walls and trees, hugging their shape</li>'
 +'<li><i>11.21</i> Realistic gore: blood is drawn as wet splatter with spray streaks, drips and lobed pools. Pools spread out under bodies, blood darkens as it dries, wounded tributes leave drip trails, anyone who walks through a fresh pool leaves bloody footprints, and hard hits throw streaking droplets and spray the ground ahead</li>'
 +'<li><i>11.20</i> Softer, more realistic wounds: blood is now drawn as irregular splatters with drips and no hard edges, scars are thin pale slashes, claw scratches or stitched lines (a few tributes start with one, heavy hits can leave a new one), and torn clothes show a jagged hole with loose threads over the skin</li>'
 +'<li><i>11.19</i> New bodies: every tribute has a real face (eyes, brows, nose, mouth, ears), more hair styles and some beards, proper hands, belts, collars, zips, pockets, knee pads and laced boots, and some wear packs, gloves, scarves and headbands. Clothes and skin get dirtier over the days, wounds show up where a tribute was hit, and clothes tear as they get hurt</li>'
@@ -8936,7 +8937,7 @@ function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind
  return HGGT[k]=new THREE.CanvasTexture(c)}
 /* three ages: fresh and wet, tacky, dried dark brown */
 const HGGM={},HGAGE=[0xffffff,0xd9a8a4,0x8e605a];
-function hgGoreMat(kind,v,st){const k=kind+v+'_'+st;return HGGM[k]||(HGGM[k]=new THREE.MeshBasicMaterial({map:hgGoreTex(kind,v),color:HGAGE[st],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:st===0?.95:.9}))}
+function hgGoreMat(kind,v,st,dbl){const k=kind+v+'_'+st+(dbl?'d':'');return HGGM[k]||(HGGM[k]=new THREE.MeshBasicMaterial({map:hgGoreTex(kind,v),color:HGAGE[st],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:st===0?.95:.9,side:dbl?THREE.DoubleSide:THREE.FrontSide}))}
 function hgGoreAdd(kind,x,z,size,rot,asp){if(!HGM.dec)return null;if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}const v=(Math.random()*(kind==='pool'?3:kind==='spl'?4:2))|0,m=new THREE.Mesh(hgPG1(size,size*(asp||1)),hgGoreMat(kind,v,0));hgPlaceDecal(m,x,z,rot==null?Math.random()*6.283:rot);sc.add(m);HGM.dec.push({m,t:1e9,kind,v,born:HGM.clock||0,st:0});return m}
 function hgDecal(x,z,size,life){return hgGoreAdd(size>1.1?'pool':'spl',x,z,size)}
 function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2(-dx,dz)+Math.PI/2)}
@@ -8950,7 +8951,7 @@ function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2
 /* every few seconds: grow pools, dry the old blood, drip trails and bloody footprints */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||!HGM.dec)return;HGM.gT=(HGM.gT||0)-dt;if(HGM.gT>0)return;const st=.5-HGM.gT;HGM.gT=.5;const ck=HGM.clock||0;
   if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));p.m.scale.setScalar(f)}
-  HGM.gA=(HGM.gA||0)+st;if(HGM.gA>=4){HGM.gA=0;for(const o of HGM.dec){if(o.born==null)continue;const a=ck-o.born,s=a<20?0:a<110?1:2;if(s!==o.st){o.st=s;o.m.material=hgGoreMat(o.kind,o.v,s)}}}
+  HGM.gA=(HGM.gA||0)+st;if(HGM.gA>=4){HGM.gA=0;for(const o of HGM.dec){if(o.born==null)continue;const a=ck-o.born,s=a<20?0:a<110?1:2;if(s!==o.st){o.st=s;o.m.material=hgGoreMat(o.kind,o.v,s,o.dbl)}}}
   /* trails */
   const trail=(e,hurt,isP)=>{const lx=e.gLx,lz=e.gLz;e.gLx=e.x;e.gLz=e.z;if(lx==null)return;const mv=Math.hypot(e.x-lx,e.z-lz);if(mv<.35)return;
    if(e.gF>0){e.gF--;hgGoreAdd('foot',e.x,e.z,.34,Math.atan2(-(e.x-lx),e.z-lz)+Math.PI)}
@@ -8959,6 +8960,114 @@ function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2
   for(const b of HGM.bots){if(b.dead||b.hp==null||b.x==null)continue;trail(b,b.hp<150&&!b.human,false)}
   if(P.alive)trail(P,P.hp<110||(HGM.inj&&HGM.inj.bleed>0),true)
  }catch(e){console.error('gore',e)}}}
+
+/* ===== many more crafting options: weapons, ranged, defence, medicine/food, traps and tools ===== */
+HGIT.saxe={n:'STONE AXE',e:'🪓',t:'melee',dmg:78,rate:.85,rng:2.4,m:'axe',len:.8,w:0};
+HGIT.club={n:'WOODEN CLUB',e:'🏏',t:'melee',dmg:54,rate:.7,rng:2.5,m:'hammer',len:.85,w:0};
+HGIT.poult={n:'HERBAL POULTICE',e:'🌿',t:'food',use:2,hp:75,stack:1,w:0};
+HGIT.dew={n:'DEW WATER',e:'💧',t:'food',use:1,thi:38,stack:1,w:0};
+HGIT.paste={n:'FORAGED PASTE',e:'🥣',t:'food',use:1.6,hun:30,hp:12,stack:1,w:0};
+try{hgSharp.saxe=.07}catch(e){}
+{const _m=hgModel;hgModel=function(id,s){const C={poult:0x4f8a3a,dew:0x7fc4ec,paste:0xb8a070};if(!C[id])return _m(id,s);const S=s||1,g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.07*S,10,8),new THREE.MeshStandardMaterial({color:C[id],roughness:.7}));b.scale.y=.75;g.add(b);return g}}
+{const _a=hgApply;hgApply=function(s,it){_a(s,it);try{if(it===HGIT.poult){const I=hgInj();if(I.bleed){hgInjClear(false);toast('THE POULTICE STOPPED THE BLEEDING')}}}catch(e){}}}
+HGM.armH=0;HGM.traps=[];HGM.smokes=[];
+function hgMkNew(k,i){const r=HGREC[i];return r}
+HGREC.length=0;
+[
+ ['WEAPONS',{k:'sknife',n:'STONE KNIFE',e:'🔪',d:'QUICK AND WEAK',c:{stick:1,flint:1}},
+  {k:'cspear',n:'SHARP SPEAR',e:'🔱',d:'LONG REACH',c:{stick:2,flint:1,vine:1}},
+  {k:'saxe',n:'STONE AXE',e:'🪓',d:'HEAVY CHOPS',c:{stick:2,flint:2,vine:1}},
+  {k:'club',n:'WOODEN CLUB',e:'🏏',d:'SOLID AND CHEAP',c:{stick:3,vine:1}}],
+ ['RANGED',{k:'bowc',n:'BOW + 6 ARROWS',e:'🏹',d:'SHOOT FROM A DISTANCE',c:{stick:3,vine:2},run(){if(!hgAdd('bow',1,false,6)){toast('INVENTORY FULL');return false}}},
+  {k:'arrows',n:'6 ARROWS',e:'➳',d:'FOR ANY BOW',c:{stick:2,flint:1},run(){HGM.arrows+=6;toast('+6 ARROWS');hgBarDirty()}},
+  {k:'tk2',n:'2 THROWING KNIVES',e:'🗡',d:'THROW THEM AT RANGE',c:{stick:1,flint:2},run(){if(!hgAdd('tknife',2)){toast('INVENTORY FULL');return false}}}],
+ ['DEFENCE',{k:'shield',n:'WOODEN SHIELD',e:'🛡',d:'BLOCK WITH IT',c:{stick:4,vine:2}},
+  {k:'vest',n:'BARK VEST',e:'🥋',d:'SOAKS 35% OF DAMAGE UNTIL IT BREAKS',c:{stick:3,vine:3,moss:1},run(){HGM.armH=220;toast('YOU PUT ON A BARK VEST')}}],
+ ['MEDICINE AND FOOD',{k:'bandage',n:'BANDAGE',e:'🩹',d:'STOPS BLEEDING',c:{moss:2,vine:1}},
+  {k:'poult',n:'HERBAL POULTICE',e:'🌿',d:'HEALS AND STOPS BLEEDING',c:{moss:3,vine:1}},
+  {k:'dew',n:'DEW WATER',e:'💧',d:'A SIP OF CLEAN WATER',c:{moss:2,vine:1}},
+  {k:'paste',n:'FORAGED PASTE',e:'🥣',d:'FILLS YOUR STOMACH A LITTLE',c:{moss:2,stick:1}}],
+ ['TRAPS AND TOOLS',{k:'fire',n:'CAMPFIRE',e:'🔥',d:'LIGHT AND WARMTH',c:{stick:3,flint:1}},
+  {k:'snare',n:'SNARE TRAP',e:'🪤',d:'HURTS AND MAY BREAK A LEG',c:{stick:2,vine:2},run(){return hgTrapPlace(0)}},
+  {k:'alarm',n:'TRIPWIRE ALARM',e:'🔔',d:'RINGS WHEN SOMEONE WALKS THROUGH',c:{stick:1,vine:2,flint:1},run(){return hgTrapPlace(1)}},
+  {k:'smoke',n:'SMOKE POT',e:'💨',d:'A CLOUD THAT HIDES YOU FOR 25 S',c:{moss:3,stick:1,flint:1},run(){return hgTrapPlace(2)}}]
+].forEach(g=>{g.slice(1).forEach((r,j)=>{r.cat=j===0?g[0]:null;HGREC.push(r)})});
+function hgTrapPlace(kind){const f=hgFwd();let x=P.x+f[0]*1.8,z=P.z+f[1]*1.8;if(hgDepth(x,z)>.05||hgHit(x,z,.4)){toast('NO ROOM HERE');return false}hgTrapMake(kind,x,z,null,1);return true}
+function hgTrapMake(kind,x,z,u,send){u=u||('t'+Math.random().toString(36).slice(2,8));if(HGM.traps.some(t=>t.u===u)||HGM.smokes.some(t=>t.u===u))return;const y=hgG(x,z),g=new THREE.Group();g.position.set(x,y,z);
+ if(kind===2){const ms=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1.3+Math.random()*.9,8,6),new THREE.MeshBasicMaterial({color:0xb8bcc0,transparent:true,opacity:.2,depthWrite:false}));m.position.set((Math.random()-.5)*5,.6+Math.random()*1.8,(Math.random()-.5)*5);g.add(m);ms.push(m)}
+  sc.add(g);HGM.smokes.push({u,x,z,m:g,ms,end:HGM.clock+25,r:6.5})}
+ else{const gm=new THREE.MeshStandardMaterial({color:kind?0x6a5a3a:0x3f5a2a,roughness:1});
+  if(kind===0){const t=new THREE.Mesh(new THREE.TorusGeometry(.55,.05,5,14),gm);t.rotation.x=Math.PI/2;t.position.y=.06;g.add(t);for(let i=0;i<4;i++){const a=i*1.57,p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.3,5),new THREE.MeshStandardMaterial({color:0x5a4028}));p.position.set(Math.cos(a)*.55,.13,Math.sin(a)*.55);p.rotation.z=.2;g.add(p)}}
+  else{for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.7,5),new THREE.MeshStandardMaterial({color:0x5a4028}));p.position.set(s*.9,.35,0);g.add(p)}const w=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.8,4),gm);w.rotation.z=Math.PI/2;w.position.y=.3;g.add(w);const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0xd8b040,metalness:.6,roughness:.4}));b.position.set(.45,.22,0);g.add(b)}
+  sc.add(g);HGM.traps.push({u,k:kind,x,z,m:g,own:send?1:0,t:send?3:0,end:HGM.clock+420})}
+ if(send&&HGM.net&&!HGM.view)try{hgSend({t:'hg',a:'thn',i:3100+kind,x:Math.round(x*100)/100,z:Math.round(z*100)/100,u})}catch(e){}}
+function hgTrapGone(u,send){const i=HGM.traps.findIndex(t=>t.u===u);if(i>=0){sc.remove(HGM.traps[i].m);HGM.traps.splice(i,1)}if(send&&HGM.net&&!HGM.view)try{hgSend({t:'hg',a:'thn',i:3199,x:0,z:0,u})}catch(e){}}
+{const _n=hgNetThn;hgNetThn=function(m){const i=m.i|0;if(i>=3100&&i<3200){if(i===3199)hgTrapGone(String(m.u),0);else if(m.u)hgTrapMake(i-3100,+m.x,+m.z,String(m.u),0);return true}return _n(m)}}
+function hgTrapFire(t,who,b){const f=t.k;
+ if(f===0){if(b){hgHurtBot(b,75,0,0,'trap');b.limp=1;b.bleed=(b.bleed||0)+22;b.trapT=2.5;hgBlood(b.x,b.y+.3,b.z,0,0,10)}
+  else{hgHitP(70,t.x,t.z,P.y+.3,'YOU WERE CAUGHT IN A SNARE');const I=hgInj();if(!I.leg&&P.alive&&Math.random()<.6){I.leg=HGM.clock+2*HGINJD;toast('YOUR LEG IS BROKEN')}else toast('SNARED!');hgNzBump(18)}
+  try{snd(160,.2,'sawtooth',.25)}catch(e){}}
+ else{try{snd(1400,.5,'sine',.22);setTimeout(()=>snd(1100,.5,'sine',.2),180)}catch(e){}if(!b)hgNzBump(30);if(t.own||Math.hypot(t.x-P.x,t.z-P.z)<45)toast(t.own?'🔔 YOUR ALARM RANG':'🔔 A BELL RINGS NEARBY');if(b&&t.own)b.alarmed=1}
+ hgTrapGone(t.u,1)}
+/* triggers, trap visibility, smoke cover, vest */
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||!HGM.traps)return;HGM.trT=(HGM.trT||0)-dt;
+  for(const b of HGM.bots){if(b.trapT>0){b.trapT-=dt;b.flinch=Math.max(b.flinch||0,.3)}}
+  const ins=HGM.smokes.some(s=>Math.hypot(P.x-s.x,P.z-s.z)<s.r);if(ins&&HGM.vis!=null)HGM.vis=Math.max(.25,HGM.vis*.4);
+  for(let i=HGM.smokes.length-1;i>=0;i--){const s=HGM.smokes[i];const left=s.end-HGM.clock;s.ms.forEach((m,j)=>{m.position.y+=dt*.12;m.material.opacity=Math.max(0,Math.min(.2,left/5*.2));m.scale.setScalar(1+(25-left)*.012)});if(left<=0){sc.remove(s.m);HGM.smokes.splice(i,1)}}
+  if(HGM.trT>0)return;HGM.trT=.12;
+  for(let i=HGM.traps.length-1;i>=0;i--){const t=HGM.traps[i];if(t.t>0)t.t-=.12;
+   if(HGM.clock>t.end){hgTrapGone(t.u,0);continue}
+   const d=Math.hypot(P.x-t.x,P.z-t.z);t.m.visible=t.own||d<10||HGM.view||!P.alive;
+   if(P.alive&&HGM.ph==='play'&&d<(t.k?1.6:.95)&&t.t<=0&&P.y<hgG(t.x,t.z)+1.2&&!(t.k===0&&P.crouch>.6)){hgTrapFire(t,'p',null);continue}
+   if(!HGM.guest&&!HGM.view){for(const b of HGM.bots){if(b.dead||b.human||b.hp==null)continue;if(Math.abs(b.x-t.x)<(t.k?1.6:.95)&&Math.abs(b.z-t.z)<(t.k?1.6:.95)&&t.t<=0){hgTrapFire(t,'b',b);break}}}}
+ }catch(e){console.error('trap',e)}}}
+/* the bark vest soaks part of every hit */
+{const _h=hgHitP;hgHitP=function(dmg,sx,sz,sy,why){try{if(HGM.armH>0&&dmg>0){const ab=Math.min(HGM.armH,dmg*.35);HGM.armH-=ab;dmg-=ab;if(HGM.armH<=0){HGM.armH=0;toast('YOUR BARK VEST BROKE')}}}catch(e){}return _h.call(this,dmg,sx,sz,sy,why)}}
+{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(HGM.armH>0){const el=document.getElementById('hgs');if(el)el.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:#6aa8e0;background:#0c1a2ad0">🛡 BARK VEST · '+Math.round(HGM.armH)+'</div>')}}catch(e){}}}
+/* a categorised crafting list */
+function hgCraftUI(){if(!HGM.crOpen){hgCr.style.display='none';return}const M=HGM.mats;hgCr.innerHTML='<h3>🔨 CRAFTING</h3><div class="m">'+Object.keys(HGRES).map(k=>'<span>'+HGRES[k].e+' '+HGRES[k].p+' '+M[k]+'</span>').join('')+'</div>'+HGREC.map((r,i)=>(r.cat?'<div style="margin:10px 0 3px;font:900 10px Inter,sans-serif;letter-spacing:.2em;color:#f2d98a">'+r.cat+'</div>':'')+'<div class="r'+(hgCan(r)?'':' no')+'" data-i="'+i+'"><div style="font-size:22px">'+r.e+'</div><div><b>'+r.n+'</b><i>'+r.d+' · '+Object.keys(r.c).map(k=>r.c[k]+' '+HGRES[k].n).join(' + ')+'</i></div><div class="go">MAKE</div></div>').join('')+'<div class="x">CLOSE (X)</div>';hgCr.style.display='block'}
+{const _c=hgCraft;hgCraft=function(r){if(!r||!r.run)return _c.apply(this,arguments);if(!hgCan(r)){toast('NOT ENOUGH MATERIALS');return}if(r.run()===false)return;for(const k in r.c)HGM.mats[k]-=r.c[k];toast('CRAFTED '+r.n);try{snd(420,.12,'triangle',.14)}catch(e){}hgCraftUI()}}
+{const _r=hgS2Reset;hgS2Reset=function(){_r();(HGM.traps||[]).forEach(t=>sc.remove(t.m));(HGM.smokes||[]).forEach(t=>sc.remove(t.m));HGM.traps=[];HGM.smokes=[];HGM.armH=0}}
+
+/* ===== bodies never fall into walls/trees, and blood sprays onto them, hugging the real surface ===== */
+function hgFallPick(b){const Y=b.yaw+(b.sy||0),offs=[0,.5,-.5,1,-1,1.5,-1.5,2.2,-2.2,Math.PI];let best=Y,bs=-1e9;
+ for(const o of offs){const A=Y+o,hx=-Math.sin(A),hz=-Math.cos(A);let free=0;for(const d of[.45,.85,1.25,1.65,2.0]){const x=b.x+hx*d,z=b.z+hz*d;if(hgHit(x,z,.3)||hgDepth(x,z)>1.2)break;free++}
+  const sc2=free*10-Math.abs(o);if(sc2>bs){bs=sc2;best=A}if(free===5)break}
+ if(Math.abs(best-Y)>.01)b.fyT=best}
+{const _f=hgFallAnim;hgFallAnim=function(b,dt){try{if(!b.fyD){b.fyD=1;hgFallPick(b)}if(b.fyT!=null){const Y=b.yaw+(b.sy||0),d=((b.fyT-Y+Math.PI)%(2*Math.PI)+4*Math.PI)%(2*Math.PI)-Math.PI;b.yaw+=d*Math.min(1,dt*7);if(Math.abs(d)<.02)b.fyT=null}}catch(e){}return _f(b,dt)}}
+/* a body that slides after death can't end up inside a tree, rock or wall either */
+{const _c=hgCorpse;hgCorpse=function(b,dt){const x0=b.x,z0=b.z;_c(b,dt);try{if(hgHit(b.x,b.z,.35)&&!hgHit(x0,z0,.35)){b.x=x0;b.z=z0;b.y=hgG(x0,z0);if(b.cv)b.cv[0]=b.cv[1]=0}}catch(e){}}}
+/* ---- blood on walls and trees: find the real surface with a ray, then build a patch whose corners are each projected onto it ---- */
+const hgRC=new THREE.Raycaster(),hgWV=new THREE.Vector3(),hgWN=new THREE.Vector3(),hgWM=new THREE.Matrix4();
+function hgWList(){const bg=new Set(HGM.bots.map(b=>b.g));if(HGM.wl&&HGM.wlT>performance.now()-60000)return HGM.wl;const L=[];(function walk(o){if(o.userData&&o.userData.nr)return;if(bg.has(o)||o.isLight||o.isSprite||o.isPoints||o===cam)return;if(o.isMesh&&o.visible!==false&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position){const m=o.material,mm=Array.isArray(m)?m[0]:m;if(!(o.geometry.attributes.position.count>20000&&!o.isInstancedMesh)&&!(mm&&mm.transparent&&mm.opacity<.85))L.push(o)}for(const c of o.children)walk(c)})(sc);HGM.wl=L;HGM.wlT=performance.now();return L}
+function hgHitNormal(h,out){const o=h.object;if(h.instanceId!=null&&o.getMatrixAt){o.getMatrixAt(h.instanceId,hgWM);hgWM.premultiply(o.matrixWorld)}else hgWM.copy(o.matrixWorld);out.copy(h.face.normal).transformDirection(hgWM);return out}
+function hgWallPatch(ox,oy,oz,dx,dy,dz,far,half,kind,flow){
+ hgWV.set(ox,oy,oz);const dir=new THREE.Vector3(dx,dy,dz).normalize();hgRC.set(hgWV,dir);hgRC.far=far;
+ const hit=hgRC.intersectObjects(hgWList(),false)[0];if(!hit||!hit.face)return false;
+ const n=hgHitNormal(hit,new THREE.Vector3());if(n.dot(dir)>0)n.negate();if(Math.abs(n.y)>.72)return false;
+ const t1=new THREE.Vector3(0,1,0).cross(n);if(t1.lengthSq()<.01)return false;t1.normalize();const t2=new THREE.Vector3().crossVectors(n,t1).normalize();
+ let U=t1,V=t2;if(flow){U=t2.clone().negate();V=t1}else{const a=Math.random()*6.283,c=Math.cos(a),s=Math.sin(a);U=t1.clone().multiplyScalar(c).addScaledVector(t2,s);V=t2.clone().multiplyScalar(c).addScaledVector(t1,-s)}
+ const N=4,pos=[],uv=[],idx=[],p=hit.point,rn=new THREE.Vector3(),pt=new THREE.Vector3(),od=new THREE.Vector3().copy(n).negate();let miss=0;
+ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*2*half,b=(j/N-.5)*2*half;pt.copy(p).addScaledVector(U,a).addScaledVector(V,b);
+  hgRC.set(new THREE.Vector3().copy(pt).addScaledVector(n,.5),od);hgRC.far=1.0;const hh=hgRC.intersectObject(hit.object,false)[0];
+  if(hh&&hh.face){hgHitNormal(hh,rn);if(rn.dot(od)>0)rn.negate();pt.copy(hh.point).addScaledVector(rn,.014)}else{miss++;pt.addScaledVector(n,.014)}
+  pos.push(pt.x,pt.y,pt.z);uv.push(i/N,j/N)}
+ if(miss>9)return false;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;idx.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}
+ const v=(Math.random()*(kind==='spl'?4:2))|0,m=new THREE.Mesh(g,hgGoreMat(kind,v,0,1));m.userData.nr=1;m.frustumCulled=false;sc.add(m);HGM.dec.push({m,t:1e9,kind,v,born:HGM.clock||0,st:0,dbl:1});
+ return {p:p.clone(),n}}
+function hgWallSplat(x,y,z,dx,dz,amt,death){if(!HGM.on||!HGM.dec||!HGM.cg)return;const now=performance.now();if(now<(HGM.wsT||0))return;HGM.wsT=now+(death?60:220);
+ const big=Math.min(1,amt/40),half=.28+big*.4;let n=0;
+ /* along the blow */
+ if(dx||dz){const L=Math.hypot(dx,dz)||1,r=hgWallPatch(x,y,z,dx/L,.03,dz/L,7,half,'spl');if(r){n++;if(amt>=24)hgWallPatch(r.p.x+r.n.x*.3,r.p.y-.35,r.p.z+r.n.z*.3,-r.n.x,-.02,-r.n.z,.8,half*.7,'drip',1)}}
+ /* toward the nearest few obstacles around a body */
+ if(death){const cx=Math.floor(x/8),cz=Math.floor(z/8),cs=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=HGM.cg.get((cx+i+60)*200+(cz+j+60));if(a)for(const c of a){const ddx=c[0]-x,ddz=c[1]-z,d=Math.hypot(ddx,ddz);if(d<c[2]+3.4&&d>.2)cs.push([d-c[2],ddx/d,ddz/d])}}
+  cs.sort((a,b)=>a[0]-b[0]);for(let k=0;k<Math.min(3,cs.length);k++){const c=cs[k],jit=(Math.random()-.5)*.5;const r=hgWallPatch(x,y+.2+Math.random()*.7,z,c[1]+jit*-c[2],-.05,c[2]+jit*c[1],c[0]+2.4,half*(1.1-c[0]*.12),'spl');if(r){n++;if(Math.random()<.7)hgWallPatch(r.p.x+r.n.x*.3,r.p.y-.4,r.p.z+r.n.z*.3,-r.n.x,-.02,-r.n.z,.8,half*.7,'drip',1)}}}
+ return n}
+{const _b=hgBlood;hgBlood=function(x,y,z,dx,dz,amt,pool){_b(x,y,z,dx,dz,amt,pool);try{amt=amt||12;if(pool||amt>=24)hgWallSplat(x,y+(pool?.4:0),z,dx,dz,amt,!!pool)}catch(e){console.error('wallblood',e)}}}
+{const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.wl=null}}
 
 
 })();
