@@ -7800,7 +7800,7 @@ function hgSeg(c,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||.001;
 const hgIdle=[.7,0,0,.9,-.2];
 const HGSW={slashRL:[[.55,-1.05,.5,.85,-.12],[1.05,1.05,-.45,.5,-.4]],slashLR:[[.6,1.0,-.45,.85,-.12],[1.05,-1.05,.5,.5,-.4]],overhead:[[2.35,0,0,.5,-.05],[.85,0,0,.4,-.42]],diag:[[1.95,-.85,.45,.5,-.1],[.55,.75,-.45,.55,-.4]],stab:[[.95,0,0,.55,.06],[1.3,0,0,.2,-.82]],throw:[[2.1,0,0,.4,-.05],[1.05,0,0,.2,-.4]]};
 function hgPickStyle(it){HGM.cmb=(HGM.cmb||0)+1;const c=HGM.cmb;if(it.t==='throw')return'throw';if(it.thrust)return'stab';const L=it===HGIT.knife?['slashRL','stab','slashLR','diag']:it===HGIT.hammer?['overhead','slashRL','slashLR','slashRL']:it===HGIT.axe?['overhead','diag','slashRL','slashLR']:['slashRL','slashLR','diag','overhead'];return L[c%L.length]}
-function hgMelee(it,style){const f=hgFwd();let hit=0;const one=it===HGIT.hammer&&style==='overhead',dm=one?.75:1;const wide=style==='slashRL'||style==='slashLR'||style==='diag'?.3:.55;
+function hgMelee(it,style){const f=hgFwd();let hit=0;const one=it===HGIT.hammer&&style==='overhead',dm=(one?.75:1)*(HGM.inj&&HGM.inj.arm?.6:1);const wide=style==='slashRL'||style==='slashLR'||style==='diag'?.3:.55;
  for(const b of (one?HGM.bots.slice().sort((a,c)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(c.x-P.x,c.z-P.z)):HGM.bots)){if(b.dead||(one&&hit))continue;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>it.rng+.35||d<.01)continue;if((dx*f[0]+dz*f[1])/d<wide)continue;const tp=Math.tan(Math.max(-1.2,Math.min(1.2,P.pitch||0)));let rel=(P.y+1.6+tp*d)-b.y;if(style==='overhead')rel+=.3;if(style==='diag')rel+=(Math.random()-.5)*.8;if(rel<-.4||rel>2.4)continue;
   const z=hgZoneOf(rel);HGM.hz={z,sev:hgSharp[Object.keys(HGIT).find(k=>HGIT[k]===it)]||0};hgHurtBot(b,it.dmg*dm*(.9+Math.random()*.2),dx/d,dz/d);hit++;HGM.hit=.15}
  try{snd(hit?150:700,.1,hit?'sawtooth':'triangle',hit?.2:.08)}catch(e){}return hit}
@@ -8270,6 +8270,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.12</i> Balance: the hammer QUAKE smash is much smaller (about half the radius), hits for less and recharges slower, swords hit slightly softer and behead much less often. All of this only applies in the Hunger Games. The hammer overhead slam now hits only one target, for less, and comes up less often. The free cam button now sits under the ADMIN button so both can be pressed, and the night-time tribute photo is centred with its name and text underneath, easy to read. The volcano smoke and fire puffs can no longer cover the whole screen and hide the world (they are capped to a small size on screen). Free cam now works while spectating, and the Quarter Quell platform shafts reach the grass so you no longer see the void through the ground as you rise. A beheaded neck now shows a bloody stump instead of a floating ball</li>'
 +'<li><i>11.13</i> Bot personalities: brave, coward, cocky, kind, cold and joker. Each reacts in its own way to cannons, the volcano, the zone closing, night and day, getting hurt, a kill and low health</li>'
 +'<li><i>11.14</i> Bots talk much more: they answer yes, no or maybe to real questions (do you have water, are there 10 left, is it night, is the volcano erupting), say how they are, tell jokes, give directions, and beg for their family when dying. Hello and ally still work as before</li>'
++'<li><i>11.15</i> Injuries: heavy hits can make you bleed (stops on its own or with a medkit), and falls or leg hits can break your leg (slow, no sprint, no jump). A broken arm weakens melee. Broken bones heal in about 2 days or at once with a medkit. Your injuries show under hunger and thirst</li>'
 +'<li><i>11.1</i> Six new melee weapons in the shop: VIPER (knife), NIGHTFANG (sword), SKEWER (spear), HEADSMAN (axe), BREAKER (hammer) and TIDEBREAKER (trident). Swords, axes and hammers slash from above and the sides, spear and trident stab</li>'
 +'<li><i>11.2</i> Every one of them has a special ability, and so does the Battle Axe: Lunge, Whirlwind, Charge, Execute, Quake, Riptide and Rage. Press RIGHT CLICK (or the aim button on touch) to use it. The scythe dash and maul smash use right click too</li>'
 +'<li><i>11.3</i> Skins now work on the maul, scythe, battle axe, machete and all six new weapons</li>'
@@ -8661,6 +8662,32 @@ function hgSmart(b,t){const k=b.kind,per=b.pers||'brave';
  if(!pre&&(/(ally|alliance|team|together|partner|friend|truce|peace)/.test(q)||/\b(follow|come here|give me|drop|go away|leave|obey|do as|stop)\b/.test(q)||/(kill|die|fight|attack|stupid|idiot|loser|dumb|weak)/.test(q)))return _r(b,t);
  try{const r=hgSmart(b,q);if(r)return r}catch(e){console.log('smart',e)}
  const o=_r(b,t);try{if(HGLINES.reply.indexOf(o)>=0&&Math.random()<.75)return pick(hgFallB)}catch(e){}return o}}
+
+/* ===== injuries that matter: bleeding, broken leg, broken arm ===== */
+const HGINJD=480;/* one game day in seconds */
+function hgInj(){return HGM.inj||(HGM.inj={bleed:0,bleedT:0,leg:0,arm:0})}
+function hgInjClear(all){const I=hgInj();I.bleed=0;I.bleedT=0;if(all){I.leg=0;I.arm=0}}
+{const st=document.createElement('style');st.textContent='#hgs .inj{margin:2px 0 0;padding:3px 6px;border-radius:5px;background:#2a0c0cd0;border-left:3px solid #e24a4a;font:800 9.5px Inter,sans-serif;letter-spacing:.07em;line-height:1.35;text-shadow:0 1px 3px #000;max-width:100%}#hgs .inj.b{border-left-color:#c23030}#hgs .inj.k{border-left-color:#e0a020;background:#2a2008d0}';document.head.appendChild(st)}
+function hgInjHurt(zone,d){if(HGM.ph!=='play'||!P.alive||d<35)return;const I=hgInj();
+ if(Math.random()<Math.min(.7,.2+d/260)){const lv=d>=120?2:1;if(lv>I.bleed){I.bleed=lv;I.bleedT=lv===2?85:50;toast('YOU ARE BLEEDING')}else I.bleedT=Math.max(I.bleedT,30)}
+ if(zone==='legs'&&d>=70&&Math.random()<.4&&!I.leg){I.leg=HGM.clock+2*HGINJD;toast('YOUR LEG IS BROKEN')}
+ else if(zone==='torso'&&d>=100&&Math.random()<.25&&!I.arm){I.arm=HGM.clock+2*HGINJD;toast('YOUR ARM IS BROKEN')}}
+{const _h=hgHitP;hgHitP=function(dmg,sx,sz,sy,why){const hp0=P.hp,rel=(sy==null?P.y+1.2:sy)-P.y,zone=rel>1.45?'head':rel<.8?'legs':'torso';const r=_h(dmg,sx,sz,sy,why);try{if(P.hp<hp0&&P.alive)hgInjHurt(zone,hp0-P.hp)}catch(e){}return r}}
+{const _f=hgFallDmg;hgFallDmg=function(dt){const hp0=P.hp;_f(dt);try{const d=hp0-P.hp;if(d>=40&&P.alive&&!hgInj().leg&&Math.random()<(d>=100?.85:.4)){hgInj().leg=HGM.clock+2*HGINJD;toast('YOUR LEG IS BROKEN')}}catch(e){}}}
+{const _a=hgApply;hgApply=function(s,it){_a(s,it);try{const I=hgInj();if(it===HGIT.medkit){if(I.bleed||I.leg||I.arm)toast('THE MEDKIT FIXED YOUR INJURIES');hgInjClear(true)}else if(it===HGIT.survkit&&I.bleed){hgInjClear(false);toast('YOU STOPPED THE BLEEDING')}}catch(e){}}}
+{const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.inj=null}}
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.ph!=='play'||!P.alive||HGM.spec&&HGM.spec.on)return;const I=hgInj();
+ if(I.bleed>0){P.hp-=(I.bleed===2?1.9:.95)*dt;HGM.cod='YOU BLED OUT';I.bleedT-=dt;I.bd=(I.bd||0)-dt;if(I.bd<=0){I.bd=I.bleed===2?.45:.9;hgBlood(P.x,P.y+.06,P.z,0,0,1)}if(I.bleedT<=0){I.bleed=0;toast('THE BLEEDING HAS STOPPED')}if(P.hp<=0)hgFall()}
+ if(I.leg&&HGM.clock>=I.leg){I.leg=0;toast('YOUR LEG HAS HEALED')}if(I.arm&&HGM.clock>=I.arm){I.arm=0;toast('YOUR ARM HAS HEALED')}}catch(e){}}}
+/* broken leg: slow, no sprint, no jump */
+{const _m=mfUpd;mfUpd=function(){const I=HGM.on&&HGM.map&&HGM.inj;if(!(I&&I.leg&&state==='play'&&HGM.ph==='play'&&P.alive))return _m.apply(this,arguments);
+ const x0=P.x,z0=P.z;keys.ShiftLeft=0;keys.ShiftRight=0;keys.Space=0;try{DTS.sp=0}catch(e){}const r=_m.apply(this,arguments);P.x=x0+(P.x-x0)*.55;P.z=z0+(P.z-z0)*.55;return r}}
+/* status lines under hunger and thirst */
+{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{const I=HGM.inj;if(!I||HGM.ph==='rise')return;let s='';const dl=t=>{const d=Math.max(0,(t-HGM.clock)/HGINJD);return d>=1?d.toFixed(1)+' DAYS':Math.ceil(d*24)+' HOURS'};
+ if(I.bleed)s+='<div class="inj b">🩸 BLEEDING'+(I.bleed===2?' BADLY':'')+' · STOPS ON ITS OWN OR USE A MEDKIT</div>';
+ if(I.leg)s+='<div class="inj k">🦴 BROKEN LEG · SLOW, NO SPRINT OR JUMP · HEALS IN '+dl(I.leg)+' OR USE A MEDKIT</div>';
+ if(I.arm)s+='<div class="inj k">🦴 BROKEN ARM · WEAKER MELEE · HEALS IN '+dl(I.arm)+' OR USE A MEDKIT</div>';
+ if(s)hgS.insertAdjacentHTML('beforeend',s)}catch(e){}}}
 
 
 })();
