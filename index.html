@@ -8563,6 +8563,12 @@ HGFC.kd={};addEventListener('keydown',e=>{if(HGFC.on&&!HGM.typing){HGFC.kd[e.cod
   HGFC.x+=(d.x*f+r.x*s)*sp;HGFC.y+=(d.y*f+r.y*s+u*.9)*sp;HGFC.z+=(d.z*f+r.z*s)*sp;const L=HGR+80;HGFC.x=Math.max(-L,Math.min(L,HGFC.x));HGFC.z=Math.max(-L,Math.min(L,HGFC.z));HGFC.y=Math.max(hgG(HGFC.x,HGFC.z)+1.2,Math.min(420,HGFC.y));
   cam.position.set(HGFC.x,HGFC.y,HGFC.z);cam.rotation.z=0;try{hgSp.style.display='none'}catch(e){}cam.updateMatrixWorld();if(P.alive)P.prot=Math.max(P.prot||0,2);try{if(HGM.arms)HGM.arms.visible=false}catch(e){}}catch(e){console.error('fc',e)}}}
 {const _c=hgCleanup;hgCleanup=function(){_c();try{hgFcSet(false);hgFcB.style.display='none'}catch(e){}}}
+/* looking around in free cam while dead or spectating (the base game only turns the view for living players) */
+{let lt=null;const kk=()=>.005*((typeof S!=='undefined'&&S.sens)||1),clampP=v=>Math.max(-1.5,Math.min(1.5,v));
+addEventListener('touchstart',e=>{if(!(HGFC.on&&!P.alive))return;if(e.target.closest&&e.target.closest('#hgfcp,#hgfcb,#hga,#hgap,#tj,#jb,button'))return;const t=e.changedTouches[0];lt={id:t.identifier,x:t.clientX,y:t.clientY}},true);
+addEventListener('touchmove',e=>{if(!lt||!(HGFC.on&&!P.alive))return;for(const t of e.changedTouches)if(t.identifier===lt.id){P.yaw-=(t.clientX-lt.x)*kk();P.pitch=clampP(P.pitch-(t.clientY-lt.y)*kk());lt.x=t.clientX;lt.y=t.clientY}},true);
+addEventListener('touchend',e=>{if(lt)for(const t of e.changedTouches)if(t.identifier===lt.id)lt=null},true);
+addEventListener('mousemove',e=>{if(!(HGFC.on&&!P.alive))return;const k=.0022*((typeof S!=='undefined'&&S.sens)||1);if(document.pointerLockElement===R.domElement||(e.buttons&1)){P.yaw-=e.movementX*k;P.pitch=clampP(P.pitch-e.movementY*k)}},true)}
 
 /* ===== bot personalities and reactions to what happens in the arena ===== */
 const HGPERS={
