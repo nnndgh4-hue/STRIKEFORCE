@@ -1,4 +1,4 @@
-# STRIKEZONE · Hunger Games: handoff notes (last build 210)
+# STRIKEZONE · Hunger Games: handoff notes (last build 211)
 
 The live game is `../index.html` (one big file, Three.js r128 from a CDN, offline-first via `../sw.js`). The Hunger Games mode is NOT written in `index.html` by hand: it is built from the modules in `dev/src` (`hg1.js` ... `hg35.js`) plus `dev/base.html`, `dev/hga.js`, `dev/hgi.js` (models) by `dev/mk.py`.
 
@@ -63,3 +63,4 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - No server change was needed. Network use is the same as before the realism work (host about 10 KB/s forest, 21 KB/s Quarter Quell per second of play); all visuals are worked out on each device.
 - Not tested yet: real online match with several devices, iPad, real frame rate. The owner's open checks: smoothness, bow hand, medkit click, hologram and music, lava edge, lakes, sticks glint.
 - Owner's wishes to keep: commits as anonymous, ask before pushing, things-to-check list, honest about untested parts, works with touch and mouse, Low graphics keeps the old look.
+- build 211: `hgLt()` (hg36) = touch screen on Medium. Every detail cut for touch uses it, so an iPad on High gets full computer detail; the speed governor in hg41 still lowers it. Test as an iPad with shotpad.py / run5pad.py.

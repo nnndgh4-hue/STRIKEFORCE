@@ -4,6 +4,8 @@ const HGMALE2={HAYMITCH:1,ANDER:1,DRAVEN:1,BARRIC:1,LENNOX:1,QUILL:1,THANE:1,CAL
 /* district jacket colours: muted field-jacket dyes */
 const HGJK=[0x77694a,0x64403b,0x4a5763,0x435c62,0x6c6244,0x5a6066,0x47584a,0x735c43,0x747049,0x5a483e,0x4f5c4e,0x44464a];
 const HGHC=[0x1a120c,0x2e1d12,0x4a2f1a,0x0f0c0b,0x6b4524,0x8a6a3c,0x3a2417,0x5a2a16];
+/* lighter detail only for touch screens on Medium; High on an iPad gets the full detail of a computer */
+function hgLt(){return TOUCH&&S.gfx!=='high'}
 function hgRealOn(){return HGRL.ok&&S.gfx!=='low'}
 function hgRTex(k,srgb){return HGRL.tx[k]||hgQuiet(()=>hgRTex0(k,srgb))}
 function hgRTex0(k,srgb){const t=new THREE.TextureLoader().load(window.HGREAL.tx[k]);if(srgb!==0)t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return HGRL.tx[k]=t}

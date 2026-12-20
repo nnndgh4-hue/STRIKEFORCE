@@ -13,7 +13,7 @@ function hgAnPlay(){const ac=getAC();if(!ac||!HGAN.buf)return false;hgAnStop(.05
 function hgAnStop(sec){const s=HGAN.src,g=HGAN.g;if(!s)return;HGAN.src=HGAN.g=null;try{const t=AC.currentTime,v=g.gain.value,n=48,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=v*Math.pow(Math.cos(i/(n-1)*Math.PI/2),2);g.gain.cancelScheduledValues(t);g.gain.setValueCurveAtTime(c,t+.005,sec);s.stop(t+sec+.05)}catch(e){try{s.stop()}catch(_){}}clearTimeout(HGAN.gone);HGAN.gone=setTimeout(()=>{if(!HGAN.src)HGAN.buf=null},20000)}
 /* ---------- the hologram ---------- */
 const HGHO={g:null,k:0,on:0,a:null};
-function hgHoMake(){if(HGHO.g)return HGHO.g;return hgQuiet(()=>{const W=TOUCH?1024:1600,H=W*.75,c=document.createElement('canvas');c.width=W;c.height=H;const tx=new THREE.CanvasTexture(c);tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.anisotropy=4;
+function hgHoMake(){if(HGHO.g)return HGHO.g;return hgQuiet(()=>{const W=hgLt()?1024:1600,H=W*.75,c=document.createElement('canvas');c.width=W;c.height=H;const tx=new THREE.CanvasTexture(c);tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.anisotropy=4;
  const U={uM:{value:tx},uT:{value:0},uK:{value:0}},vs='varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fs=`varying vec2 v;uniform sampler2D uM;uniform float uT,uK,uO;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){float row=floor(v.y*90.),tk=floor(uT*14.),gl=step(.992-.25*(1.-uK),h(vec2(row*.13,tk)));vec2 p=v+vec2((h(vec2(row,tk))-.5)*(.018+.16*(1.-uK))*gl,0.);
