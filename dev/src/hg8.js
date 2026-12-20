@@ -3,7 +3,7 @@
 const hgUp=new THREE.Vector3(0,1,0);
 function hgNormal(x,z){const d=.45,nx=hgG(x-d,z)-hgG(x+d,z),nz=hgG(x,z-d)-hgG(x,z+d),l=Math.hypot(nx,2*d,nz);return new THREE.Vector3(nx/l,2*d/l,nz/l)}
 /* ---- keys: 1-9 select, R or Q drops. Hooked into the game's own key handler so nothing swallows them ---- */
-function hgKeyIn(e){if(!HGM.on||HGM.typing||e.__hgk||state!=='play'||!P.alive)return;const c=e.code||'';if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=9){e.__hgk=1;e.preventDefault();e.stopImmediatePropagation();if(HGM.ph==='play')hgSelect(n-1===HGM.sel?-1:n-1)}}else if((c==='KeyR'||c==='KeyQ')&&HGM.ph==='play'){e.__hgk=1;e.preventDefault();e.stopImmediatePropagation();hgDropItem()}}
+function hgKeyIn(e){if(HGM.on&&HGM.kitOn&&!HGM.typing&&!e.__hgk&&state==='play'){hgKitKey(e);return}if(!HGM.on||HGM.kitOn||HGM.typing||e.__hgk||state!=='play'||!P.alive)return;const c=e.code||'';if(c.startsWith('Digit')){const n=+c.slice(5);if(n>=1&&n<=9){e.__hgk=1;e.preventDefault();e.stopImmediatePropagation();if(HGM.ph==='play')hgSelect(n-1===HGM.sel?-1:n-1)}}else if((c==='KeyR'||c==='KeyQ')&&HGM.ph==='play'){e.__hgk=1;e.preventDefault();e.stopImmediatePropagation();hgDropItem()}}
 {const _v=window.__v99in;window.__v99in=function(down,code,mouse,e){try{if(down&&!mouse&&e&&!e.repeat)hgKeyIn(e)}catch(x){console.error(x)}return _v&&_v.apply(this,arguments)}}
 addEventListener('keydown',e=>{if(!e.repeat)hgKeyIn(e)},true);
 function hgDropItem(){const s=HGM.inv[HGM.sel];if(!s||HGM.ph!=='play')return;const id=s.id,it=HGIT[id];let n=1,arrs;if(id==='bow'){arrs=HGM.arrows;HGM.arrows=0}if(it.stack&&s.n>1){s.n--;HGM.useT=0}else{if(it.stack)n=s.n;HGM.inv.splice(HGM.sel,1);HGM.sel=-1;HGM.atkT=0;hgSetHeld()}
@@ -24,7 +24,7 @@ function hgFallAnim(b,dt){b.fall=Math.min(1,(b.fall||0)+dt*1.8);const e=b.fall*b
 function hgCorpse(b,dt){hgFallAnim(b,dt);if(b.fall<1)return;const n=hgNormal(b.x,b.z),sl=Math.hypot(n.x,n.z)/n.y;let v=b.cv||(b.cv=[0,0]);
  if(sl>.55){const l=Math.hypot(n.x,n.z)||1;v[0]+=n.x/l*sl*7*dt;v[1]+=n.z/l*sl*7*dt}
  const sp=Math.hypot(v[0],v[1]);if(sp>.05){const f=Math.max(0,1-(sl>.55?.5:2.4)*dt);v[0]*=f;v[1]*=f;if(sp>8){v[0]*=8/sp;v[1]*=8/sp}
-  const nx=b.x+v[0]*dt,nz=b.z+v[1]*dt;if(hgHit(nx,nz,.4,1)||hgDepth(nx,nz)>1.2||Math.abs(nx)>(HGM.ze||170)||Math.abs(nz)>(HGM.ze||170)){v[0]=v[1]=0}else{b.x=nx;b.z=nz;b.y=hgG(nx,nz);b.sy=(b.sy||0)+sp*dt*.9;b.sm=(b.sm||0)+sp*dt;if(b.sm>.45&&(b.bl||0)>0){b.sm=0;b.bl-=1;hgSmear(b.x,b.z,v[0],v[1],.7)}}}else{v[0]=v[1]=0}}
+  const nx=b.x+v[0]*dt,nz=b.z+v[1]*dt;if(hgHit(nx,nz,.4,1)||hgDepth(nx,nz)>1.2||Math.abs(nx)>(HGM.ze||170)||Math.abs(nz)>(HGM.ze||170)){v[0]=v[1]=0}else{b.x=nx;b.z=nz;b.y=hgG(nx,nz);if(sl>.75)b.sy=(b.sy||0)+sp*dt*.15;b.sm=(b.sm||0)+sp*dt;if(b.sm>.45&&(b.bl||0)>0){b.sm=0;b.bl-=1;hgSmear(b.x,b.z,v[0],v[1],.7)}}}else{v[0]=v[1]=0}}
 /* ---- limbs ---- */
 HGM.parts=[];
 function hgSever(b,part,dx,dz){const o=b[part];if(!o||(b.sev&&b.sev[part]))return;b.sev=b.sev||{};b.sev[part]=1;b.g.updateMatrixWorld(true);const c=o.clone(true),wp=new THREE.Vector3(),wq=new THREE.Quaternion(),ws=new THREE.Vector3();o.matrixWorld.decompose(wp,wq,ws);c.position.copy(wp);c.quaternion.copy(wq);c.scale.copy(ws);sc.add(c);

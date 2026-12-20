@@ -1,0 +1,1 @@
+async()=>{await new Promise(r=>setTimeout(r,4000));const a=await fetch('hganthem.mp3?v=1');return JSON.stringify({people:!!window.HGREAL,anthem:a.status+' '+(await a.arrayBuffer()).byteLength,build:(document.documentElement.innerHTML.match(/BUILD 210/)||[''])[0],hgButtons:document.documentElement.innerHTML.includes('HUNGER GAMES')})}

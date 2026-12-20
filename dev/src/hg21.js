@@ -18,10 +18,10 @@ function hgQBase0(x,z){const r=Math.hypot(x,z);
 function hgHQ(x,z){let h=hgQBase0(x,z);
  for(const c of HGQ.sites){const d=Math.hypot(x-c.x,z-c.z);if(d<22)h+=(c.h-h)*(1-hgss(9,21,d))}
  {const dx=Math.abs(x-hgQRX(z));if(dx<40){const rw=hgss(200,165,z)*hgss(-345,-315,z);h=hgLerp(h,HGQ.BANK,hgss(40,22,dx)*rw);h=hgLerp(h,HGQ.RL-1.8,hgss(14,5,dx)*rw)}}
- for(const p of HGQ.lakes){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r*2.1){const k=1-hgss(p.r*1.05,p.r*2,d);h+=(p.b0-h)*k;h-=p.d*(1-hgss(0,p.r*1.05,d))}}
+ for(const p of HGQ.lakes){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r*2.6){const k=1-hgss(p.r*1.5,p.r*2.55,d);h+=(p.b0-h)*k;h-=p.d*(1-hgss(0,p.r*1.05,d))}}
  h+=hgBorder(x,z)*(1-hgss(HGR-16,HGR-4,x));
  {const e=hgss(HGR-3,HGR+8,x);if(e>0){let basin=-46+3*Math.sin(x*.05+z*.04)+2*Math.sin(z*.07);const fl=hgss(HGR+25,HGR+40,x)*(1-hgss(HGR+100,HGR+112,x))*(1-hgss(60,90,Math.abs(z)));basin=hgLerp(basin,-46,fl);
-  const mt=hgss(HGR+82,HGR+118,x)*(150+30*Math.sin(z*.025+x*.01)+25*Math.sin(z*.06));h=hgLerp(h,basin+mt,e)}}
+  let mt=0;if(x>HGR+70){const u=hgss(HGR+84,HGR+205,x+14*Math.sin(z*.021)+8*Math.sin(z*.053+1)),rd=hgPeak(x*.0125+3,z*.0125);mt=Math.pow(u,1.25)*(62+150*rd)+hgss(HGR+84,HGR+120,x)*(5+16*hgPeak(x*.04,z*.04+9))*(1-u*.4)}h=hgLerp(h,basin+mt,e)}}
  return h}
 function hgQBio(x,z,h){const dV=Math.hypot(x-HGQ.VX,z-HGQ.VZ),vm=1-hgss(HGQ.VR*.55,HGQ.VR*1.25,dV),lh=hgss(-110,-190,x),sm=hgss(190,250,z),rr=hgss(240,300,x),f=hgss(-105,-150,z);
  const val=Math.max(0,1-Math.max(vm,lh,sm,rr,f)),foot=hgss(HGQ.VR*.7,HGQ.VR*1.1,dV)*(1-hgss(HGQ.VR*1.5,HGQ.VR*1.9,dV));
@@ -43,15 +43,15 @@ function hgQSnow(x,z,h){return hgss(HGQ.VR*1.0,HGQ.VR*1.2,Math.hypot(x-HGQ.VX,z-
 function hgQApply(id){const q=id==='quell';HGM.q=q?1:0;const f=HGQ.f;HGP.length=0;HGCV.length=0;HGCB.length=0;HGCL.length=0;
  if(!q){HGR=176;HGEXT=52;HGPR=17.5;HGPN=24;HGTOP=.045;HGM.fogMul=1;cam.far=220;cam.updateProjectionMatrix();f.HGP.forEach(p=>HGP.push(p));f.HGCL.forEach(p=>HGCL.push(p));f.HGCV.forEach(p=>HGCV.push(p));f.HGCB.forEach(p=>HGCB.push(p));HGQ.sites=[];HGQ.lakes=[];return}
  HGR=352;HGEXT=215;HGPR=35;HGPN=48;HGTOP=.75;HGM.fogMul=5.8;cam.far=900;cam.updateProjectionMatrix();
- const cv=[[-170,-130],[-150,120],[240,-200],[120,265],[-60,240],[-215,40],[-60,-175],[110,-180],[190,-300],[-170,-290]],cb=[[-120,-190,.3],[-40,-240,-.4],[40,-200,.2],[120,-285,-.3],[205,-235,.5],[-205,-215,-.2],[0,-305,.1],[-85,-290,.4],[150,80,-.5],[-130,170,.3]];
+ const cv=[[-170,-130],[-150,120],[240,-200],[120,265],[-60,240],[-215,40],[-60,-175],[110,-180],[238,-302],[-170,-290]],cb=[[-120,-190,.3],[-40,-240,-.4],[40,-200,.2],[120,-285,-.3],[228,-242,.5],[-205,-215,-.2],[0,-305,.1],[-85,-290,.4],[150,80,-.5],[-130,170,.3]];
  cv.forEach(c=>HGCV.push({x:c[0],z:c[1],yaw:Math.atan2(-c[0],-c[1])}));cb.forEach(c=>HGCB.push({x:c[0],z:c[1],yaw:c[2]}));
  HGQ.sites=HGCV.concat(HGCB);HGQ.sites.forEach(c=>{c.h=hgQBase0(c.x,c.z)});
- HGQ.lakes=[{x:-90,z:-215,r:16,d:3},{x:75,z:-255,r:12,d:2.6},{x:165,z:-195,r:10,d:2.4},{x:-195,z:-255,r:14,d:2.8}];
+ HGQ.lakes=[{x:-90,z:-215,r:16,d:3},{x:75,z:-255,r:12,d:2.6},{x:127,z:-224,r:10,d:2.4},{x:-195,z:-255,r:14,d:2.8}];
  HGQ.lakes.forEach(p=>{p.b0=hgQBase0(p.x,p.z);p.L=p.b0-.55;p.sr=0;HGP.push(p)});
  HGQ.lakes.forEach(p=>{for(let d=0;d<p.r*2;d+=.1){if(hgHQ(p.x+d,p.z)>=p.L){p.sr=d;break}}});
  for(let z=-325;z<=160;z+=12){HGP.push({x:hgQRX(z),z,r:10,d:0,L:HGQ.RL,sr:8.5,b0:HGQ.RL,river:1})}}
 /* ----- world cache: the forest and the Quell are each built once ----- */
-const HGQF=['cg','plat','ch','waters','caves','cabins','bushRaw','treeRaw','terM','ff','ffp','tx','wtx','corn','horn','thorns','treeN','lavaM','crates','springs'];
+const HGQF=['cg','plat','ch','waters','caves','cabins','bushRaw','treeRaw','rockRaw','terM','ff','ffp','tx','wtx','corn','horn','thorns','treeN','lavaM','crates','springs'];
 {const _s=hgStart;hgStart=function(){const sd=HGM.seed,fm=HGM.forceMe;if(HGM.on)hgCleanup();HGM.seed=sd;HGM.forceMe=fm;const id=HGM.mapSel==='quell'?'quell':'forest';hgQApply(id);
   if(HGQ.cache[id]){HGQF.forEach(k=>{HGM[k]=HGQ.cache[id][k]})}else{HGM.cg=new Map();HGM.ffp=[];HGM.thorns=null}
   const r=_s.apply(this,arguments);
@@ -81,7 +81,7 @@ function hgQExtras(tx){const rnd=Math.random,fl=[];const PU=[0x7a3fc8,0x9b59d6,0
  for(let i=0;i<900;i++){const x=(rnd()*2-1)*(HGR-20),z=-110-rnd()*(HGR-30);if(hgHit(x,z,.3)||hgDepth(x,z)>.2||hgSlope(x,z)>.6)continue;const c=rnd()<.45?PU:rnd()<.8?YE:[0xffffff,0xff9ac8,0xff7a4a];fl.push([x,z,c[(rnd()*3)|0]])}
  const hg=new THREE.SphereGeometry(.17,7,5),sg=new THREE.CylinderGeometry(.018,.022,.5,4);sg.translate(0,.25,0);const hm=new THREE.InstancedMesh(hg,new THREE.MeshStandardMaterial({roughness:.7}),fl.length),sm=new THREE.InstancedMesh(sg,new THREE.MeshStandardMaterial({color:0x3f7a2c,roughness:1}),fl.length),m4=new THREE.Matrix4(),c3=new THREE.Color();
  fl.forEach((f,i)=>{const y=hgH(f[0],f[1]);m4.makeTranslation(f[0],y+.5,f[1]);hm.setMatrixAt(i,m4);c3.setHex(f[2]);hm.setColorAt(i,c3);m4.makeTranslation(f[0],y,f[1]);sm.setMatrixAt(i,m4)});
- hm.instanceMatrix.needsUpdate=true;sm.instanceMatrix.needsUpdate=true;if(hm.instanceColor)hm.instanceColor.needsUpdate=true;hm.frustumCulled=false;sm.frustumCulled=false;sc.add(hm,sm);
+ hm.instanceMatrix.needsUpdate=true;sm.instanceMatrix.needsUpdate=true;if(hm.instanceColor)hm.instanceColor.needsUpdate=true;hm.frustumCulled=false;sm.frustumCulled=false;sc.add(hm,sm);HGM.flw=[hm,sm,fl];
  /* the thorn pass */
  {const body=new THREE.IcosahedronGeometry(1.5,1),bm=new THREE.MeshStandardMaterial({color:0x2c4a1c,roughness:1,flatShading:true}),th=new THREE.ConeGeometry(.11,.9,5);th.translate(0,.45,0);const tmt=new THREE.MeshStandardMaterial({color:0x7a3a22,roughness:.8}),list=[];
   [286,290.5,295].forEach(x=>{for(let z=-35;z<=35.1;z+=3.1)list.push({x:x+(rnd()-.5)*.8,z:z+(rnd()-.5)*.8})});
@@ -96,7 +96,7 @@ function hgQExtras(tx){const rnd=Math.random,fl=[];const PU=[0x7a3fc8,0x9b59d6,0
   for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(7,7,18,18),mat);t.position.set(-30+i*12,9,-48);g.add(t)}
   for(let i=0;i<5;i++){const pp=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,70,8),dk);pp.rotation.z=Math.PI/2;pp.position.set(0,6+i*3,34+i*1.6);g.add(pp)}
   for(let i=0;i<10;i++){const c=box(8,3.6,3,-40+i*9,2.2,-70,i%2?rust:dk)}
-  g.position.set(fx,y0,0);g.rotation.y=-Math.PI/2;sc.add(g)}
+  g.position.set(fx,y0,0);g.rotation.y=-Math.PI/2;sc.add(g);HGM.fac=g}
 
  /* the crater: a lake of lava and a warm light */
  {const lv=new THREE.Mesh(new THREE.CircleGeometry(HGQ.CR*.85,40),new THREE.MeshBasicMaterial({color:0xff5a14}));lv.rotation.x=-Math.PI/2;lv.position.set(HGQ.VX,hgHQ(HGQ.VX,HGQ.VZ)+.4,HGQ.VZ);sc.add(lv);HGM.lavaM=lv;
@@ -107,19 +107,21 @@ function hgThornVis(b){const T=HGM.thorns;if(!T)return;const s=b.dead?0:.45+.55*
  m.compose(new THREE.Vector3(b.x,b.y+1.1*s,b.z),new THREE.Quaternion(),new THREE.Vector3(s,s*.85,s));T.ib.setMatrixAt(b.i,m);
  for(let k=0;k<T.TN;k++){const d=b.th[k];q.setFromUnitVectors(up,d);m.compose(new THREE.Vector3(b.x+d.x*1.35*s,b.y+1.1*s+d.y*1.15*s,b.z+d.z*1.35*s),q,new THREE.Vector3(s,s,s));T.it.setMatrixAt(b.i*T.TN+k,m)}
  T.ib.instanceMatrix.needsUpdate=true;T.it.instanceMatrix.needsUpdate=true}
+/* big warning at the top of the screen */
+let hgThE=null;function hgThornMsg(){if(!hgThE){hgThE=document.createElement('div');hgThE.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 74px);transform:translateX(-50%);z-index:60;pointer-events:none;display:none;align-items:center;gap:10px;padding:8px 18px 8px 12px;border-radius:999px;background:rgba(40,8,6,.82);border:1.5px solid #ff5a3c;color:#fff;font:800 18px/1.1 system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.5)';hgThE.innerHTML='<span style="display:inline-flex;width:26px;height:26px;border-radius:50%;background:#ff5a3c;color:#fff;align-items:center;justify-content:center;font-weight:900;font-size:19px">!</span><span>THORNY BUSH!</span>';document.body.appendChild(hgThE)}hgThE.style.display='flex';clearTimeout(hgThE._t);hgThE._t=setTimeout(()=>{hgThE.style.display='none'},1600)}
 function hgThornSet(i,hp){const T=HGM.thorns;if(!T)return;const b=T.list[i];if(!b||hp>=b.hp)return;b.hp=hp;if(hp<=0&&!b.dead){b.dead=1;const a=HGM.cg.get(hgCK(b.x,b.z));if(a){const k=a.indexOf(b.ent);if(k>=0)a.splice(k,1)}}hgThornVis(b)}
 function hgThornReset(){const T=HGM.thorns;if(!T)return;T.list.forEach(b=>{b.hp=b.max;if(b.dead){b.dead=0;const a=HGM.cg.get(hgCK(b.x,b.z));if(a&&a.indexOf(b.ent)<0)a.push(b.ent)}hgThornVis(b)})}
 function hgThornHit(it){if(!(HGM.on&&HGM.q&&HGM.ph==='play'&&P.alive&&HGM.thorns))return;const f=hgFwd(),R=(it&&it.rng||2.2)+.9;let any=0;
  for(const b of HGM.thorns.list){if(b.dead)continue;const dx=b.x-P.x,dz=b.z-P.z,d=Math.hypot(dx,dz);if(d>R+1.3)continue;if(d>2.3&&(dx*f[0]+dz*f[1])/d<.35)continue;
   b.hp-=Math.max(4,(it&&it.dmg||6)*.9);any=1;if(b.hp<=0){b.hp=0;b.dead=1;const a=HGM.cg.get(hgCK(b.x,b.z));if(a){const k=a.indexOf(b.ent);if(k>=0)a.splice(k,1)}}hgThornVis(b);if(HGM.net)hgSend({t:'hg',a:'thn',i:b.i,hp:Math.round(b.hp)})}
- if(any){try{snd(180,.08,'sawtooth',.1)}catch(e){}}}
+ if(any){hgThornMsg();try{snd(180,.08,'sawtooth',.1)}catch(e){}}}
 {const _m=hgMelee;hgMelee=function(it,style){try{hgThornHit(it)}catch(e){}return _m(it,style)}}
 {const _o=hgOnlineMsg;hgOnlineMsg=function(m,spec){if(m&&m.t==='hg'){if(m.a==='go'||m.a==='meta')HGM.mapSel=m.map==='quell'?'quell':'forest';
   if(m.a==='thn'){if((m.i|0)>=1000)hgCrateOpen((m.i|0)-1000,0);else hgThornSet(m.i|0,+m.hp||0);if(HGN.mode==='host'&&m.f)hgSend({t:'hg',a:'thn',i:m.i|0,hp:+m.hp||0});return}}return _o(m,spec)}}
 {const _h=hgHostMsg;hgHostMsg=function(m){if(m.a==='thn'){if((m.i|0)>=1000)hgCrateOpen((m.i|0)-1000,0);else hgThornSet(m.i|0,+m.hp||0);hgSend({t:'hg',a:'thn',i:m.i|0,hp:+m.hp||0});return}return _h(m)}}
 /* thorns cut whoever touches them */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!(HGM.q&&HGM.thorns&&HGM.ph==='play'))return;HGM.thT=(HGM.thT||0)-dt;if(HGM.thT>0)return;HGM.thT=.5;
-  for(const b of HGM.thorns.list){if(b.dead)continue;if(P.alive&&Math.hypot(P.x-b.x,P.z-b.z)<2.1&&Math.abs(P.y-b.y)<2.5){P.hp-=4;HGM.cod='CUT DOWN BY THORNS';try{snd(240,.1,'sawtooth',.12)}catch(e){}if(P.hp<=0)hgFall()}
+  for(const b of HGM.thorns.list){if(b.dead)continue;if(P.alive&&Math.hypot(P.x-b.x,P.z-b.z)<2.1&&Math.abs(P.y-b.y)<2.5){P.hp-=4;hgThornMsg();HGM.cod='CUT DOWN BY THORNS';try{snd(240,.1,'sawtooth',.12)}catch(e){}if(P.hp<=0)hgFall()}
    if(!HGM.guest&&!HGM.view)for(const o of HGM.bots){if(!o.dead&&!o.human&&Math.hypot(o.x-b.x,o.z-b.z)<2.1)hgHurtBot(o,4,0,0,'thorn')}}}catch(e){}}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();try{hgThornReset()}catch(e){}}}
 /* ----- the fly-over once the platforms are up: five slow seconds high above the valley ----- */

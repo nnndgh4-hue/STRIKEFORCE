@@ -36,9 +36,9 @@ function hgEnvOff(){const E=HGM.env;if(!E)return;try{if(HGM.nl){cam.remove(HGM.n
 const hgFr=new THREE.Frustum(),hgPM=new THREE.Matrix4();let hgLast=performance.now();
 function hgFrame(){const n=performance.now(),dt=Math.min(.1,(n-hgLast)/1000);hgLast=n;if(!(HGM.on&&HGM.map))return;
  try{hgEnv(dt)}catch(e){console.error('hg env',e)}
- try{cam.updateMatrixWorld();hgPM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);hgFr.setFromProjectionMatrix(hgPM);let far=sc.fog.far+30;if(!isFinite(far))far=HGM.q?720:160;if(HGM.vol&&HGM.vol.on)far=Math.max(far,HGM.q?560:160);for(const c of HGM.ch){const v=hgFr.intersectsSphere(c.s)&&c.s.center.distanceTo(cam.position)<far+c.s.radius;for(const m of c.m)m.visible=v}}catch(e){}
+ try{cam.updateMatrixWorld();hgPM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);hgFr.setFromProjectionMatrix(hgPM);let far=sc.fog.far+30;if(!isFinite(far))far=HGM.q?720:160;if(HGM.vol&&HGM.vol.on)far=Math.max(far,HGM.q?560:160);for(const c of HGM.ch){const v=hgFr.intersectsSphere(c.s)&&c.s.center.distanceTo(cam.position)<far+c.s.radius;hgLodVis(c,v)}}catch(e){}
  try{if(HGM.wtx){HGM.wtx.offset.set(Math.sin(n*.00005)*.05,-n*.000018)}}catch(e){}
  try{gun.visible=false}catch(e){}
  try{if(HGM.ff){const d=(HGM.ze||HGR-2)-Math.max(Math.abs(P.x),Math.abs(P.z)),o=Math.max(0,1-d/16)*.55;HGM.ff.opacity=o;HGM.ff.visible=o>.01}}catch(e){}
  try{hgAmb(dt);hgFaces(dt);hgWeather(dt)}catch(e){}}
-{const _r=R.render.bind(R);R.render=function(s,c){try{hgFrame()}catch(e){}return _r(s,c)}}
+{const _r=R.render.bind(R);R.__r=_r;R.render=function(s,c){try{hgFrame()}catch(e){}return _r(s,c)}}

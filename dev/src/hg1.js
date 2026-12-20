@@ -3,6 +3,8 @@
    ===================================================================== */
 const HGM={on:0,map:0,ph:'',t:0,prev:'',starting:0,hun:100,thi:100,clock:60,bots:[],py:-6.2,me:0,plat:[],ponds:[],ch:[],cg:new Map(),ze:174,zt:174,acts:[],eHeld:0,eEdge:0,drinkT:0,gong:0,env:null,px:0,pz:0,caves:[],cabins:[],rocks:0,bushRaw:[],treeRaw:[]};
 let HGR=176,HGEXT=52,HGPR=17.5,HGPN=24,HGTOP=.045;const HGDEEP=6.4,HGRISE=7.5,HGCOUNT=10,HGDAY=300,HGNIGHT=180;
+/* drawing things must never use up the shared random numbers, so every player gets the same arena on any graphics setting */
+const hgRnd0=Math.random;function hgQuiet(f){const r=Math.random;Math.random=hgRnd0;try{return f()}finally{Math.random=r}}
 const hgss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const hgLerp=(a,b,t)=>a+(b-a)*t;
 /* places that are flattened or cleared */
@@ -22,7 +24,10 @@ function hgBase0(x,z){const r=Math.hypot(x,z),val=hgss(95,130,z),mtn=hgss(-96,-1
 const HGFL=HGCV.concat(HGCB);
 HGFL.forEach(c=>{c.h=hgBase0(c.x,c.z)});
 function hgBase(x,z){let h=hgBase0(x,z);for(const c of HGFL){const d=Math.hypot(x-c.x,z-c.z);if(d<22){const k=1-hgss(9,21,d);h+=(c.h-h)*k}}return h}
-function hgBorder(x,z){return hgss(HGR-14,HGR+30,Math.max(Math.abs(x),Math.abs(z)))*(40+8*Math.sin(x*.08+z*.06))}
+/* rugged mountain shapes: sharp ridges and gullies at many sizes */
+function hgVn(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,h=(a,b)=>{let n=(a*374761393+b*668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296},u=f*f*(3-2*f),v=g*g*(3-2*g);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
+function hgPeak(x,y){const wx=hgVn(x*1.7+5,y*1.7)*.7,wy=hgVn(x*1.7,y*1.7+8)*.7;let s=0,a=.55,p=1;for(let o=0;o<5;o++){const n=1-Math.abs(hgVn((x+wx)+o*17.3,(y+wy)-o*9.1)*2-1);s+=a*n*n*p;p=Math.min(1,n*1.5);x*=2.07;y*=2.07;a*=.5}return s}
+function hgBorder(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),b=hgss(HGR-14,HGR+30,m);return b?b*(40+8*Math.sin(x*.08+z*.06))+(m>HGR+4?hgss(HGR+4,HGR+46,m)*(hgPeak(x*.021+50,z*.021)*(HGM.q?95:46)-10):0):0}
 function hgH(x,z){let h=hgBase(x,z);for(const p of HGP){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r*2.1){const k=1-hgss(p.r*1.05,p.r*2,d);h+=(p.b0-h)*k;h-=p.d*(1-hgss(0,p.r*1.05,d))}}return h+hgBorder(x,z)}
 HGP.forEach(p=>{p.b0=hgBase(p.x,p.z);p.L=p.b0-.55;p.sr=0;for(let d=0;d<p.r*2;d+=.1){if(hgH(p.x+d,p.z)>=p.L){p.sr=d;break}}});
 function hgDepth(x,z){let m=0;for(const p of HGP){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r*1.4){const w=p.L-hgH(x,z);if(w>m)m=w}}return m}
@@ -78,10 +83,10 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
     const sn=hgss(25,33,h)*(HGM.q?hgQSnow(x,z,h):1);r=hgLerp(r,1.75,sn);g=hgLerp(g,1.78,sn);b=hgLerp(b,1.9,sn);
     const dm=Math.max(Math.abs(x),Math.abs(z)),eb=hgss(HGR-10,HGR+20,dm);r=hgLerp(r,.62,eb*.5);g=hgLerp(g,.6,eb*.5);b=hgLerp(b,.58,eb*.5);
     if(HGM.q){const tq=hgQTint(x,z,h);r*=tq[0];g*=tq[1];b*=tq[2]}col[i*3]=r+n;col[i*3+1]=g+n;col[i*3+2]=b+n;rw[i]=Math.max(bio.rw,sn,eb*.8)}
-   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('rockw',new THREE.BufferAttribute(rw,1));geo.computeVertexNormals();
-   const ter=new THREE.Mesh(geo,hgHoles(new THREE.MeshStandardMaterial({map:tx.ter,vertexColors:true,roughness:1}),tx.rock2));ter.receiveShadow=true;sc.add(ter);solids.push(ter);{const gi=solids.indexOf(ground);if(gi>=0)solids.splice(gi,1)};HGM.terM=ter}
+   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('rockw',new THREE.BufferAttribute(rw,1));geo.computeVertexNormals();if(hgWorldOn())hgForestW(geo);
+   const tmt=hgHoles(new THREE.MeshStandardMaterial({map:tx.ter,vertexColors:true,roughness:1}),tx.rock2),ter=new THREE.Mesh(geo,hgWorldOn()?hgGroundReal(tmt,tx):tmt);ter.receiveShadow=true;sc.add(ter);solids.push(ter);{const gi=solids.indexOf(ground);if(gi>=0)solids.splice(gi,1)};HGM.terM=ter}
   /* the packed dirt around the cornucopia */
-  {const pg=new THREE.Mesh(new THREE.CircleGeometry(HGM.q?24:31,72),hgHoles(new THREE.MeshStandardMaterial({map:tx.dirt,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:0xd8c8a8})));pg.rotation.x=-Math.PI/2;pg.position.y=.012;sc.add(pg)}
+  {const pg=new THREE.Mesh(new THREE.CircleGeometry(HGM.q?24:31,72),hgHoles(new THREE.MeshStandardMaterial({map:tx.dirt,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,color:hgWorldOn()?0x8d867c:0xd8c8a8})));pg.rotation.x=-Math.PI/2;pg.position.y=.012;if(!hgWorldOn())sc.add(pg)}
   /* the force field round the arena: only shows up when you are close to it */
   {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#3a8cff22';g.fillRect(0,0,128,128);g.strokeStyle='#9fd0ff';g.lineWidth=3;for(let i=0;i<=128;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.moveTo(0,i);g.lineTo(128,i);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,3);
    const m=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}),E=HGR-2,L=2*E;HGM.ff=m;
@@ -132,20 +137,23 @@ function hgForest(tx){const M=HGA.m,rnd=Math.random,mat=new THREE.MeshStandardMa
  const sites=HGCV.concat(HGCB);
  const free=(x,z,pad)=>{if(Math.hypot(x,z)<(HGM.q?62:40))return false;for(const p of HGP)if(Math.hypot(x-p.x,z-p.z)<p.r*1.55+pad)return false;for(const c of sites)if(Math.hypot(x-c.x,z-c.z)<(c.yaw!==undefined&&HGCV.includes(c)?13:10))return false;return Math.max(Math.abs(x),Math.abs(z))<HGR-6};
  const CELL=HGM.q?4.3:3.7;for(let x=-HGR+2;x<HGR-2;x+=CELL)for(let z=-HGR+2;z<HGR-2;z+=CELL){const px=x+(rnd()-.5)*CELL*.9,pz=z+(rnd()-.5)*CELL*.9,r=Math.hypot(px,pz);if(!free(px,pz,1.5))continue;const h=hgH(px,pz);if(h>24)continue;const bio=hgBio(px,pz,h),dens=(HGM.q?.85:(hgss(40,66,r)*.62+.12))*bio.tr;
-  const q=rnd();if(q<dens){if(hgSlope(px,pz)>.9)continue;const bare=rnd()<.11,nm=(bare?kinds.bare:kinds.tree)[(rnd()*(bare?2:6))|0],s=1.55+rnd()*1.1;put(nm,px,pz,s,rnd()*6.283,.3*s+.2)}
+  const q=rnd();if(q<dens){if(hgSlope(px,pz)>.9)continue;const bare=rnd()<.11,nm=(bare?kinds.bare:kinds.tree)[(rnd()*(bare?2:6))|0],s=1.55+rnd()*1.1;put(nm,px,pz,s,rnd()*6.283,.19*s+.06)}
   else if(q<dens+.13*bio.bu){if(hgSlope(px,pz)>.7)continue;const nm=kinds.bush[(rnd()*3)|0],s=2.4+rnd()*1.6;put(nm,px,pz,s,rnd()*6.283,0)}
   else if(q<dens+.13*bio.bu+.03*bio.rk){const big=rnd()<(.28+bio.bad*.2+bio.mtn*.3),nm=big?'Rock_1_K':kinds.rock[(rnd()*4)|0],s=big?.9+rnd()*.9:2.6+rnd()*2.6;put(nm,px,pz,s,rnd()*6.283,0,1)}}
  for(let i=0;i<(HGM.q?0:46);i++){const a=rnd()*6.283,r=24+rnd()*13,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(r-HGPR)<3.6||r<12)continue;put('Rock_3_A',x,z,2.6+rnd()*2,rnd()*6.283,0,1)}
  /* standing stones on the cliff top and in the badlands: tall rock pillars to climb round */
  for(let i=0;i<(HGM.q?0:40);i++){const x=-HGR+8+rnd()*34,z=-HGR+10+rnd()*(2*HGR-20);if(!free(x,z,2))continue;put('Rock_1_K',x,z,1.2+rnd()*1.2,rnd()*6.283,0,1)}
- const geos={},m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);let count=0;
+ hgQuiet(()=>{const RW=hgWorldOn(),rockM=RW?hgTriRock(tx.rock2):null;const geos={},m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);let count=0;
  const bySlot={};for(const k in list)(bySlot[list[k].cx+'|'+list[k].cz]=bySlot[list[k].cx+'|'+list[k].cz]||[]).push(list[k]);
  for(const key in bySlot){const arr=bySlot[key],cx=arr[0].cx,cz=arr[0].cz,meshes=[];
-  for(const e of arr){const g=geos[e.name]||(geos[e.name]=hgGeo(M[e.name])),im=new THREE.InstancedMesh(g,mat,e.a.length);
+  for(const e of arr){const setM=im=>{e.a.forEach((o,i)=>{const y=o[4]!=null?o[4]:hgH(o[0],o[1])-.12*o[2];q4.setFromAxisAngle(up,o[3]);m4.compose(v3.set(o[0],y,o[1]),q4,s3.set(o[2],o[2],o[2]));im.setMatrixAt(i,m4)});im.instanceMatrix.needsUpdate=true};
+   if(RW&&hgRealInst(e.name,e.a,setM,meshes)){count+=e.a.length;continue}
+   const rk=RW&&e.name.startsWith('Rock'),g=geos[e.name]||(geos[e.name]=hgGeo(M[e.name])),im=new THREE.InstancedMesh(g,rk?rockM:mat,e.a.length);if(rk){im.castShadow=im.receiveShadow=true;im.userData.lod='n';const gl=geos[e.name+'l']||(geos[e.name+'l']=hgRockLow(e.name,g)),il=new THREE.InstancedMesh(gl,rockM,e.a.length);il.instanceMatrix=im.instanceMatrix;il.frustumCulled=false;il.userData.lod='r';il.receiveShadow=true;sc.add(il);meshes.push(il)}
    e.a.forEach((o,i)=>{const y=o[4]!=null?o[4]:hgH(o[0],o[1])-.12*o[2];q4.setFromAxisAngle(up,o[3]);m4.compose(v3.set(o[0],y,o[1]),q4,s3.set(o[2],o[2],o[2]));im.setMatrixAt(i,m4)});
    im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;sc.add(im);meshes.push(im);count+=e.a.length}
+  if(RW)hgFarFlush(meshes);
   const mx=-HGR-HGEXT+(cx+.5)*CS,mz=-HGR-HGEXT+(cz+.5)*CS;HGM.ch.push({s:new THREE.Sphere(new THREE.Vector3(mx,6,mz),CS*.78+8),m:meshes})}
- HGM.treeN=count}
+ HGM.treeN=count})}
 /* ---------- caves: a rock tunnel with its mouth open, loot inside ---------- */
 function hgWall(x1,z1,x2,z2,r){const L=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.ceil(L/(r*1.2)));for(let i=0;i<=n;i++)hgCAdd(x1+(x2-x1)*i/n,z1+(z2-z1)*i/n,r)}
 function hgCaves(tx){const rk=new THREE.MeshStandardMaterial({map:tx.rock,color:0x9a968c,roughness:1,side:THREE.DoubleSide}),dk=new THREE.MeshStandardMaterial({map:tx.dirt,color:0x6a6258,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});

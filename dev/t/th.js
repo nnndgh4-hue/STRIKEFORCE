@@ -1,0 +1,1 @@
+async()=>{const H=__hg,M=H.HGM;H.S.gfx='low';H.applyGfx();M.mapSel='quell';M.seed=5;H.hgStart();M.ph='play';const b=M.thorns.list[8],a=!!H.hgHit(b.x,b.z,.3);H.P.alive=true;H.P.x=b.x-2;H.P.z=b.z;H.P.y=b.y;H.hgThornSet(b.i,0);return 'thorn blocks before '+a+' after cutting '+!!H.hgHit(b.x,b.z,.3)+' dead '+b.dead}

@@ -3,7 +3,7 @@ function hgFallPick(b){const Y=b.yaw+(b.sy||0),offs=[0,.5,-.5,1,-1,1.5,-1.5,2.2,
  for(const o of offs){const A=Y+o,hx=-Math.sin(A),hz=-Math.cos(A);let free=0;for(const d of[.45,.85,1.25,1.65,2.0]){const x=b.x+hx*d,z=b.z+hz*d;if(hgHit(x,z,.3)||hgDepth(x,z)>1.2)break;free++}
   const sc2=free*10-Math.abs(o);if(sc2>bs){bs=sc2;best=A}if(free===5)break}
  if(Math.abs(best-Y)>.01)b.fyT=best}
-{const _f=hgFallAnim;hgFallAnim=function(b,dt){try{if(!b.fyD){b.fyD=1;hgFallPick(b)}if(b.fyT!=null){const Y=b.yaw+(b.sy||0),d=((b.fyT-Y+Math.PI)%(2*Math.PI)+4*Math.PI)%(2*Math.PI)-Math.PI;b.yaw+=d*Math.min(1,dt*7);if(Math.abs(d)<.02)b.fyT=null}}catch(e){}return _f(b,dt)}}
+{const _f=hgFallAnim;hgFallAnim=function(b,dt){try{if(!b.fyD){b.fyD=1;hgFallPick(b)}if(b.fyT!=null){const Y=b.yaw+(b.sy||0),d=((b.fyT-Y+Math.PI)%(2*Math.PI)+4*Math.PI)%(2*Math.PI)-Math.PI;const lf=1-(b.fall||0);if(lf<=.12||Math.abs(d)<.02){b.fyT=null}else b.yaw+=d*Math.min(1,dt*2.6/lf)}}catch(e){}return _f(b,dt)}}
 /* a body that slides after death can't end up inside a tree, rock or wall either */
 {const _c=hgCorpse;hgCorpse=function(b,dt){const x0=b.x,z0=b.z;_c(b,dt);try{if(hgHit(b.x,b.z,.35)&&!hgHit(x0,z0,.35)){b.x=x0;b.z=z0;b.y=hgG(x0,z0);if(b.cv)b.cv[0]=b.cv[1]=0}}catch(e){}}}
 /* ---- blood on walls and trees: find the real surface with a ray, then build a patch whose corners are each projected onto it ---- */

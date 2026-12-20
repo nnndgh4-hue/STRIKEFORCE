@@ -1,0 +1,7 @@
+async()=>{const H=__hg,M=H.HGM,Q=H.HGQ,o=[];try{H.S.gfx='low';H.applyGfx();M.mapSel='quell';M.seed=5;H.hgStart();M.ph='play';H.P.alive=false;H.hgVolErupt(4242);M.vol.mets.length=0;M.vol.burn.length=0;while(M.vol.t<70)H.hgVolStep(.05);
+let worst=0,gap=[];for(let i=0;i<120;i++){const a=i/120*6.2832;let R=0;for(let r=30;r<214;r+=.1){const x=Q.VX+Math.cos(a)*r,z=Q.VZ+Math.sin(a)*r;if(H.hgOnLava(x,z))R=r}const want=H.hgLavaR(M.vol.t,a);gap.push(Math.abs(R-want))}gap.sort((x,y)=>x-y);o.push('deadly edge vs drawn-edge formula, median '+gap[60].toFixed(2)+' max '+gap[119].toFixed(2));
+// player walks up to the edge
+const a=.1;let R=0;for(let r=30;r<214;r+=.05)if(H.hgOnLava(Q.VX+Math.cos(a)*r,Q.VZ+Math.sin(a)*r))R=r;const L=H.HGM.vol;
+for(const off of [5,1,.3,-.3]){H.P.alive=true;M.ph='play';H.P.hp=500;H.P.burn=0;const x=Q.VX+Math.cos(a)*(R+off),z=Q.VZ+Math.sin(a)*(R+off);H.P.x=x;H.P.z=z;H.P.y=H.hgH(x,z);const hp=H.P.hp;M.vol.lt=99;for(let i=0;i<60;i++)H.hgVolStep(.016);o.push(off+' m from lava: hp '+H.P.hp+' alive '+H.P.alive+' burning '+(H.P.burn||0).toFixed(1))}
+H.P.alive=true;H.P.hp=500;const x=Q.VX+Math.cos(a)*(R-20),z=Q.VZ+Math.sin(a)*(R-20);H.P.x=x;H.P.z=z;H.P.y=H.hgH(x,z)+3;M.vol.lt=99;H.hgVolStep(.016);o.push('3 m above the lava: alive '+H.P.alive);
+const t=performance.now();for(let i=0;i<20;i++){M.vol.lt=0;H.hgVolStep(.001)}o.push('ms per lava update '+((performance.now()-t)/20).toFixed(2))}catch(e){o.push('ERR '+e.stack.slice(0,400))}return o.join('\n')}

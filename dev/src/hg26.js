@@ -15,11 +15,11 @@ function hgInjHurt(zone,d){if(HGM.ph!=='play'||!P.alive||d<35)return;const I=hgI
  if(I.bleed>0){P.hp-=(I.bleed===2?1.9:.95)*dt;HGM.cod='YOU BLED OUT';I.bleedT-=dt;I.bd=(I.bd||0)-dt;if(I.bd<=0){I.bd=I.bleed===2?.45:.9;hgBlood(P.x,P.y+.06,P.z,0,0,1)}if(I.bleedT<=0){I.bleed=0;toast('THE BLEEDING HAS STOPPED')}if(P.hp<=0)hgFall()}
  if(I.leg&&HGM.clock>=I.leg){I.leg=0;toast('YOUR LEG HAS HEALED')}if(I.arm&&HGM.clock>=I.arm){I.arm=0;toast('YOUR ARM HAS HEALED')}}catch(e){}}}
 /* broken leg: slow, no sprint, no jump */
-{const _m=mfUpd;mfUpd=function(){const I=HGM.on&&HGM.map&&HGM.inj;if(!(I&&I.leg&&state==='play'&&HGM.ph==='play'&&P.alive))return _m.apply(this,arguments);
+{const _m=mfUpd;mfUpd=function(){const I=HGM.on&&HGM.map&&HGM.inj;if(!(I&&I.leg&&!(HGM.painT>HGM.clock)&&state==='play'&&HGM.ph==='play'&&P.alive))return _m.apply(this,arguments);
  const x0=P.x,z0=P.z;keys.ShiftLeft=0;keys.ShiftRight=0;keys.Space=0;try{DTS.sp=0}catch(e){}const r=_m.apply(this,arguments);P.x=x0+(P.x-x0)*.55;P.z=z0+(P.z-z0)*.55;return r}}
 /* status lines under hunger and thirst */
 {const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{const I=HGM.inj;if(!I||HGM.ph==='rise')return;let s='';const dl=t=>{const d=Math.max(0,(t-HGM.clock)/HGINJD);return d>=1?d.toFixed(1)+' DAYS':Math.ceil(d*24)+' HOURS'};
  if(I.bleed)s+='<div class="inj b">🩸 BLEEDING'+(I.bleed===2?' BADLY':'')+' · BANDAGE OR MEDKIT</div>';
- if(I.leg)s+='<div class="inj k">🦴 BROKEN LEG · HEALS IN '+dl(I.leg)+' OR MEDKIT</div>';
- if(I.arm)s+='<div class="inj k">🦴 BROKEN ARM · HEALS IN '+dl(I.arm)+' OR MEDKIT</div>';
+ if(I.leg)s+='<div class="inj k">🦴 BROKEN LEG · HEALS IN '+dl(I.leg)+' OR USE A SPLINT</div>';
+ if(I.arm)s+='<div class="inj k">🦴 BROKEN ARM · HEALS IN '+dl(I.arm)+' OR USE A SPLINT</div>';
  if(s)hgS.insertAdjacentHTML('beforeend',s)}catch(e){}}}
