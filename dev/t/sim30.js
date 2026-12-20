@@ -1,0 +1,1 @@
+async()=>{const H=__hg;const o=[];const i=H.W.findIndex(w=>w&&w.abx==='vx');o.push('viper idx '+i+' ab '+(H.W[i]&&H.W[i].ab));return o.join('\n')+'\nlog '+(typeof PANELS!=='undefined'?PANELS.log.includes('Christmas update'):'nopanels')}
