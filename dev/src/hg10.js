@@ -33,7 +33,7 @@ function hgOnlineMsg(m,spec){
  if(m.a==='begin'){hgBeginNow();return}
  if(m.a==='end'){hgOnEnd(m);return}
  if(m.a==='host'){if(m.host===HGN.pid&&HGM.guest)hgBecomeHost(m);else if(HGM.guest||HGN.mode==='host')toast('THE HOST LEFT — THE GAME CONTINUES');return}
- if(m.a==='chat'){hgChatLog(String(m.who||'').toUpperCase(),String(m.txt||''));try{hgChatBubble(m.who,m.txt)}catch(e){}return}
+ if(m.a==='chat'){hgChatLog(String(m.who||'').toUpperCase(),String(m.txt||''),0,1);try{hgChatBubble(m.who,m.txt)}catch(e){}return}
  if(m.a==='say'){if(HGN.mode!=='host')hgSayRecv(m);return}
  if(HGN.mode==='host'&&HGM.on){hgHostMsg(m);return}
  if(HGM.guest){hgGuestMsg(m);return}
