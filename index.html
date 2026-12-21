@@ -235,7 +235,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
    const mv=new V3((keys.KeyD?1:0)-(keys.KeyA?1:0)+TJ.x,0,(keys.KeyS?1:0)-(keys.KeyW?1:0)+TJ.y);const moving=mv.lengthSq()>0;
    const sprint=(keys.ShiftLeft||DTS.sp)&&(keys.KeyW||TJ.y<-.3)&&(canSpr||boost>0)&&!crouch&&rel<=0&&!(mb[2]);slideStep(dt,sprint,crouchK);const spd=(SL.t>0?SL.v:sprint?7.5:crouch?2.2:4.6)*(1+.04*UPX.spd)*(boost>0?1.8:1)*(window.WTRP?WTRP.sp():1);
    if(moving){mv.normalize().applyAxisAngle(new V3(0,1,0),P.yaw)}if(SL.t>0)mv.set(SL.dx,0,SL.dz);
-   const acc=DSH.on?0:(P.ground?14:4.5);P.vx+=(mv.x*spd-P.vx)*Math.min(1,acc*dt);P.vz+=(mv.z*spd-P.vz)*Math.min(1,acc*dt);
+   const acc=DSH.on?0:(P.ground?14:6.5);P.vx+=(mv.x*spd-P.vx)*Math.min(1,acc*dt);P.vz+=(mv.z*spd-P.vz)*Math.min(1,acc*dt);
    const feet=P.y,top=feet+1.8-P.crouch*.6;{const ns=Math.max(1,Math.ceil(Math.hypot(P.vx,P.vz)*dt/.2));for(let q=0;q<ns;q++){const nx=P.x+P.vx*dt/ns,nz=P.z+P.vz*dt/ns;if(!blocked(nx,P.z,feet,top,PR))P.x=nx;else P.vx=0;if(!blocked(P.x,nz,feet,top,PR))P.z=nz;else P.vz=0}}
    if(keys.Space&&P.ground){P.vy=7*(SL.jb>0?1.07:1);SL.jb=0;P.ground=false;snd(300,.1,'sine',.1)}
    P.vy-=(DSH.on?0:22)*dt;if(window.WTRP)WTRP.phys(dt);P.y+=P.vy*dt;if(P.vy>0){const hd=P.y+1.8,ho=hd-P.vy*dt;for(const c of cols)if(P.x+PR>c.a&&P.x-PR<c.b&&P.z+PR>c.c&&P.z-PR<c.d&&c.lo>=ho-.08&&hd>c.lo){P.y=c.lo-1.8;P.vy=0;break}}const g=groundAt(P.x,P.z,Math.max(P.y,0),PR);
@@ -686,7 +686,7 @@ function skel(ph,mv,o){o=o||{};const P3=(x,y,z)=>new V3(x,y,z),s=Math.sin,cs=Mat
  const leg=(sx,p,k)=>{const th=s(p)*amp*k+cr*.9,be=Math.max(0,-cs(p))*(.8+.4*run)*mv+cr*1.5,hp=P3(sx*.12,.93+bob,0),kn=hp.clone().add(P3(0,-.46*cs(th),.46*s(th))),f=kn.clone().add(P3(0,-.46*cs(th-be),.46*s(th-be)));return[hp,kn,f]},L=leg(-1,ph,1),R=leg(1,ph+Math.PI,lim);
  const
  ik=(S,W,A,B,po)=>{const d=W.clone().sub(S);let L=d.length()||.001;const dn=d.clone().multiplyScalar(1/L);L=Math.max(Math.abs(A-B)+.01,Math.min(A+B-.002,L));const x=(A*A-B*B+L*L)/(2*L),h=Math.sqrt(Math.max(0,A*A-x*x)),p=po.clone().addScaledVector(dn,-po.dot(dn)).normalize();return[S.clone().addScaledVector(dn,x).addScaledVector(p,h),S.clone().addScaledVector(dn,L)]},
- sL=P3(-.2,1.46+bob,lz),sR=P3(.2,1.46+bob,lz),gL=P3(.14,1.33+bob,.52+lz),gR=P3(.15,1.27+bob+rec*.05,.26+lz-rec*.14),wL=gL.clone().sub(gL.clone().sub(sL).normalize().multiplyScalar(.09)),wR=gR.clone().sub(gR.clone().sub(sR).normalize().multiplyScalar(.09)),
+ sL=P3(-.2,1.46+bob,lz),sR=P3(.2,1.46+bob,lz),mx=(a,b,k)=>a+(b-a)*k,ck=(o.cyk||0),ak=(o.adk||0),rd=o.rlp?Math.pow(Math.sin(Math.PI*o.rlp),.7):0,gL=P3(mx(mx(.14,.1,ck),.1,ak),mx(mx(1.33,1.13,ck),1.47,ak)+bob-.2*rd,mx(mx(.52,.5,ck),.55,ak)+lz-.04*rd),gR=P3(mx(mx(.15,.2,ck),.1,ak),mx(mx(1.27,1.08,ck),1.46,ak)+bob+rec*.05,mx(mx(.26,.3,ck),.3,ak)+lz-rec*.14),wL=gL.clone().sub(gL.clone().sub(sL).normalize().multiplyScalar(.09)),wR=gR.clone().sub(gR.clone().sub(sR).normalize().multiplyScalar(.09)),
  iL=ik(sL,wL,.27,.29,P3(-.6,-1,-.25)),iR=ik(sR,wR,.27,.29,P3(.6,-1,-.25)),
  eL=sur?P3(-.34,1.72+bob,.1):iL[0],eR=sur?P3(.34,1.72+bob,.1):iR[0],hL=sur?P3(-.24,2.02+bob,.08):iL[1],hR=sur?P3(.24,2.02+bob,.08):iR[1];
  return[P3(0,.97+bob,0),P3(0,1.38+bob+idle,.02+lz),P3(0,1.55+bob,.03+lz*1.3),P3(0,1.7+bob+idle-(inj?.05:0),.04+lz*1.6),P3(-.2,1.46+bob,lz),P3(.2,1.46+bob,lz),eL,eR,hL,hR,L[0],R[0],L[1],R[1],L[2],R[2]]}
@@ -1663,7 +1663,7 @@ function mpMsg(m){
  else if(m.t==='pl'){const p=MP.pl[m.id];if(p)toast(p.n+' LEFT');mpRemove(m.id)}
  else if(m.t==='tc'){MP.tc=m.tc}
  else if(m.t==='h'){const was=MP.host;MP.hostId=m.host;MP.host=m.host===MP.id;if(MP.host&&!was)mpBecomeHost()}
- else if(m.t==='s'){const p=MP.pl[m.i];if(p){p.tx=m.x;p.ty=m.y;p.tz=m.z;p.tyw=m.yw;p.al=m.a;p.cr=m.c;p.sp=m.v;if(!p.init){p.init=1;p.x=m.x;p.y=m.y;p.z=m.z;p.yw=m.yw}}}
+ else if(m.t==='s'){const p=MP.pl[m.i];if(p){p.tx=m.x;p.ty=m.y;p.tz=m.z;p.tyw=m.yw;p.al=m.a;p.cr=m.c;p.sp=m.v;p.rl=m.rl;p.ad=m.ad;p.f=m.f;if(!p.init){p.init=1;p.x=m.x;p.y=m.y;p.z=m.z;p.yw=m.yw}}}
  else if(m.t==='b'){MP.bs=m.d}
  else if(m.t==='err'){toast(m.m);mpGone()}}
 function mpAdd(p){if(MP.pl[p.id])return;const c=CH[p.ch]||CH[0],m=buildChar({v:c.v,team:p.tm});m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});m.g.visible=false;sc.add(m.g);
@@ -1688,11 +1688,11 @@ function mpTick(dt){
  if(state==='menu'||(state==='end'&&!MP.stay)){mpLeave();return}if(state==='end')return;
  if(state!=='play')return;
  const now=performance.now();mt=600-(now-(MP.t0||now))/1000;TK[0]=TK[1]=0;
- if(now-MP.ls>66&&MP.ws&&MP.ws.readyState===1){MP.ls=now;MP.ws.send(JSON.stringify({t:'s',x:P.x,y:P.y,z:P.z,yw:P.yaw,pt:P.pitch,a:P.alive?1:0,c:P.crouch>.5?1:0,v:Math.hypot(P.vx,P.vz),w:cur,h:Math.round(P.hp),k:(skId(cur)||''),sl:SL.k>.3?1:0}))}
+ if(now-MP.ls>66&&MP.ws&&MP.ws.readyState===1){MP.ls=now;MP.ws.send(JSON.stringify({t:'s',x:P.x,y:P.y,z:P.z,yw:P.yaw,pt:P.pitch,a:P.alive?1:0,c:P.crouch>.5?1:0,v:Math.hypot(P.vx,P.vz),w:cur,h:Math.round(P.hp),k:(skId(cur)||''),sl:SL.k>.3?1:0,rl:rel>0?1:0,ad:ads>.5?1:0,f:(performance.now()-(window.__szlf||0))<350?1:0}))}
  for(const id in MP.pl){const p=MP.pl[id];if(!p.init){p.g.visible=false;continue}
   const k=Math.min(1,dt*14);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let dy=p.tyw-p.yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yw+=dy*k;
   p.mv+=(Math.min(1,(p.sp||0)/4.6)-p.mv)*Math.min(1,dt*8);p.ph+=dt*7*p.mv*((p.sp||0)>6?1.5:1);
-  if(p.rag&&p.al)mpRevive(p);if(p.rag){p.g.visible=performance.now()-p.seen<4000;continue}p.g.visible=!!p.al;p.g.position.set(p.x,p.y,p.z);p.g.rotation.y=p.yw+Math.PI;try{p.m.pose(skel(p.ph,p.mv,{run:(p.sp||0)>6,cr:p.sl?.95:(p.cr?.8:0)}))}catch(e){}}
+  if(p.rag&&p.al)mpRevive(p);if(p.rag){p.g.visible=performance.now()-p.seen<4000;continue}p.g.visible=!!p.al;p.g.position.set(p.x,p.y,p.z);p.g.rotation.y=p.yw+Math.PI;try{{const dt=.016,cy=(p.sp||0)>6&&!p.f&&!p.ad&&!p.rl?1:0;p.cyk=(p.cyk||0)+(cy-(p.cyk||0))*.15;p.adk=(p.adk||0)+((p.ad?1:0)-(p.adk||0))*.2;p.m.pose(skel(p.ph,p.mv,{run:(p.sp||0)>6,cr:p.sl?.95:(p.cr?.8:0),cyk:p.cyk,adk:p.adk,rlp:p.rl?((performance.now()/1800)%1):0}))}}catch(e){}}
  if(MP.host)mpHostTick(now)}
 {const _sb=spawnBot;spawnBot=function(b){const i=bots.indexOf(b),r=BTI(i);b.team=MP.on?(r===MP.my?0:1):r;_sb(b);if(MP.on){b.x=(r?1:-1)*rnd(44,46.5);b.g.position.set(b.x,0,b.z)}}}
 {const _u=updBot;updBot=function(b,dt){if(MP.on&&!b.isRag){if(!MP.host){mpPuppet(b,dt);return}if(b.park)return}_u(b,dt)}}
@@ -3737,7 +3737,7 @@ setInterval(()=>{try{
  if(!RP.ws){if(now>=RP.next)rpOpen();return}
  if(!RP.ok||RP.ws.readyState!==1)return;
  if(now-RP.pg>10000){RP.pg=now;RP.ws.send('{"t":"ping"}')}
- if(now-RP.ls>=83){RP.ls=now;RP.ws.send(JSON.stringify({t:'s',x:P.x,y:P.y,z:P.z,yw:P.yaw,pt:P.pitch,a:P.alive?1:0,c:P.crouch>.5?1:0,v:Math.hypot(P.vx,P.vz),w:cur,h:Math.round(P.hp),k:(skId(cur)||''),sl:SL.k>.3?1:0}))}
+ if(now-RP.ls>=83){RP.ls=now;RP.ws.send(JSON.stringify({t:'s',x:P.x,y:P.y,z:P.z,yw:P.yaw,pt:P.pitch,a:P.alive?1:0,c:P.crouch>.5?1:0,v:Math.hypot(P.vx,P.vz),w:cur,h:Math.round(P.hp),k:(skId(cur)||''),sl:SL.k>.3?1:0,rl:rel>0?1:0,ad:ads>.5?1:0,f:(performance.now()-(window.__szlf||0))<350?1:0}))}
 }catch(e){}},50);
 {const _s=shoot;let lf=0;shoot=function(o,dir,w){try{if(RP.ok&&RP.ws&&RP.ws.readyState===1&&o===cam.position){const n=performance.now();if(n-lf>70){lf=n;RP.ws.send(JSON.stringify({t:'fx',w:cur}))}}}catch(e){}return _s.apply(this,arguments)}}
 window.__rp=RP;
@@ -8286,6 +8286,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.32</i> Sprinting: you can no longer shoot with the gun held at the sprint angle. The moment you start shooting the gun swings straight and fires. Online, other players now see you sprint with the gun held low, aim down sights with the gun at your face, and reload with your hand going to the magazine (needs the server update). Air control a little better.</li>'
 +'<li><i>11.31</i> Weapon feel (normal modes): a new reload where your left hand drops to the magazine, pulls it out and slides a new one in while the gun rolls toward you; the gun kicks back on every shot; sprinting lowers and angles the gun and widens the view a little; landing from a jump dips the view. (Hunger Games is not affected.)</li>'
 +'<li><i>11.30</i> Normal game modes: soldiers hold their rifle properly (bent elbows, both hands on the grip and handguard), in first person your hands grip every firearm, every soldier has a new shaped helmet, and each map has its own clean floor colour instead of the same cracked grey one. The picture is slightly brighter and more colourful on Medium and High (not Low).</li>'
 +'<li><i>11.29</i> iPad: High graphics now has the full hyper realistic detail of a computer (more trees, grass, flowers, rain and blood, sharper shadows and the sharpest hologram). It still lowers detail by itself if the iPad slows down, and Medium stays lighter</li>'
@@ -10055,18 +10056,17 @@ function szArmsUpd(){try{const g=szArmsMake(),w=W[cur],ok=!HGM.on&&state==='play
  g.visible=!!ok;if(!ok)return;const o=szGrips(cur);if(!o){g.visible=false;return}szPlace(g.userData.R,o.R,-1);szPlace(g.userData.L,o.L,1)}catch(e){if(!SZ.er){SZ.er=1;console.log('szArms',e)}}}
 // ---- weapon feel: sprint pose, recoil kick, landing dip, wider view while sprinting, reload with the left hand ----
 Object.assign(SZ,{spr:0,fov:0,land:0,pg:true,pvy:0,rt:0,mag:null,kick:0,pfl:0});
+{const _f=fire;fire=function(){if(SZ.spr>.12&&!HGM.on)return;const a=ammo[cur],m0=a?a.mag:0;const r=_f.apply(this,arguments);if(a&&a.mag<m0)window.__szlf=performance.now();return r}}
 {const _r=reload;reload=function(){const was=rel;_r.apply(this,arguments);if(rel>0&&was<=0)SZ.rt=rel}}
 function szMagMesh(){if(SZ.mag)return SZ.mag;const m=new THREE.Mesh(new THREE.BoxGeometry(.035,.11,.06),new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:.5,metalness:.4}));m.visible=false;m.renderOrder=6;gun.add(m);SZ.mag=m;return m}
 function szFeel(dt){try{const w=W[cur];if(!w||state!=='play'||!P.alive||HGM.on)return;const gunOk=!w.melee&&!w.it;
- const sp=Math.hypot(P.vx,P.vz),want=(gunOk&&P.ground&&sp>6.2&&ads<.05&&rel<=0&&keys.ShiftLeft&&!(window.MAN&&MAN.on))?1:0;SZ.spr+=(want-SZ.spr)*Math.min(1,dt*9);
+ const sp=Math.hypot(P.vx,P.vz),want=(gunOk&&P.ground&&sp>6.2&&ads<.05&&rel<=0&&!(SL&&SL.t>0)&&!(window.MAN&&MAN.on))?1:0;SZ.spr+=((mb[0]&&gunOk?0:want)-SZ.spr)*Math.min(1,dt*(mb[0]?20:9));
  const k=SZ.spr;
  if(k>.01){gun.position.x-=.07*k;gun.position.y-=.1*k;gun.position.z+=.02*k;gun.rotation.x+=.35*k;gun.rotation.y+=.55*k;gun.rotation.z-=.18*k}
  // kick: gun jumps back and up for a moment after every shot
  if(fl>SZ.pfl+.001)SZ.kick=1;SZ.pfl=fl;SZ.kick=Math.max(0,SZ.kick-dt*9);if(gunOk&&SZ.kick>0){const kk=SZ.kick*SZ.kick;gun.position.z+=.045*kk*(1-ads*.6);gun.position.y+=.012*kk;gun.rotation.x+=.05*kk*(1-ads*.5)}
  // landing: the view dips and recovers
  if(P.ground&&!SZ.pg&&SZ.pvy<-4)SZ.land=Math.min(1,-SZ.pvy/14);SZ.pg=P.ground;SZ.pvy=P.vy;SZ.land*=Math.max(0,1-dt*7);if(SZ.land>.01){cam.position.y-=.1*SZ.land;gun.position.y-=.03*SZ.land}
- // a little more field of view while sprinting
- SZ.fov+=((k>.5?5:0)-SZ.fov)*Math.min(1,dt*6);if(Math.abs(SZ.fov)>.05){cam.fov+=SZ.fov;cam.updateProjectionMatrix()}
 }catch(e){}}
 function szReload(){try{const g=SZ.arms;const w=W[cur];if(!g||!g.visible||!(rel>0)||!SZ.rt)return false;const p=Math.max(0,Math.min(1,1-rel/SZ.rt)),ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
  // gun: tilt up and roll toward you while the magazine is swapped

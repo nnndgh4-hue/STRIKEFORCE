@@ -13,18 +13,17 @@ function szArmsUpd(){try{const g=szArmsMake(),w=W[cur],ok=!HGM.on&&state==='play
  g.visible=!!ok;if(!ok)return;const o=szGrips(cur);if(!o){g.visible=false;return}szPlace(g.userData.R,o.R,-1);szPlace(g.userData.L,o.L,1)}catch(e){if(!SZ.er){SZ.er=1;console.log('szArms',e)}}}
 // ---- weapon feel: sprint pose, recoil kick, landing dip, wider view while sprinting, reload with the left hand ----
 Object.assign(SZ,{spr:0,fov:0,land:0,pg:true,pvy:0,rt:0,mag:null,kick:0,pfl:0});
+{const _f=fire;fire=function(){if(SZ.spr>.12&&!HGM.on)return;const a=ammo[cur],m0=a?a.mag:0;const r=_f.apply(this,arguments);if(a&&a.mag<m0)window.__szlf=performance.now();return r}}
 {const _r=reload;reload=function(){const was=rel;_r.apply(this,arguments);if(rel>0&&was<=0)SZ.rt=rel}}
 function szMagMesh(){if(SZ.mag)return SZ.mag;const m=new THREE.Mesh(new THREE.BoxGeometry(.035,.11,.06),new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:.5,metalness:.4}));m.visible=false;m.renderOrder=6;gun.add(m);SZ.mag=m;return m}
 function szFeel(dt){try{const w=W[cur];if(!w||state!=='play'||!P.alive||HGM.on)return;const gunOk=!w.melee&&!w.it;
- const sp=Math.hypot(P.vx,P.vz),want=(gunOk&&P.ground&&sp>6.2&&ads<.05&&rel<=0&&keys.ShiftLeft&&!(window.MAN&&MAN.on))?1:0;SZ.spr+=(want-SZ.spr)*Math.min(1,dt*9);
+ const sp=Math.hypot(P.vx,P.vz),want=(gunOk&&P.ground&&sp>6.2&&ads<.05&&rel<=0&&!(SL&&SL.t>0)&&!(window.MAN&&MAN.on))?1:0;SZ.spr+=((mb[0]&&gunOk?0:want)-SZ.spr)*Math.min(1,dt*(mb[0]?20:9));
  const k=SZ.spr;
  if(k>.01){gun.position.x-=.07*k;gun.position.y-=.1*k;gun.position.z+=.02*k;gun.rotation.x+=.35*k;gun.rotation.y+=.55*k;gun.rotation.z-=.18*k}
  // kick: gun jumps back and up for a moment after every shot
  if(fl>SZ.pfl+.001)SZ.kick=1;SZ.pfl=fl;SZ.kick=Math.max(0,SZ.kick-dt*9);if(gunOk&&SZ.kick>0){const kk=SZ.kick*SZ.kick;gun.position.z+=.045*kk*(1-ads*.6);gun.position.y+=.012*kk;gun.rotation.x+=.05*kk*(1-ads*.5)}
  // landing: the view dips and recovers
  if(P.ground&&!SZ.pg&&SZ.pvy<-4)SZ.land=Math.min(1,-SZ.pvy/14);SZ.pg=P.ground;SZ.pvy=P.vy;SZ.land*=Math.max(0,1-dt*7);if(SZ.land>.01){cam.position.y-=.1*SZ.land;gun.position.y-=.03*SZ.land}
- // a little more field of view while sprinting
- SZ.fov+=((k>.5?5:0)-SZ.fov)*Math.min(1,dt*6);if(Math.abs(SZ.fov)>.05){cam.fov+=SZ.fov;cam.updateProjectionMatrix()}
 }catch(e){}}
 function szReload(){try{const g=SZ.arms;const w=W[cur];if(!g||!g.visible||!(rel>0)||!SZ.rt)return false;const p=Math.max(0,Math.min(1,1-rel/SZ.rt)),ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
  // gun: tilt up and roll toward you while the magazine is swapped
