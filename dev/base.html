@@ -1461,7 +1461,7 @@ function applySkin(g,i){const id=skId(i);if(!id)return;const d=(window.skDef||(q
  meshes.forEach(m=>{const lum=m.material&&m.material.color?(m.material.color.r+m.material.color.g+m.material.color.b)/3:1;if(!m.geometry.attributes.color&&lum<.12&&!m.material.vertexColors)return;m.geometry=skGeo(m.geometry);m.material=mat;if(d.sc)m.scale.set(m.scale.x*d.sc[0],m.scale.y*d.sc[1],m.scale.z*d.sc[2])});
  const A=skAnch(g);(d.mods||[]).forEach(md=>{try{SKMOD[md[0]](g,A,md.slice(1))}catch(e){console.log('mod',md[0],e)}})}
 {const _gS=gunModel;gunModel=function(i){const g=_gS(i);try{applySkin(g,i)}catch(e){console.log('skin',e)}return g}}
-(function skLoop(t){requestAnimationFrame(skLoop);const s=t/1000;SKA.forEach(a=>{if(a.m)a.m.emissiveIntensity=a.b*(.78+.28*Math.sin(s*3+a.ph));if(a.o)a.o.rotation.z=s*a.spin})})(0);
+(function skLoop(t){requestAnimationFrame(skLoop);const s=t/1000;SKA.forEach(a=>{const fz=S.skmv===false;if(a.m)a.m.emissiveIntensity=a.b*(fz?1:(.78+.28*Math.sin(s*3+a.ph)));if(a.o)a.o.rotation.z=fz?0:s*a.spin})})(0);
 function refreshGun(i){try{if(!GM[i])return;gun.remove(GM[i]);GM[i]=gunModel(i);gun.add(GM[i]);delete TC['w'+i]}catch(e){console.log('refresh',e)}}
 function refreshAllSkins(){[0,1,2,3,4,7,8,9,10,11,12].concat((window.MELEE?MELEE():[]).filter(i=>i>12)).forEach(i=>{const m=GM[i];if(!m)return;const want=skId(i)||null,have=m.userData.skid||null;if(want!==have)refreshGun(i)})}
 {const _st=start;start=function(){try{refreshAllSkins()}catch(e){}_st.apply(this,arguments)}}

@@ -95,3 +95,7 @@ function szGear(r,c){try{const tor=r.hit&&r.hit[0];if(!tor||tor.userData.szg)ret
  if(k>.5&&P.ground&&S.gfx!=='low'&&Math.random()<.6&&SZ.dust.length<14){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SZ.dtx,transparent:true,depthWrite:false,opacity:.55}));sp.position.set(P.x-(SL.dx||0)*.4+(Math.random()-.5)*.5,P.y+.12,P.z-(SL.dz||0)*.4+(Math.random()-.5)*.5);sp.scale.setScalar(.35);sp.userData.l=.5;sc.add(sp);SZ.dust.push(sp)}
  for(let i=SZ.dust.length-1;i>=0;i--){const d=SZ.dust[i];d.userData.l-=.02;d.scale.addScalar(.03);d.position.y+=.012;d.material.opacity=Math.max(0,d.userData.l*1.1);if(d.userData.l<=0){sc.remove(d);d.material.dispose();SZ.dust.splice(i,1)}}
 }catch(e){}}}
+
+/* skins tab: moving accessories (spinning halos, pulsing glow) on or off */
+window.szSkMv=function(){S.skmv=S.skmv===false?true:false;try{save()}catch(e){}try{loadP()}catch(e){}};
+{const _s=skinPanel;skinPanel=function(){let h=_s.apply(this,arguments);return h+`<h3>OPTIONS</h3><div class='row'><button onclick='szSkMv()'>MOVING ACCESSORIES: ${S.skmv===false?'OFF':'ON'}</button></div><small>Turns the spinning halos and pulsing glow on skins on or off.</small>`}}

@@ -1,0 +1,3 @@
+async()=>{const H=__hg,M=H.HGM,out={};await new Promise(r=>H.hgRealLoad(r));for(let i=0;i<200&&!H.HGWR.ok;i++)await new Promise(r=>setTimeout(r,50));H.S.gfx='med';H.applyGfx();M.mapSel='quell';M.seed=5;H.hgStart();
+const c=H.cam;const shot=(nm,x,y,z,tx,ty,tz,f)=>{c.position.set(x,y,z);c.fov=f||60;c.updateProjectionMatrix();c.lookAt(tx,ty,tz);c.updateMatrixWorld(true);H.R.render(H.sc,c);out[nm]=H.R.domElement.toDataURL('image/jpeg',.85)};
+const m=M.waters[4],p=m.geometry.attributes.position,NX=22;[100,200].forEach((j,k)=>{let cx=0;for(let i=0;i<=NX;i++)cx+=p.getX(j*(NX+1)+i);cx/=NX+1;const z=p.getZ(j*(NX+1));out['r'+k]=cx.toFixed(0)+' '+z;const gy=H.hgH(cx+30,z);shot('r'+k,cx+30,gy+3,z-8,cx,-5,z+12,70)});return out}
