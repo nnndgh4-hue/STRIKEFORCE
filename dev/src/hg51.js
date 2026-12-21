@@ -19,3 +19,14 @@ function hgTPPlace(){const e=cam.position,f=new THREE.Vector3(0,0,-1).applyQuate
  HGTP.d=k<HGTP.d?k:HGTP.d+(k-HGTP.d)*.12;const q=Math.max(.12,HGTP.d);cam.position.set(e.x+(tx-e.x)*q,e.y+(ty-e.y)*q,e.z+(tz-e.z)*q);const g=hgG(cam.position.x,cam.position.z)+.25;if(cam.position.y<g)cam.position.y=g}
 {const _r=R.render.bind(R);R.render=function(s,c){if(c!==cam||!hgTPOn())return _r(s,c);const p=cam.position.clone(),A=HGM.arms,K=HGM.kitM,av=A&&A.visible,kv=K&&K.visible;
  if(A)A.visible=false;if(K)K.visible=false;let out;try{hgTPPlace();cam.updateMatrixWorld();out=_r(s,c)}finally{cam.position.copy(p);cam.updateMatrixWorld();if(A)A.visible=av;if(K)K.visible=kv}return out}}
+/* ===== the admin panel scrolls when it is taller than the screen; buttons fire on a tap, not when a swipe starts on them ===== */
+{const st=document.createElement('style');st.textContent='#hgap{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:none;max-height:calc(100vh - 140px);scrollbar-width:thin}#hgap>*{flex-shrink:0;touch-action:none}#hgap::-webkit-scrollbar{width:5px}#hgap::-webkit-scrollbar-thumb{background:#f668;border-radius:3px}';document.head.appendChild(st)}
+{let st=null,tgt=null,pass=false;
+ hgAP.addEventListener('pointerdown',e=>{if(pass)return;e.stopPropagation();e.stopImmediatePropagation();st={x:e.clientX,y:e.clientY,s:hgAP.scrollTop,id:e.pointerId};tgt=e.target},true);
+ hgAP.addEventListener('pointerup',e=>{if(!st||e.pointerId!==st.id)return;const moved=Math.hypot(e.clientX-st.x,e.clientY-st.y)>9||Math.abs(hgAP.scrollTop-st.s)>4,t=tgt;st=null;tgt=null;e.stopPropagation();if(moved||!t||!t.isConnected)return;
+  pass=true;try{t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId,pointerType:e.pointerType}))}catch(er){try{t.dispatchEvent(new MouseEvent('pointerdown',{bubbles:true,cancelable:true}))}catch(e2){}}pass=false},true);
+ hgAP.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;e.stopPropagation();if(e.pointerType!=='mouse'||e.buttons)hgAP.scrollTop=st.s-(e.clientY-st.y)},true);
+ hgAP.addEventListener('pointercancel',()=>{st=null;tgt=null},true);
+ ['touchstart','touchmove','touchend'].forEach(n=>hgAP.addEventListener(n,e=>{e.stopPropagation();if(n==='touchmove'&&e.cancelable)e.preventDefault()},{passive:false}));
+ hgAP.addEventListener('wheel',e=>{e.stopPropagation()},{passive:true});}
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(hgAP.style.display==='flex'){const H=innerHeight||600;let t=parseInt(hgAP.style.top)||124;if(H-t<300){t=10;hgAP.style.top='10px';hgAP.style.right=((hgAB.offsetWidth||0)>0?Math.max(hgAB.offsetWidth,hgInB.offsetWidth||0,hgTPBtn.offsetWidth||0)+20:140)+'px'}else hgAP.style.right='10px';hgAP.style.maxHeight=(H-t-10)+'px'}}catch(e){}}}
