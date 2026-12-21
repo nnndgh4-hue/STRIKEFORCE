@@ -7,7 +7,7 @@ function hgVestMesh(S){S=S||1;const g=new THREE.Group(),dk=new THREE.MeshStandar
   for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.2,4),vn);l.position.set(sd*.205,.2+i*.12,0);l.rotation.z=sd*.1;g.add(l)}}
  const belt=new THREE.Mesh(new THREE.TorusGeometry(.198,.014,5,18),vn);belt.rotation.x=Math.PI/2;belt.position.y=.2;belt.scale.y=.82;g.add(belt);
  g.scale.setScalar(S);return g}
-{const _m=hgModel;hgModel=function(id,s){if(id!=='vest')return _m(id,s);const G=new THREE.Group(),v=hgVestMesh(.9*(s||1));v.position.y=-.2*(s||1);G.add(v);return G}}
+{const _m=hgModel;hgModel=function(id,s){if(id==='ivest'){const G=new THREE.Group(),v=hgVestMesh(.95*(s||1));v.traverse(o=>{if(o.isMesh){o.material=o.material.clone();const c=o.material.color,l=(c.r+c.g+c.b)/3;o.material.color.setRGB(l*.9+.12,l*.95+.13,l+.15);o.material.metalness=.35;o.material.roughness=.55}});v.position.y=-.2*(s||1);G.add(v);return G}if(id!=='vest')return _m(id,s);const G=new THREE.Group(),v=hgVestMesh(.9*(s||1));v.position.y=-.2*(s||1);G.add(v);return G}}
 /* other players wear it too */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{HGM.vsT=(HGM.vsT||0)-dt;if(HGM.vsT>0||!HGM.on)return;HGM.vsT=.7;for(const b of HGM.bots){if(!b.body||!b.human)continue;const want=!!b.av&&!b.dead;if(want&&!b.vestM){b.vestM=hgVestMesh(1);b.body.add(b.vestM)}else if(!want&&b.vestM){b.body.remove(b.vestM);b.vestM=null}}}catch(e){}}}
 /* ---- state helpers ---- */
@@ -24,9 +24,9 @@ const hgInB=document.createElement('div');hgInB.id='hginvb';hgInB.textContent='�
 +'#hgdrag{position:fixed;z-index:90;pointer-events:none;width:54px;height:54px;border-radius:10px;background:#2a3446e8;border:2px solid #f2d98a;display:none;align-items:center;justify-content:center;font-size:28px}';document.head.appendChild(st)}
 HGM.lh=null;HGM.armor=null;HGM.sack=null;HGM.invOpen=0;HGM.invSel=null;
 const hgDrag=document.createElement('div');hgDrag.id='hgdrag';document.body.appendChild(hgDrag);
-const hgSlGet=d=>{if(d.t==='h')return d.i<HGM.cap?(HGM.inv[d.i]||null):null;if(d.t==='s')return HGM.sack?HGM.sack[d.i]:null;if(d.t==='L')return HGM.lh?{id:'shield',n:1}:null;if(d.t==='A')return(HGM.armor&&HGM.armH>0)?{id:'vest',n:1,d:HGM.armH}:null;return null};
-function hgSlSet(d,it){if(d.t==='h'){if(it){if(d.i<HGM.inv.length)HGM.inv[d.i]=it;else HGM.inv.push(it)}else if(d.i<HGM.inv.length)HGM.inv.splice(d.i,1)}else if(d.t==='s')HGM.sack[d.i]=it||null;else if(d.t==='L')HGM.lh=it?'shield':null;else if(d.t==='A'){if(it){HGM.armor='vest';HGM.armH=it.d||220}else{HGM.armor=null;HGM.armH=0}}}
-const hgSlOk=(d,it)=>!it||(d.t==='L'?it.id==='shield':d.t==='A'?it.id==='vest':true);
+const hgSlGet=d=>{if(d.t==='h')return d.i<HGM.cap?(HGM.inv[d.i]||null):null;if(d.t==='s')return HGM.sack?HGM.sack[d.i]:null;if(d.t==='L')return HGM.lh?{id:'shield',n:1}:null;if(d.t==='A')return(HGM.armor&&HGM.armH>0)?{id:HGM.armor,n:1,d:HGM.armH}:null;return null};
+function hgSlSet(d,it){if(d.t==='h'){if(it){if(d.i<HGM.inv.length)HGM.inv[d.i]=it;else HGM.inv.push(it)}else if(d.i<HGM.inv.length)HGM.inv.splice(d.i,1)}else if(d.t==='s')HGM.sack[d.i]=it||null;else if(d.t==='L')HGM.lh=it?'shield':null;else if(d.t==='A'){if(it){HGM.armor=it.id;HGM.armH=it.d||hgArmMax(it.id)}else{HGM.armor=null;HGM.armH=0}}}
+const hgSlOk=(d,it)=>!it||(d.t==='L'?it.id==='shield':d.t==='A'?hgIsArm(it.id):true);
 function hgInvChange(){const so=HGM.invSelObj;HGM.sel=so?HGM.inv.indexOf(so):-1;HGM.draw=0;HGM.useT=0;try{hgSetHeld()}catch(e){}hgBarDirty();HGM.invDirty=1}
 function hgInvMove(f,t){if(f.t===t.t&&f.i===t.i)return;const a=hgSlGet(f),b=hgSlGet(t);if(!a)return;
  if(!hgSlOk(t,a)){toast(t.t==='L'?'ONLY A SHIELD GOES IN THE LEFT HAND':'ONLY ARMOR GOES THERE');return}
@@ -37,11 +37,11 @@ function hgInvMove(f,t){if(f.t===t.t&&f.i===t.i)return;const a=hgSlGet(f),b=hgSl
  else{hgSlSet(f,b);hgSlSet(t,a)}
  /* a hotbar item sent to the left hand / armor is removed from the hotbar, taking nothing else with it */
  hgInvChange();try{snd(520,.05,'square',.08)}catch(e){}}
-function hgInvDrop(d){const it=hgSlGet(d);if(!it)return;HGM.invSelObj=HGM.sel>=0?HGM.inv[HGM.sel]:null;let arrs;if(it.id==='bow'&&d.t==='h'){arrs=HGM.arrows;HGM.arrows=0}if(it.id==='vest')arrs=it.d;
+function hgInvDrop(d){const it=hgSlGet(d);if(!it)return;HGM.invSelObj=HGM.sel>=0?HGM.inv[HGM.sel]:null;let arrs;if(it.id==='bow'&&d.t==='h'){arrs=HGM.arrows;HGM.arrows=0}if(hgIsArm(it.id))arrs=it.d;
  hgSlSet(d,null);const f=hgFwd(),x=P.x+f[0]*1.3,z=P.z+f[1]*1.3;hgGround(it.id,it.n||1,x,z,null);const r=HGM.gi[HGM.gi.length-1];if(r&&arrs!=null)r.arrs=arrs;
  if(HGM.invSelObj&&HGM.inv.indexOf(HGM.invSelObj)<0)HGM.invSelObj=null;HGM.invSel=null;hgInvChange();toast('DROPPED '+HGIT[it.id].n)}
-{const _a=hgAdd;hgAdd=function(id,n,force,arr){if(id==='vest'){if(HGM.inv.length>=HGM.cap&&!force){toast('INVENTORY FULL');return false}HGM.inv.push({id,n:1,d:arr||220});hgBarDirty();return true}return _a.apply(this,arguments)}}
-{const _s=hgSelect;hgSelect=function(i){const s=HGM.inv[i];if(s&&(s.id==='shield'||s.id==='vest')){toast(s.id==='shield'?'PUT THE SHIELD IN YOUR LEFT HAND (INVENTORY)':'PUT THE VEST ON IN INVENTORY (ARMOR BOX)');return}return _s.apply(this,arguments)}}
+{const _a=hgAdd;hgAdd=function(id,n,force,arr){if(hgIsArm(id)){if(HGM.inv.length>=HGM.cap&&!force){toast('INVENTORY FULL');return false}HGM.inv.push({id,n:1,d:arr||hgArmMax(id)});hgBarDirty();return true}return _a.apply(this,arguments)}}
+{const _s=hgSelect;hgSelect=function(i){const s=HGM.inv[i];if(s&&(s.id==='shield'||hgIsArm(s.id))){toast(s.id==='shield'?'PUT THE SHIELD IN YOUR LEFT HAND (INVENTORY)':'PUT THE '+HGIT[s.id].n+' ON IN INVENTORY (ARMOR BOX)');return}return _s.apply(this,arguments)}}
 /* ---- the character picture ---- */
 function hgInvChar(){const c=hgIn.querySelector('canvas');if(!c)return;const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
  const sh=g.createRadialGradient(W/2,H-18,4,W/2,H-18,50);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.beginPath();g.ellipse(W/2,H-18,50,10,0,0,6.283);g.fill();
@@ -58,19 +58,19 @@ function hgInvChar(){const c=hgIn.querySelector('canvas');if(!c)return;const g=c
  g.fillStyle='#fff';g.beginPath();g.ellipse(cx-7,36,3.4,2.4,0,0,6.283);g.ellipse(cx+7,36,3.4,2.4,0,0,6.283);g.fill();g.fillStyle='#2a3a2a';g.beginPath();g.arc(cx-7,36,1.7,0,6.283);g.arc(cx+7,36,1.7,0,6.283);g.fill();
  g.strokeStyle='#8a4a3a';g.lineWidth=1.6;g.beginPath();g.moveTo(cx-5,48);g.quadraticCurveTo(cx,51,cx+5,48);g.stroke();
  if(HGM.armor&&HGM.armH>0){ /* the bark vest: overlapping curved plates, vine ties and straps */
-  const cols=['#4a3322','#6e4d2f','#5a3f28'];for(let r=0;r<3;r++)for(let k=0;k<4;k++){const x=cx-25+k*12.6+(r%2)*3,y=66+r*17;g.fillStyle=cols[(r+k)%3];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-3,x+13,y);g.lineTo(x+12,y+17);g.quadraticCurveTo(x+6,y+19,x+1,y+17);g.closePath();g.fill();g.strokeStyle='rgba(20,10,4,.55)';g.lineWidth=.8;g.stroke();g.strokeStyle='rgba(255,230,190,.12)';g.beginPath();g.moveTo(x+3,y+3);g.lineTo(x+4,y+14);g.stroke()}
+  const cols=HGM.armor==='ivest'?['#4b4f55','#6d737b','#3a3e44']:['#4a3322','#6e4d2f','#5a3f28'];for(let r=0;r<3;r++)for(let k=0;k<4;k++){const x=cx-25+k*12.6+(r%2)*3,y=66+r*17;g.fillStyle=cols[(r+k)%3];g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-3,x+13,y);g.lineTo(x+12,y+17);g.quadraticCurveTo(x+6,y+19,x+1,y+17);g.closePath();g.fill();g.strokeStyle='rgba(20,10,4,.55)';g.lineWidth=.8;g.stroke();g.strokeStyle='rgba(255,230,190,.12)';g.beginPath();g.moveTo(x+3,y+3);g.lineTo(x+4,y+14);g.stroke()}
   g.strokeStyle='#3f5a2a';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(cx-17,58);g.quadraticCurveTo(cx-15,50,cx-8,56);g.moveTo(cx+17,58);g.quadraticCurveTo(cx+15,50,cx+8,56);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(cx-26,100);g.lineTo(cx+26,100);g.stroke()}
  if(HGM.lh==='shield'){const sx=cx-50,sy=88;g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;const sg=g.createLinearGradient(sx,sy,sx+30,sy+54);sg.addColorStop(0,'#b9c2cf');sg.addColorStop(1,'#6a7788');g.fillStyle=sg;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+30,sy);g.quadraticCurveTo(sx+32,sy+40,sx+15,sy+58);g.quadraticCurveTo(sx-2,sy+40,sx,sy);g.fill();g.restore();g.strokeStyle='#3a4658';g.lineWidth=2;g.stroke();g.fillStyle='#e6c25a';g.beginPath();g.arc(sx+15,sy+22,6,0,6.283);g.fill()}
  const s=HGM.sel>=0?HGM.inv[HGM.sel]:null;if(s&&HGIT[s.id].t!=='gear'){g.font='26px serif';g.textAlign='center';g.fillText(HGIT[s.id].e,cx+44,118)}}
 /* ---- the panel ---- */
-function hgSlHTML(d,lab){const it=hgSlGet(d),k=d.t+(d.i==null?'':d.i);let x='';if(it){const I=HGIT[it.id];x='<b>'+I.e+'</b><i>'+I.n+'</i>'+(it.n>1?'<em>x'+it.n+'</em>':(it.id==='bow'?'<em>'+HGM.arrows+'</em>':(it.id==='vest'?'<em>'+Math.round((it.d||0)/2.2)+'%</em>':'')))}else x='<i style="opacity:.45">'+(lab||'EMPTY')+'</i>';
+function hgSlHTML(d,lab){const it=hgSlGet(d),k=d.t+(d.i==null?'':d.i);let x='';if(it){const I=HGIT[it.id];x='<b>'+I.e+'</b><i>'+I.n+'</i>'+(it.n>1?'<em>x'+it.n+'</em>':(it.id==='bow'?'<em>'+HGM.arrows+'</em>':(hgIsArm(it.id)?'<em>'+Math.round((it.d||0)/hgArmMax(it.id)*100)+'%</em>':'')))}else x='<i style="opacity:.45">'+(lab||'EMPTY')+'</i>';
  const sel=HGM.invSel&&HGM.invSel.t===d.t&&HGM.invSel.i===d.i;return '<div class="sl'+(sel?' sel':'')+(d.t==='h'&&d.i===HGM.sel&&it?' dn':'')+'" data-t="'+d.t+'" data-i="'+(d.i==null?'':d.i)+'">'+(d.t==='h'?'<u>'+(d.i+1)+'</u>':'')+x+'</div>'}
 function hgInvUI(){HGM.invDirty=0;if(!HGM.invOpen){hgIn.style.display='none';return}
  let h='<h3><span>🎒 INVENTORY</span><u data-x="1">CLOSE (B)</u></h3><div class="lb">HOTBAR · '+HGM.inv.length+'/'+HGM.cap+(HGM.cap>5?' · BACKPACK':'')+'</div><div class="row">';
  for(let i=0;i<HGM.cap;i++)h+=hgSlHTML({t:'h',i});h+='</div>';
  if(HGM.sack){h+='<div class="lb">SACK · 2 EXTRA SLOTS (NOT ON YOUR HOTBAR)</div><div class="row">'+hgSlHTML({t:'s',i:0},'SACK')+hgSlHTML({t:'s',i:1},'SACK')+'</div>'}
  h+='<div class="eq"><div class="c"><div class="lb">LEFT HAND · SHIELD</div>'+hgSlHTML({t:'L'},'SHIELD')+'</div><div class="c"><div class="lb">ARMOR</div>'+hgSlHTML({t:'A'},'ARMOR')+'</div></div>';
- const sd=HGM.invSel,it=sd&&hgSlGet(sd);let acts='';if(it){const I=HGIT[it.id];if(sd.t==='L'||sd.t==='A')acts+='<div data-a="un">TAKE OFF</div>';else if(it.id==='shield')acts+='<div data-a="eq">EQUIP LEFT</div>';else if(it.id==='vest')acts+='<div data-a="eq">WEAR</div>';else if(sd.t==='h'&&HGM.sack)acts+='<div data-a="st">TO SACK</div>';else if(sd.t==='s')acts+='<div data-a="out">TO HOTBAR</div>';acts+='<div class="d" data-a="dr">DROP</div>'}
+ const sd=HGM.invSel,it=sd&&hgSlGet(sd);let acts='';if(it){const I=HGIT[it.id];if(sd.t==='L'||sd.t==='A')acts+='<div data-a="un">TAKE OFF</div>';else if(it.id==='shield')acts+='<div data-a="eq">EQUIP LEFT</div>';else if(hgIsArm(it.id))acts+='<div data-a="eq">WEAR</div>';else if(sd.t==='h'&&HGM.sack)acts+='<div data-a="st">TO SACK</div>';else if(sd.t==='s')acts+='<div data-a="out">TO HOTBAR</div>';acts+='<div class="d" data-a="dr">DROP</div>'}
  h+='<div class="acts">'+acts+'</div><div class="hp">DRAG BOXES TO SWAP · TAP A BOX FOR BUTTONS · DRAG OUT OF THE PANEL TO DROP</div>';
  hgIn.innerHTML=h;hgIn.style.display='block'}
 function hgInvToggle(on){if(on===undefined)on=!HGM.invOpen;if(on&&!(HGM.on&&HGM.map&&P.alive&&HGM.ph==='play'&&!HGM.view))return;HGM.invOpen=on?1:0;HGM.invSel=null;if(on){try{document.exitPointerLock()}catch(e){}}hgInvUI()}
@@ -98,9 +98,12 @@ addEventListener('keydown',e=>{if(!HGM.on||HGM.typing||document.activeElement===
   const sig=HGM.cap+'|'+(HGM.sack?1:0)+'|'+HGM.inv.length+'|'+(HGM.lh?1:0)+'|'+(HGM.armor?1:0);if(HGM.invSig!==sig){HGM.invSig=sig;HGM.invDirty=1}
   if(HGM.invOpen&&HGM.invDirty&&!(hgDg&&hgDg.on))hgInvUI()}catch(e){console.error('inv',e)}}}
 /* a fallen player drops what they wore and stored */
-{const _f=hgFall;hgFall=function(){if(P.alive){try{const f=hgFwd();[{t:'L'},{t:'A'},{t:'s',i:0},{t:'s',i:1}].forEach((d,k)=>{const it=hgSlGet(d);if(it){hgGround(it.id,1,P.x+Math.cos(k*1.6)*1.1,P.z+Math.sin(k*1.6)*1.1,null);const r=HGM.gi[HGM.gi.length-1];if(r&&it.id==='vest')r.arrs=it.d}});HGM.lh=null;HGM.armor=null;HGM.armH=0;if(HGM.sack)HGM.sack=[null,null];HGM.invOpen=0;hgIn.style.display='none'}catch(e){}}return _f.apply(this,arguments)}}
+{const _f=hgFall;hgFall=function(){if(P.alive){try{const f=hgFwd();[{t:'L'},{t:'A'},{t:'s',i:0},{t:'s',i:1}].forEach((d,k)=>{const it=hgSlGet(d);if(it){hgGround(it.id,1,P.x+Math.cos(k*1.6)*1.1,P.z+Math.sin(k*1.6)*1.1,null);const r=HGM.gi[HGM.gi.length-1];if(r&&hgIsArm(it.id))r.arrs=it.d}});HGM.lh=null;HGM.armor=null;HGM.armH=0;if(HGM.sack)HGM.sack=[null,null];HGM.invOpen=0;hgIn.style.display='none'}catch(e){}}return _f.apply(this,arguments)}}
 {const _r=hgS2Reset;hgS2Reset=function(){_r();HGM.lh=null;HGM.armor=null;HGM.armH=0;HGM.sack=null;HGM.invOpen=0;HGM.invSel=null;hgIn.style.display='none'}}
 /* leaving the match (dead, won, quit) must remove the button and panel from the menu screens */
 function hgInvHideAll(){HGM.invOpen=0;hgIn.style.display='none';hgInB.style.display='none';hgDrag.style.display='none';hgDg=null}
 setInterval(()=>{try{if(!(HGM.on&&HGM.map&&typeof state!=='undefined'&&state==='play')){if(hgInB.style.display!=='none'||hgIn.style.display!=='none')hgInvHideAll()}}catch(e){}},250);
 {const _c=hgS2Clear;hgS2Clear=function(){_c.apply(this,arguments);try{hgInvHideAll()}catch(e){}}}
+
+/* with the inventory open on a computer the mouse is free, so the main loop skips your movement: keep gravity going so you never hang in the air, and stand still */
+{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.on&&HGM.invOpen&&P.alive&&!TOUCH&&!(window.MP&&MP.on)&&document.pointerLockElement!==R.domElement&&HGM.ph==='play'&&!HGM.climb){P.vx=P.vz=0;P.vy=Math.min(P.vy||0,0)-22*dt;P.y+=P.vy*dt;const g=groundAt(P.x,P.z,Math.max(P.y,0)+.6,PR);if(P.y<=g){P.y=g;P.vy=0;P.ground=true}else P.ground=false}}catch(e){console.error('invfall',e)}}}

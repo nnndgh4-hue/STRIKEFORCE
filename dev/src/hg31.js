@@ -1,6 +1,6 @@
 /* ===== many more crafting options: weapons, ranged, defence, medicine/food, traps and tools ===== */
 HGIT.club={n:'WOODEN CLUB',e:'🏏',t:'melee',dmg:54,rate:.7,rng:2.5,m:'hammer',len:.85,w:0};
-HGIT.vest={n:'BARK VEST',e:'🥋',t:'gear',w:0};
+HGIT.vest={n:'BARK VEST',e:'🥋',t:'gear',w:0};HGIT.ivest={n:'IRONBARK ARMOUR',e:'🦺',t:'gear',w:0};
 HGIT.poult={n:'HERBAL POULTICE',e:'🌿',t:'food',use:2,hp:75,stack:1,w:0};
 HGIT.dew={n:'DEW WATER',e:'💧',t:'food',use:1,thi:38,stack:1,w:0};
 HGIT.paste={n:'FORAGED PASTE',e:'🥣',t:'food',use:1.6,hun:30,hp:12,stack:1,w:0};
@@ -18,6 +18,7 @@ HGREC.length=0;
   {k:'tk2',n:'2 THROWING KNIVES',e:'🗡',d:'THROW THEM AT RANGE',c:{stick:1,flint:2},run(){if(!hgAdd('tknife',2)){toast('INVENTORY FULL');return false}}}],
  ['DEFENCE AND STORAGE',{k:'shield',n:'WOODEN SHIELD',e:'🛡',d:'BLOCK WITH IT',c:{stick:4,vine:2}},
   {k:'vest',n:'BARK VEST',e:'🥋',d:'WEAR IT IN INVENTORY · SOAKS 35% OF DAMAGE UNTIL IT BREAKS',c:{stick:3,vine:3,moss:1}},
+  {k:'ivest',n:'IRONBARK ARMOUR',e:'🦺',d:'HEAVY ARMOUR · WEAR IT IN INVENTORY · SOAKS 55% OF DAMAGE AND LASTS 2.5× LONGER THAN THE BARK VEST',c:{stick:10,vine:8,moss:5,flint:6}},
   {k:'sack',n:'SACK',e:'👝',d:'+2 STORAGE SLOTS IN YOUR INVENTORY',c:{vine:3,moss:2,stick:1},run(){if(HGM.sack){toast('YOU ALREADY HAVE A SACK');return false}HGM.sack=[null,null];toast('SACK: 2 EXTRA STORAGE SLOTS (OPEN INVENTORY)');HGM.invDirty=1}}],
  ['MEDICINE AND FOOD',{k:'bandage',n:'BANDAGE',e:'🩹',d:'STOPS BLEEDING',c:{moss:2,vine:1}},
   {k:'poult',n:'HERBAL POULTICE',e:'🌿',d:'HEALS AND STOPS BLEEDING',c:{moss:3,vine:1}},
@@ -58,8 +59,8 @@ function hgTrapFire(t,who,b){const f=t.k;
    if(!HGM.guest&&!HGM.view){for(const b of HGM.bots){if(b.dead||b.human||b.hp==null)continue;if(Math.abs(b.x-t.x)<(t.k?1.6:.95)&&Math.abs(b.z-t.z)<(t.k?1.6:.95)&&t.t<=0){hgTrapFire(t,'b',b);break}}}}
  }catch(e){console.error('trap',e)}}}
 /* the bark vest soaks part of every hit */
-{const _h=hgHitP;hgHitP=function(dmg,sx,sz,sy,why){try{if(HGM.armor&&HGM.armH>0&&dmg>0){const ab=Math.min(HGM.armH,dmg*.35);HGM.armH-=ab;dmg-=ab;if(HGM.armH<=0){HGM.armH=0;HGM.armor=null;HGM.invDirty=1;toast('YOUR BARK VEST BROKE AND FELL APART')}}}catch(e){}return _h.call(this,dmg,sx,sz,sy,why)}}
-{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(HGM.armor&&HGM.armH>0){const el=document.getElementById('hgs');if(el)el.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:#6aa8e0;background:#0c1a2ad0">🛡 BARK VEST · '+Math.round(HGM.armH)+'</div>')}}catch(e){}}}
+{const _h=hgHitP;hgHitP=function(dmg,sx,sz,sy,why){try{if(HGM.armor&&HGM.armH>0&&dmg>0){const iv=HGM.armor==='ivest',ab=Math.min(HGM.armH,dmg*(iv?.55:.35));HGM.armH-=ab;dmg-=ab;if(HGM.armH<=0){HGM.armH=0;HGM.armor=null;HGM.invDirty=1;toast(iv?'YOUR IRONBARK ARMOUR CRACKED AND FELL APART':'YOUR BARK VEST BROKE AND FELL APART')}}}catch(e){}return _h.call(this,dmg,sx,sz,sy,why)}}
+{const _h=hgHud;hgHud=function(){_h.apply(this,arguments);try{if(HGM.armor&&HGM.armH>0){const el=document.getElementById('hgs');if(el)el.insertAdjacentHTML('beforeend','<div class="inj" style="border-left-color:#6aa8e0;background:#0c1a2ad0">🛡 '+(HGM.armor==='ivest'?'IRONBARK ARMOUR':'BARK VEST')+' · '+Math.round(HGM.armH)+'</div>')}}catch(e){}}}
 /* a categorised crafting list */
 function hgCraftUI(){if(!HGM.crOpen){hgCr.style.display='none';return}const M=HGM.mats;hgCr.innerHTML='<h3>🔨 CRAFTING</h3><div class="m">'+Object.keys(HGRES).map(k=>'<span>'+HGRES[k].e+' '+HGRES[k].p+' '+M[k]+'</span>').join('')+'</div>'+HGREC.map((r,i)=>(r.cat?'<div style="margin:10px 0 3px;font:900 10px Inter,sans-serif;letter-spacing:.2em;color:#f2d98a">'+r.cat+'</div>':'')+'<div class="r'+(hgCan(r)?'':' no')+'" data-i="'+i+'"><div style="font-size:22px">'+r.e+'</div><div><b>'+r.n+'</b><i>'+r.d+' · '+Object.keys(r.c).map(k=>r.c[k]+' '+HGRES[k].n).join(' + ')+'</i></div><div class="go">MAKE</div></div>').join('')+'<div class="x">CLOSE (X)</div>';hgCr.style.display='block'}
 {const _c=hgCraft;hgCraft=function(r){if(!r||!r.run)return _c.apply(this,arguments);if(!hgCan(r)){toast('NOT ENOUGH MATERIALS');return}if(r.run()===false)return;for(const k in r.c)HGM.mats[k]-=r.c[k];toast('CRAFTED '+r.n);try{snd(420,.12,'triangle',.14)}catch(e){}hgCraftUI()}}

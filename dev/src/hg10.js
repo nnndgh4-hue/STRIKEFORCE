@@ -46,7 +46,7 @@ function hgHostOnline(){if(!AX.tok){toast('LOG IN TO PLAY ONLINE');return}
 function hgPubEntry(b){return[r1(b.x),r1(b.y),r1(b.z),Math.round(b.yaw*100)/100,Math.round(b.hp),Math.round(b.hun),Math.round(b.thi),b.dead?1:0,b.wep||'',b.shield?1:0,b.atkT>0?1:0]}
 const hgMeEntry=()=>[r1(P.x),r1(P.y),r1(P.z),Math.round((P.yaw+Math.PI)*100)/100,Math.round(P.hp),Math.round(HGM.hun),Math.round(HGM.thi),P.alive?0:1,HGM.hold==='shield'?'':(HGM.hold||''),(HGM.shieldOn||HGM.hold==='shield')?1:0,HGM.atkT>0?1:0];
 function hgPublish(){if(!HGN.ws||HGN.mode!=='host')return;const arr=new Array(HGPN).fill(null);HGM.bots.forEach(b=>{if(b.slot!=null)arr[b.slot]=hgPubEntry(b)});arr[HGM.me]=hgMeEntry();
- hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,sv:Math.round(HGM.storm||0),fg:Math.round(HGM.fogT||0),o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?(HGN.myName||'YOU'):'',b:arr}})}
+ hgSend({t:'hg',a:'st',s:{l:hgLeft(),c:Math.round(HGM.clock),d:Math.floor(HGM.clock/480)+1,ze:Math.round(HGM.ze),ph:HGM.ph,sv:Math.round(HGM.storm||0),fg:Math.round(HGM.fogT||0),o:HGM.over?1:0,w:HGM.winner?HGM.winner.name:HGM.won?(HGN.myName||'YOU'):'',b:arr,mt:hgMuttPub()}})}
 function hgPosePub(dt){HGN.pt=(HGN.pt||0)-dt;if(HGN.pt>0)return;HGN.pt=.1;hgSend({t:'hg',a:'p',d:hgMeEntry(),v:Math.round((HGM.vis||1)*100)/100,nz:Math.round(HGM.nz||0),av:(HGM.armor&&HGM.armH>0)?1:0})}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(HGM.net&&HGN.mode==='host'){HGN.t-=dt;if(HGN.t<=0){HGN.t=.1;hgPublish()}}
   if(HGM.net&&HGN.mode==='guest'&&HGN.live)hgPosePub(dt);if(HGM.view||HGM.guest){hgViewZone(dt)}}catch(e){console.error('hg10',e)}}}

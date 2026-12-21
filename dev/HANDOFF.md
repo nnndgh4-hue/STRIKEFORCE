@@ -75,3 +75,15 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 7. Everything in the game the tests can reach is on `window.__hg` (list in rb.sh); add a name there if you need it.
 8. Known open bug (seen 2026-12-21, owner said leave it for now): on a touch screen, after you die in the Hunger Games you come back alive at another spot while the SPECTATE/MENU screen is up and can walk. Reproduce with a death test using has_touch (P.alive turns true after hgFall); on a computer it does not happen.
 - 2026-12-21 water check: wfl2.js/wfl3.js measure every water edge against the DRAWN ground (run one map per page: after a map switch the other map's objects stay in the scene, hidden, and confuse the count). Springs are flat sites (HGQ.SPR in hg21). Low river discs search 4 r for a bank.
+
+
+## Wolf mutts, third person, wolf meat, Ironbark Armour (11.41–11.42)
+- hg49.js: WOLF MUTTS. The wolf is lofted skin plus fur shells (`hgMuttLoft`, `hgMuttGeo`; the shell shader is in `hgMuttMats`; shells only within 34 m and on Medium/High). Three coats (`HGMU_COAT`, id%3).
+  - Admin panel: count −/+, kill style (`HGMU.gore`: random/throat/limbs/drag/frenzy), summon, remove all.
+  - Host runs the AI (`hgMuttAI`, attacks `m.ak` 1 bite, 2 claw, 3 maul) and kills (`hgMuttStartMaul`/`hgMuttMaul`). Gore goes out as events (`hgMuttEv`: W wounds, S sever+carry, D drop, G gibs, B blood, M drag) inside the `st` message as `mt:{w,e}`.
+  - Guests send `mut` (admin only, with `g` = kill style) and `mh` (hits). The server must relay both (`HG_GUEST`); 'mut' is admin-checked like 'vol'.
+  - Screen marks when bitten or clawed: `hgMuttScreen`.
+- hg50.js: armour helpers (`hgIsArm`, `hgArmMax`; the armour slot now holds 'vest' or 'ivest'), wolf meat (`rmeat`/`cmeat`; 2 drop per dead mutt via hgGround so guests get them), cooking (`hgCookUpd`: within 1.5 m of a burning fire for 6 s; the colour change finds materials by `userData.meatSlab/meatFat/meatBone` because the realistic pipeline copies materials).
+- hg51.js: THIRD PERSON, Hunger Games only (H key / 👁 button; `HGTP.m` 0/1/2, saved in localStorage). A wrapper on `R.render` moves the camera only for the draw and puts it back; your body comes from hg41 `hgSelfMake` (real materials in third person; a simple body on Low).
+- Tests: t/mutt.js, t/meat.js, t/arm.js (run5.py); pictures t/s19.js, t/s20.js, t/s21.js (shot.py).
+- Not checked on a real device: frame rate with many mutts on iPad High (about 25 draw calls per wolf), and third person with touch controls.
