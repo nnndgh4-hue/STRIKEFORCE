@@ -64,3 +64,13 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - Not tested yet: real online match with several devices, iPad, real frame rate. The owner's open checks: smoothness, bow hand, medkit click, hologram and music, lava edge, lakes, sticks glint.
 - Owner's wishes to keep: commits as anonymous, ask before pushing, things-to-check list, honest about untested parts, works with touch and mouse, Low graphics keeps the old look.
 - build 211: `hgLt()` (hg36) = touch screen on Medium. Every detail cut for touch uses it, so an iPad on High gets full computer detail; the speed governor in hg41 still lowers it. Test as an iPad with shotpad.py / run5pad.py.
+
+## Seeing the game: screenshots and tests (any chat can do this)
+1. From the repo root: `bash dev/t/setup.sh` (copies the dev folder to /tmp/hg, installs three.js r128 from npm, Playwright + Chromium, builds). The game runs on a software renderer, so keep pictures small (VW=640-960) and run one browser at a time or it runs out of memory.
+2. Rebuild after editing /tmp/hg/src: `cd /tmp/hg && ./rb.sh` (must print SYNTAX_OK). Copy changed files back into dev/ before committing.
+3. Pictures: `cd /tmp/hg/t && VW=800 python3 shot.py /tmp/hg/hg_test.html s12d.js /tmp/hg/x_` writes /tmp/hg/x_<name>.jpg; `python3 mont.py x_ /tmp/hg/sheet.jpg name1 name2` makes a sheet, then open it with the Read tool to look at it. Scripts: s12a/b/c/d/f Quarter Quell, s13a hands and gear, s14 platform/storm/portraits, s15a/b hologram, s16 eruption, s17a/b lakes and sticks, s18 trees. `shot('name',camX,camY,camZ,lookX,lookY,lookZ,fov)` inside a script takes one picture. Use `window.__g='high'` or edit gfx in a copy for High. As an iPad: shotpad.py instead of shot.py.
+4. On-screen messages (HTML overlays): snap.py with snap1.js.
+5. Logic tests without pictures (fast, uses a fake 3D engine stub.js, so geometry errors there are not real): `python3 run5.py /tmp/hg/hg_test.html sim24.js` (any simNN.js), fallen.js, kit.js, lavahit.js, wat.js. As an iPad: run5pad.py. Real key presses: keys.py.
+6. Full matches: long.js (forest), longq.js (Quarter Quell), longv.js (eruption) with shot.py. Online sync: sync.js (every row of a map must be identical on low/med/high). Network: net.js.
+7. Everything in the game the tests can reach is on `window.__hg` (list in rb.sh); add a name there if you need it.
+8. Known open bug (seen 2026-12-21, owner said leave it for now): on a touch screen, after you die in the Hunger Games you come back alive at another spot while the SPECTATE/MENU screen is up and can walk. Reproduce with a death test using has_touch (P.alive turns true after hgFall); on a computer it does not happen.
