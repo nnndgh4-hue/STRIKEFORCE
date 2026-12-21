@@ -48,6 +48,7 @@ const SZL={};
 function szLook(k){try{if(typeof curMap==='undefined'||HGM.on)return;
  const m=MAPS[k];if(m&&m.gm&&SZG[k]){if(!SZL[k])SZL[k]=szGroundTex(k);if(m.gm.map!==SZL[k]){m.gm.map=SZL[k];m.gm.bumpMap=null;m.gm.color.setHex(0xffffff);m.gm.roughness=.9;m.gm.needsUpdate=true}}
  const hm=sc.children.find(o=>o.isHemisphereLight);if(hm&&!hm.userData.sz){hm.userData.sz=1;hm.intensity*=1.05}if(!sun.userData.sz){sun.userData.sz=1;sun.intensity*=1.08}
+ {const aj=(k==='arena'||k==='rng');R.toneMappingExposure=aj?.8:.95;if(aj){const hm2=sc.children.find(o=>o.isHemisphereLight);if(hm2)hm2.intensity*=.72}}
  const low=S.gfx==='low';R.domElement.style.filter=low?'':'saturate(1.2) contrast(1.07) brightness(1.03)'}catch(e){}}
 {const _s=setMap;setMap=function(k){_s.apply(this,arguments);szLook(typeof curMap!=='undefined'?curMap:k)}}
 // ---- better helmets for every soldier: shaped shell, front peak, nape guard, chin strap, goggle mount ----
@@ -61,3 +62,30 @@ function szHelm(r){try{const head=r.hm;if(!head||head.userData.szh)return;const 
  const nv=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,.03),dk);nv.position.set(0,.215,.13);g.add(nv);
  head.add(g)}catch(e){}}
 {const _b=buildChar;buildChar=function(c){const r=_b.apply(this,arguments);szHelm(r);return r}}
+// ---- map palettes: more colour contrast so buildings stand out from the haze ----
+try{const A=MD.arena;if(A&&A.T){Object.assign(A.T,{wall:['#b3c3d6','conc'],para:['#f4f6f8','conc'],roof:['#7f8c9b','tile'],rail:['#e8742a','metal'],ramp:['#6f87a3','conc'],step:['#7d92ab','conc'],cover:['#5f7f9f','conc'],cb:['#4f6d8c','conc'],met:['#6f7a86','metal']});A.fn=60;A.ff=240;A.sky=['#3f7fd0','#8fc0ee','#dfe6ee']}}catch(e){}
+// ---- gear: every soldier carries a backpack with a bedroll, and a chest rig pouch row ----
+function szGear(r,c){try{const tor=r.hit&&r.hit[0];if(!tor||tor.userData.szg)return;tor.userData.szg=1;const col=(c&&c.vest!=null)?c.vest:0x2a2f36,mat=new THREE.MeshStandardMaterial({color:col,roughness:.85,metalness:.05}),dk=new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.9}),g=new THREE.Group();
+ const pk=new THREE.Mesh(new THREE.BoxGeometry(.25,.3,.12),mat);pk.position.set(0,.3,-.16);g.add(pk);
+ const roll=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.3,10),dk);roll.rotation.z=Math.PI/2;roll.position.set(0,.5,-.18);g.add(roll);
+ [-1,1].forEach(s=>{const sd=new THREE.Mesh(new THREE.BoxGeometry(.07,.16,.07),mat);sd.position.set(s*.1,.27,-.23);g.add(sd)});
+ for(let i=-1;i<=1;i++){const po=new THREE.Mesh(new THREE.BoxGeometry(.065,.09,.04),dk);po.position.set(i*.085,.22,.115);g.add(po)}
+ // team colours: a plate carrier on the chest and a stripe on the helmet in the team colour (blue team / red team)
+ {const sh=(c&&c.shirt!=null)?c.shirt:0x2a4a7a,red=((sh>>16)&255)>((sh)&255),tc=red?0xd23a30:0x2f6fe0,tm=new THREE.MeshStandardMaterial({color:tc,roughness:.6,metalness:.1});
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(.25,.27,.05),tm);pl.position.set(0,.33,.115);g.add(pl);
+  [-1,1].forEach(s2=>{const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.07,.15),tm);st.position.set(s2*.11,.5,0);g.add(st)});
+  const hm=r.hm;if(hm&&!hm.userData.szs){hm.userData.szs=1;const sp=new THREE.Mesh(new THREE.BoxGeometry(.035,.012,.3),tm);sp.position.set(0,.285,-.01);hm.add(sp)}}
+ // torso mesh is stretched along its length: undo that so the gear keeps its shape
+ const sy=tor.scale.y||1;g.scale.set(1,1/sy,1);g.position.y=0;tor.add(g)}catch(e){}}
+{const _b2=buildChar;buildChar=function(c){const r=_b2.apply(this,arguments);szGear(r,c);return r}}
+
+// ---- slide: wider view burst, speed lines at the screen edge, dust at your feet ----
+{const sl=document.createElement('div');sl.id='szsl';sl.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;background:radial-gradient(ellipse at center,rgba(255,255,255,0) 52%,rgba(255,255,255,.0) 60%,rgba(220,235,255,.28) 100%);mix-blend-mode:screen';document.body.appendChild(sl);SZ.sl=sl;SZ.sfv=0;SZ.dust=[];
+ const dc=document.createElement('canvas');dc.width=dc.height=32;const dg=dc.getContext('2d'),gr=dg.createRadialGradient(16,16,1,16,16,16);gr.addColorStop(0,'rgba(200,190,170,.7)');gr.addColorStop(1,'rgba(200,190,170,0)');dg.fillStyle=gr;dg.fillRect(0,0,32,32);SZ.dtx=new THREE.CanvasTexture(dc)}
+{const _m=mfUpd;mfUpd=function(){_m();try{if(HGM.on||state!=='play'){SZ.sl.style.opacity=0;return}
+ const k=Math.max(0,Math.min(1,SL.k||0));SZ.sfv+=((k>.2?7:0)-SZ.sfv)*.18;if(SZ.sfv>.05){cam.fov+=SZ.sfv;cam.updateProjectionMatrix()}
+ SZ.sl.style.opacity=(S.gfx==='low'?0:Math.min(1,k*1.2)).toFixed(2);
+ // dust puffs behind your feet while sliding
+ if(k>.5&&P.ground&&S.gfx!=='low'&&Math.random()<.6&&SZ.dust.length<14){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SZ.dtx,transparent:true,depthWrite:false,opacity:.55}));sp.position.set(P.x-(SL.dx||0)*.4+(Math.random()-.5)*.5,P.y+.12,P.z-(SL.dz||0)*.4+(Math.random()-.5)*.5);sp.scale.setScalar(.35);sp.userData.l=.5;sc.add(sp);SZ.dust.push(sp)}
+ for(let i=SZ.dust.length-1;i>=0;i--){const d=SZ.dust[i];d.userData.l-=.02;d.scale.addScalar(.03);d.position.y+=.012;d.material.opacity=Math.max(0,d.userData.l*1.1);if(d.userData.l<=0){sc.remove(d);d.material.dispose();SZ.dust.splice(i,1)}}
+}catch(e){}}}
