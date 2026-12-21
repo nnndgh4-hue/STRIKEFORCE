@@ -8286,6 +8286,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.34</i> Soldiers are now real people: real human bodies and faces, blue or red team uniforms, helmets and packs. Their arms hold the rifle properly while running, aiming, reloading and crouching. On Low graphics the older soldier models are used.</li>'
 +'<li><i>11.33</i> Soldiers now wear a backpack with a bedroll and a plate carrier and helmet stripe in their team colour (blue or red), so teams are easy to tell apart. Sliding is better: the view widens with a speed-line edge, dust kicks up behind you, and you can chain slides sooner. The Arena map has a darker, higher-contrast look. Your gun now lags slightly behind fast turns and breathes when you stand still.</li>'
 +'<li><i>11.32</i> Sprinting: you can no longer shoot with the gun held at the sprint angle. The moment you start shooting the gun swings straight and fires. Online, other players now see you sprint with the gun held low, aim down sights with the gun at your face, and reload with your hand going to the magazine (needs the server update). Air control a little better.</li>'
 +'<li><i>11.31</i> Weapon feel (normal modes): a new reload where your left hand drops to the magazine, pulls it out and slides a new one in while the gun rolls toward you; the gun kicks back on every shot; sprinting lowers and angles the gun and widens the view a little; landing from a jump dips the view. (Hunger Games is not affected.)</li>'
@@ -10138,6 +10139,42 @@ function szGear(r,c){try{const tor=r.hit&&r.hit[0];if(!tor||tor.userData.szg)ret
  if(k>.5&&P.ground&&S.gfx!=='low'&&Math.random()<.6&&SZ.dust.length<14){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SZ.dtx,transparent:true,depthWrite:false,opacity:.55}));sp.position.set(P.x-(SL.dx||0)*.4+(Math.random()-.5)*.5,P.y+.12,P.z-(SL.dz||0)*.4+(Math.random()-.5)*.5);sp.scale.setScalar(.35);sp.userData.l=.5;sc.add(sp);SZ.dust.push(sp)}
  for(let i=SZ.dust.length-1;i>=0;i--){const d=SZ.dust[i];d.userData.l-=.02;d.scale.addScalar(.03);d.position.y+=.012;d.material.opacity=Math.max(0,d.userData.l*1.1);if(d.userData.l<=0){sc.remove(d);d.material.dispose();SZ.dust.splice(i,1)}}
 }catch(e){}}}
+
+/* real people as soldiers in the normal modes */
+const SZR={n:0,tj:null,no:0},szV=(a,b,c)=>new THREE.Vector3(a,b,c);
+{const _w=hgWho;hgWho=function(s,d){const o=_w(s,d);if(SZR.tj){o.jacket=SZR.tj[0];o.pants=SZR.tj[1];o.shirt=SZR.tj[2]}return o}}
+function szIK(S,T,pole,a,b){const d=T.clone().sub(S);let l=d.length();const dn=d.clone().normalize();l=Math.max(Math.abs(a-b)+.02,Math.min(a+b-.005,l));const ca=(a*a+l*l-b*b)/(2*a*l),sa=Math.sqrt(Math.max(0,1-ca*ca));let pp=pole.clone().sub(S);pp.addScaledVector(dn,-pp.dot(dn));if(pp.lengthSq()<1e-6)pp.set(0,0,1);pp.normalize();return S.clone().addScaledVector(dn,a*ca).addScaledVector(pp,a*sa)}
+const szQ=new THREE.Quaternion(),szQ2=new THREE.Quaternion();
+function szRealChar(r0,c){
+ if(!hgRealOn()||SZR.no||(c&&c.noreal))return r0;
+ try{
+ const team=c&&c.team!==undefined?c.team:(c&&c.shirt===0x7a2a2a?1:0);
+ SZR.tj=team===1?[0x6e2c27,0x34302b,0x4a2a26]:[0x2c4a72,0x2c3036,0x24364f];
+ const id=(SZR.n++)*5+3,rg=hgMkBot(id,1+(id%7));hgRealize(rg,id,1+(id%7));SZR.tj=null;
+ const I=window.HGREAL.hum.id[rg.rl.o.id].piv,J=n=>szV(I[n][0],I[n][1],I[n][2]);
+ /* helmet and gear move to the real body */
+ const hm=r0.hm,tor=r0.hit&&r0.hit[0];
+ r0.g.children.slice().forEach(o=>{if(o.isMesh)o.visible=false});
+ rg.g.scale.setScalar(1);r0.g.add(rg.g);
+ const hd=hm&&hm.children.slice()||[];hd.forEach(o=>{rg.head.add(o);o.position.y+=-.0;o.position.y-=.03});
+ const tg=tor&&tor.children.slice()||[];tg.forEach(o=>{rg.body.add(o);o.scale.set(1,1,1);o.position.y+=.0});
+ const A0={aL:J('aL'),aR:J('aR'),eL:J('eL'),eR:J('eR'),kL:J('kL'),kR:J('kR'),lL:J('lL'),lR:J('lR'),wL:J('wL'),wR:J('wR')};
+ const dA=s=>A0['e'+s].clone().sub(A0['a'+s]).normalize(),dF=s=>A0['w'+s].clone().sub(A0['e'+s]).normalize(),dT=s=>A0['k'+s].clone().sub(A0['l'+s]).normalize();
+ const la=A0.eL.distanceTo(A0.aL),lf=A0.wL.distanceTo(A0.eL),lt=A0.kL.distanceTo(A0.lL)+.0,B0=szV(0,.92,0);
+ const hipB={L:rg.lL.position.clone(),R:rg.lR.position.clone()};
+ const bq=new THREE.Quaternion(),ibq=new THREE.Quaternion();
+ const p0=r0.pose;
+ r0.pose=function(P){p0(P);
+  const sx=P[5].clone().sub(P[4]).normalize(),sy=P[1].clone().sub(P[0]).normalize(),sz=new THREE.Vector3().crossVectors(sx,sy).normalize();sx.crossVectors(sy,sz);
+  bq.setFromRotationMatrix(new THREE.Matrix4().makeBasis(sx,sy,sz));ibq.copy(bq).invert();
+  rg.body.quaternion.copy(bq);rg.body.position.set(P[0].x,P[0].y-.05,P[0].z);
+  [['L',4,6,8],['R',5,7,9]].forEach(([s,si,ei,wi])=>{const A=rg['a'+s],E=A.E,S=A.position.clone().applyQuaternion(bq).add(rg.body.position),T=P[wi],El=szIK(S,T,P[ei],la,lf),u=El.clone().sub(S).normalize().applyQuaternion(ibq),f=T.clone().sub(El).normalize().applyQuaternion(ibq);
+   A.quaternion.setFromUnitVectors(dA(s),u);szQ.copy(A.quaternion).invert();f.applyQuaternion(szQ);E.quaternion.setFromUnitVectors(dF(s),f)});
+  [['L',10,12,14],['R',11,13,15]].forEach(([s,hi,ki,fi])=>{const Lg=rg['l'+s],K=Lg.K;Lg.position.set(hipB[s].x,hipB[s].y+(P[hi].y-.93),hipB[s].z);const S=Lg.position.clone(),T=P[fi].clone();T.y+=.09;const Kn=szIK(S,T,P[ki],lt,lt),u=Kn.clone().sub(S).normalize(),f=T.clone().sub(Kn).normalize();Lg.quaternion.setFromUnitVectors(dT(s),u);szQ.copy(Lg.quaternion).invert();f.applyQuaternion(szQ);K.quaternion.setFromUnitVectors(szV(0,-1,0),f)});
+ };
+ r0.real=rg;return r0}catch(e){console.error('szReal',e);SZR.tj=null;return r0}}
+{const _b=buildChar;buildChar=function(c){const r=_b.apply(this,arguments);return szRealChar(r,c)}}
+{const _m=makePlayerBody;makePlayerBody=function(){SZR.no=1;try{return _m.apply(this,arguments)}finally{SZR.no=0}}}
 
 
 })();
