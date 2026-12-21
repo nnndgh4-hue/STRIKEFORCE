@@ -8,7 +8,7 @@ function szGrips(i){if(SZ.cache[i])return SZ.cache[i];const m=GM[i];if(!m)return
 const szY=new THREE.Vector3(0,1,0),szA=new THREE.Vector3(),szB=new THREE.Vector3(),szC=new THREE.Vector3(),szD=new THREE.Vector3(),szM=new THREE.Matrix4();
 function szPlace(mesh,hand,side){const f=szA.set(-side*.1,.26,-.45).normalize();const W=szB.copy(hand).addScaledVector(f,-.1),E=szC.copy(W).addScaledVector(f,-.286);mesh.position.copy(E);
  const up=szD.set(0,1,0);let z=up.clone().negate();z.addScaledVector(f,-z.dot(f));if(z.lengthSq()<.04)z.set(1,0,0);z.normalize();const x=new THREE.Vector3().crossVectors(f,z);z.crossVectors(x,f);szM.makeBasis(x,f.clone(),z);mesh.quaternion.setFromRotationMatrix(szM);mesh.scale.set(1.45,.286,1.45)}
-function szArmsUpd(){try{const g=szArmsMake(),w=W[cur],ok=state==='play'&&P.alive&&w&&!w.melee&&!w.it&&gun.visible&&GM[cur]&&GM[cur].visible&&!(window.MAN&&MAN.on);
+function szArmsUpd(){try{const g=szArmsMake(),w=W[cur],ok=!HGM.on&&state==='play'&&P.alive&&w&&!w.melee&&!w.it&&gun.visible&&GM[cur]&&GM[cur].visible&&!(window.MAN&&MAN.on);
  const v=((CH[SV.eq.ch]||CH[0]).v)||0;if(g.userData.v!==v){g.userData.v=v;g.userData.L.material=g.userData.R.material=smat(v)}
  g.visible=!!ok;if(!ok)return;const o=szGrips(cur);if(!o){g.visible=false;return}szPlace(g.userData.R,o.R,-1);szPlace(g.userData.L,o.L,1)}catch(e){if(!SZ.er){SZ.er=1;console.log('szArms',e)}}}
 // ---- weapon feel: sprint pose, recoil kick, landing dip, wider view while sprinting, reload with the left hand ----
@@ -36,8 +36,8 @@ function szReload(){try{const g=SZ.arms;const w=W[cur];if(!g||!g.visible||!(rel>
  const mg=szMagMesh();mg.visible=p>.38&&p<.78;mg.position.copy(hand);mg.position.y+=.035;mg.position.z-=.01;mg.rotation.set(.1,0,0);
  return true}catch(e){return false}}
 {const _m=mfUpd;mfUpd=function(){_m();let dt=.016;try{const n=performance.now();dt=Math.min(.05,Math.max(.001,(n-(SZ.t||n))/1000)||.016);SZ.t=n}catch(e){}
- try{const w=W[cur];if(w&&!w.melee&&!w.it){gun.position.y+=.05*(1-ads);gun.position.x-=.03*(1-ads)}}catch(e){}
- szFeel(dt);szArmsUpd();if(SZ.mag&&!(rel>0))SZ.mag.visible=false;szReload()}}
+ try{const w=W[cur];if(w&&!w.melee&&!w.it&&!HGM.on){gun.position.y+=.05*(1-ads);gun.position.x-=.03*(1-ads)}}catch(e){}
+ szFeel(dt);szArmsUpd();if(SZ.mag&&!(rel>0))SZ.mag.visible=false;if(!HGM.on)szReload()}}
 // ---- base game look: clean tiled floors per map and a brighter, more saturated picture (not on LOW) ----
 const SZG={arena:['#8d97a3','#737d89'],dock:['#9a8f7b','#7d7360'],metro:['#6f747c','#585d65'],neon:['#2c3360','#1d2347'],frost:['#cfdbe6','#a9b9c8'],outpost:['#cdb27a','#a98f5c'],rng:['#8f9289','#74776e']};
 function szGroundTex(k){const c=SZG[k]||SZG.arena,cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');g.fillStyle=c[0];g.fillRect(0,0,512,512);
