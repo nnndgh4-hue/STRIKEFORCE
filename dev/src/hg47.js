@@ -13,8 +13,13 @@ function szRealChar(r0,c){
  /* helmet and gear move to the real body */
  const hm=r0.hm,tor=r0.hit&&r0.hit[0];
  r0.g.children.slice().forEach(o=>{if(o.isMesh)o.visible=false});
- rg.g.scale.setScalar(1);r0.g.add(rg.g);
- const hd=hm&&hm.children.slice()||[];hd.forEach(o=>{rg.head.add(o);o.position.y+=-.0;o.position.y-=.03});
+ rg.g.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});rg.g.scale.setScalar(1);r0.g.add(rg.g);
+ try{if(rg.rl.ms.hair)rg.rl.ms.hair.visible=false}catch(e){}
+ {const hd=hm&&hm.children.slice()||[],c0=hd.find(o=>o.material&&o.material.color),hc=c0?c0.material.color.getHex():0x3a4a3a,hmt=new THREE.MeshStandardMaterial({color:hc,roughness:.5,metalness:.12}),tc=team===1?0xd23a30:0x2f6fe0,tmt=new THREE.MeshStandardMaterial({color:tc,roughness:.55});
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(.127,40,24,0,6.2832,0,1.45),hmt);sh.scale.set(1.06,.82,1.14);sh.rotation.x=.06;sh.position.set(0,.12,-.01);rg.head.add(sh);
+  {const hmd=hmt.clone();hmd.side=THREE.DoubleSide;const sk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.122,.095,36,1,true,1.25,3.78),hmd);sk.scale.set(1.06,1,1.14);sk.position.set(0,.088,-.01);rg.head.add(sk)}
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.035,.006,.18),tmt);st.position.set(0,.128,0);st.scale.set(1,1,1);sh.add(st);
+  const nv=new THREE.Mesh(new THREE.BoxGeometry(.06,.045,.03),new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.7}));nv.position.set(0,.06,.14);nv.scale.set(.8,.8,.8);sh.add(nv)}
  const tg=tor&&tor.children.slice()||[];tg.forEach(o=>{rg.body.add(o);o.scale.set(1,1,1);o.position.y+=.0});
  const A0={aL:J('aL'),aR:J('aR'),eL:J('eL'),eR:J('eR'),kL:J('kL'),kR:J('kR'),lL:J('lL'),lR:J('lR'),wL:J('wL'),wR:J('wR')};
  const dA=s=>A0['e'+s].clone().sub(A0['a'+s]).normalize(),dF=s=>A0['w'+s].clone().sub(A0['e'+s]).normalize(),dT=s=>A0['k'+s].clone().sub(A0['l'+s]).normalize();
@@ -28,8 +33,11 @@ function szRealChar(r0,c){
   rg.body.quaternion.copy(bq);rg.body.position.set(P[0].x,P[0].y-.05,P[0].z);
   [['L',4,6,8],['R',5,7,9]].forEach(([s,si,ei,wi])=>{const A=rg['a'+s],E=A.E,S=A.position.clone().applyQuaternion(bq).add(rg.body.position),T=P[wi],El=szIK(S,T,P[ei],la,lf),u=El.clone().sub(S).normalize().applyQuaternion(ibq),f=T.clone().sub(El).normalize().applyQuaternion(ibq);
    A.quaternion.setFromUnitVectors(dA(s),u);szQ.copy(A.quaternion).invert();f.applyQuaternion(szQ);E.quaternion.setFromUnitVectors(dF(s),f)});
-  [['L',10,12,14],['R',11,13,15]].forEach(([s,hi,ki,fi])=>{const Lg=rg['l'+s],K=Lg.K;Lg.position.set(hipB[s].x,hipB[s].y+(P[hi].y-.93),hipB[s].z);const S=Lg.position.clone(),T=P[fi].clone();T.y+=.09;const Kn=szIK(S,T,P[ki],lt,lt),u=Kn.clone().sub(S).normalize(),f=T.clone().sub(Kn).normalize();Lg.quaternion.setFromUnitVectors(dT(s),u);szQ.copy(Lg.quaternion).invert();f.applyQuaternion(szQ);K.quaternion.setFromUnitVectors(szV(0,-1,0),f)});
+  [['L',10,12,14],['R',11,13,15]].forEach(([s,hi,ki,fi])=>{const Lg=rg['l'+s],K=Lg.K;Lg.position.set(hipB[s].x+(P[hi].x-(s==='L'?-.12:.12)),hipB[s].y+(P[hi].y-.93),hipB[s].z+P[hi].z);const S=Lg.position.clone(),T=P[fi].clone();T.y+=.09;const Kn=szIK(S,T,P[ki],lt,lt),u=Kn.clone().sub(S).normalize(),f=T.clone().sub(Kn).normalize();Lg.quaternion.setFromUnitVectors(dT(s),u);szQ.copy(Lg.quaternion).invert();f.applyQuaternion(szQ);K.quaternion.setFromUnitVectors(szV(0,-1,0),f)});
  };
  r0.real=rg;return r0}catch(e){console.error('szReal',e);SZR.tj=null;return r0}}
 {const _b=buildChar;buildChar=function(c){const r=_b.apply(this,arguments);return szRealChar(r,c)}}
 {const _m=makePlayerBody;makePlayerBody=function(){SZR.no=1;try{return _m.apply(this,arguments)}finally{SZR.no=0}}}
+/* a fallen soldier stays whole: the copy left on the ground gets its own skeleton */
+function szFixClone(o,c){try{const A=[],B=[];o.traverse(x=>A.push(x));c.traverse(x=>B.push(x));if(A.length!==B.length)return;const mp=new Map();A.forEach((x,i)=>mp.set(x,B[i]));A.forEach((x,i)=>{const y=B[i];if(x.isSkinnedMesh&&y.isSkinnedMesh&&x.skeleton){const bs=x.skeleton.bones.map(q=>mp.get(q)||q);y.skeleton=new THREE.Skeleton(bs,x.skeleton.boneInverses.map(m=>m.clone()));y.bindMatrix.copy(x.bindMatrix);y.bindMatrixInverse.copy(x.bindMatrixInverse)}})}catch(e){console.error('szFixClone',e)}}
+{const _sb=spawnBot;spawnBot=function(b){const n=corpses.length,go=b.rag&&b.pts&&b.m&&b.m.real;const last=corpses[corpses.length-1];_sb(b);if(go){const c=corpses[corpses.length-1];if(c&&c!==last||corpses.length!==n)szFixClone(b.g,c)}}}
