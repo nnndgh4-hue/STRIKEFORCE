@@ -17,14 +17,14 @@ Object.assign(SZ,{spr:0,fov:0,land:0,pg:true,pvy:0,rt:0,mag:null,kick:0,pfl:0});
 {const _r=reload;reload=function(){const was=rel;_r.apply(this,arguments);if(rel>0&&was<=0)SZ.rt=rel}}
 function szMagMesh(){if(SZ.mag)return SZ.mag;const m=new THREE.Mesh(new THREE.BoxGeometry(.035,.11,.06),new THREE.MeshStandardMaterial({color:0x1d1f22,roughness:.5,metalness:.4}));m.visible=false;m.renderOrder=6;gun.add(m);SZ.mag=m;return m}
 function szFeel(dt){try{const w=W[cur];if(!w||state!=='play'||!P.alive||HGM.on)return;const gunOk=!w.melee&&!w.it;
- const sp=Math.hypot(P.vx,P.vz),want=(gunOk&&P.ground&&sp>6.2&&ads<.05&&rel<=0&&!(SL&&SL.t>0)&&!(window.MAN&&MAN.on))?1:0;SZ.spr+=((mb[0]&&gunOk?0:want)-SZ.spr)*Math.min(1,dt*(mb[0]?20:9));
+ const sp=Math.hypot(P.vx,P.vz),want=(false&&gunOk&&P.ground&&sp>6.2&&ads<.05&&rel<=0&&!(SL&&SL.t>0)&&!(window.MAN&&MAN.on))?1:0;SZ.spr+=((mb[0]&&gunOk?0:want)-SZ.spr)*Math.min(1,dt*(mb[0]?20:9));
  const k=SZ.spr;
  if(k>.01){gun.position.x-=.07*k;gun.position.y-=.1*k;gun.position.z+=.02*k;gun.rotation.x+=.35*k;gun.rotation.y+=.55*k;gun.rotation.z-=.18*k}
  // inertia: the gun lags behind quick turns and settles back, and breathes slowly when you stand still
  {let dy=P.yaw-(SZ.py===undefined?P.yaw:SZ.py);SZ.py=P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));let dp=P.pitch-(SZ.pp===undefined?P.pitch:SZ.pp);SZ.pp=P.pitch;
   SZ.lx=((SZ.lx||0)*Math.max(0,1-dt*9))+Math.max(-.05,Math.min(.05,dy*.35));SZ.ly=((SZ.ly||0)*Math.max(0,1-dt*9))+Math.max(-.04,Math.min(.04,dp*.3));
   const ad=1-ads*.75,br=Math.hypot(P.vx,P.vz)<.5&&gunOk?Math.sin(performance.now()/1100)*.004:0;
-  gun.rotation.y+=Math.max(-.07,Math.min(.07,SZ.lx*2))*ad;gun.rotation.x+=Math.max(-.06,Math.min(.06,SZ.ly*2))*ad+br*ad;gun.position.y+=br*.6*ad}
+  gun.rotation.x+=br*ad;gun.position.y+=br*.6*ad}
  // kick: gun jumps back and up for a moment after every shot
  if(fl>SZ.pfl+.001)SZ.kick=1;SZ.pfl=fl;SZ.kick=Math.max(0,SZ.kick-dt*9);if(gunOk&&SZ.kick>0){const kk=SZ.kick*SZ.kick;gun.position.z+=.045*kk*(1-ads*.6);gun.position.y+=.012*kk;gun.rotation.x+=.05*kk*(1-ads*.5)}
  // landing: the view dips and recovers
