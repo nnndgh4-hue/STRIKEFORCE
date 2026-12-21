@@ -12,3 +12,15 @@ function szArmsUpd(){try{const g=szArmsMake(),w=W[cur],ok=state==='play'&&P.aliv
  const v=((CH[SV.eq.ch]||CH[0]).v)||0;if(g.userData.v!==v){g.userData.v=v;g.userData.L.material=g.userData.R.material=smat(v)}
  g.visible=!!ok;if(!ok)return;const o=szGrips(cur);if(!o){g.visible=false;return}szPlace(g.userData.R,o.R,-1);szPlace(g.userData.L,o.L,1)}catch(e){if(!SZ.er){SZ.er=1;console.log('szArms',e)}}}
 {const _m=mfUpd;mfUpd=function(){_m();try{const w=W[cur];if(w&&!w.melee&&!w.it){gun.position.y+=.05*(1-ads);gun.position.x-=.03*(1-ads)}}catch(e){}szArmsUpd()}}
+// ---- base game look: clean tiled floors per map and a brighter, more saturated picture (not on LOW) ----
+const SZG={arena:['#aab3bd','#8f99a4'],dock:['#b2a58d','#968a74'],metro:['#7b8089','#646a73'],neon:['#323a6a','#232a52'],frost:['#e6eef5','#c5d3df'],outpost:['#dcc48e','#c3a972'],rng:['#9a9d96','#808379']};
+function szGroundTex(k){const c=SZG[k]||SZG.arena,cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');g.fillStyle=c[0];g.fillRect(0,0,512,512);
+ // soft light and dark patches, no cracks
+ for(let i=0;i<140;i++){g.fillStyle=`rgba(${i%2?255:0},${i%2?255:0},${i%2?255:0},${.015+Math.random()*.03})`;const r=20+Math.random()*60;g.beginPath();g.arc(Math.random()*512,Math.random()*512,r,0,6.283);g.fill()}
+ g.strokeStyle=c[1];g.lineWidth=3;g.globalAlpha=.7;g.strokeRect(1,1,510,510);g.globalAlpha=.25;g.lineWidth=2;g.beginPath();g.moveTo(256,0);g.lineTo(256,512);g.moveTo(0,256);g.lineTo(512,256);g.stroke();g.globalAlpha=1;
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(26,26);t.anisotropy=4;return t}
+const SZL={};
+function szLook(k){try{if(typeof curMap==='undefined'||HGM.on)return;
+ const hm=sc.children.find(o=>o.isHemisphereLight);if(hm&&!hm.userData.sz){hm.userData.sz=1;hm.intensity*=1.12}if(!sun.userData.sz){sun.userData.sz=1;sun.intensity*=1.2}
+ const low=S.gfx==='low';R.domElement.style.filter=low?'':'saturate(1.2) contrast(1.07) brightness(1.03)'}catch(e){}}
+{const _s=setMap;setMap=function(k){_s.apply(this,arguments);szLook(typeof curMap!=='undefined'?curMap:k)}}
