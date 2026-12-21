@@ -94,7 +94,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
   /* water: the same water as capture the flag */
   {const wt=new THREE.TextureLoader().load('data:image/jpeg;base64,'+WTR.img);wt.wrapS=wt.wrapT=THREE.MirroredRepeatWrapping;wt.encoding=THREE.sRGBEncoding;wt.anisotropy=4;HGM.wtx=wt;
    HGP.forEach(p=>{const SEG=72,pos=new Float32Array((SEG+2)*3),uv=new Float32Array((SEG+2)*2),nor=new Float32Array((SEG+2)*3),idx=[];nor[1]=1;uv[0]=.5;uv[1]=.5;
-    for(let i=0;i<SEG;i++){const a=i/SEG*6.2832;let r=.5;while(r<p.r*2.4&&hgH(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<p.L)r+=.12;r=Math.max(.6,r-.2);const x=Math.cos(a)*r,z=Math.sin(a)*r,k=i+1;pos[k*3]=x;pos[k*3+1]=0;pos[k*3+2]=z;nor[k*3+1]=1;const sc2=p.big?.09:.22;uv[k*2]=.5+x*sc2*.2;uv[k*2+1]=.5+z*sc2*.2;idx.push(0,k,k%SEG+1)}
+    for(let i=0;i<SEG;i++){const a=i/SEG*6.2832;let r=.5;while(r<p.r*(p.river?4:2.4)&&hgH(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<p.L)r+=.12;r=Math.max(.6,r-.2);const x=Math.cos(a)*r,z=Math.sin(a)*r,k=i+1;pos[k*3]=x;pos[k*3+1]=0;pos[k*3+2]=z;nor[k*3+1]=1;const sc2=p.big?.09:.22;uv[k*2]=.5+x*sc2*.2;uv[k*2+1]=.5+z*sc2*.2;idx.push(0,k,k%SEG+1)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:wt,color:0xbfe4ff,transparent:true,opacity:.82,roughness:.12,metalness:.15,side:THREE.DoubleSide,depthWrite:false,emissive:0x0a2a44,emissiveIntensity:.5}));m.position.set(p.x,p.L,p.z);m.renderOrder=3;sc.add(m);HGM.waters.push(m)})}
   /* the 24 platforms */

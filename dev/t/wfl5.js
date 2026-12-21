@@ -1,0 +1,8 @@
+async()=>{const H=__hg,M=H.HGM,o=[];await new Promise(r=>H.hgRealLoad(r));for(let i=0;i<200&&!H.HGWR.ok;i++)await new Promise(r=>setTimeout(r,50));
+for(const gfx of['low'])for(const map of['quell']){H.S.gfx=gfx;H.applyGfx();M.mapSel=map;M.seed=5;H.hgStart();H.sc.updateMatrixWorld(true);const res=[];
+ M.waters.forEach((m,wi)=>{const g=m.geometry,p=g.attributes.position,ix=g.index?g.index.array:[...Array(p.count).keys()],E=new Map(),v=new THREE.Vector3(),W=i=>v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).clone();
+  for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const a=ix[t+e],b=ix[t+(e+1)%3],k=a<b?a+'_'+b:b+'_'+a;E.set(k,(E.get(k)||0)+1)}
+  let n=0,bad=0,mx=0,where=[];const seen=new Set();for(const[k,c]of E){if(c!==1)continue;for(const i of k.split('_').map(Number)){if(seen.has(i))continue;seen.add(i);n++;const w=W(i);for(let s=0;s<3;s++){}const gh=H.hgH(w.x,w.z),gap=w.y-gh;const rc=new THREE.Raycaster(new THREE.Vector3(w.x+(w.x-m.position.x)*.03,w.y+5,w.z+(w.z-m.position.z)*.03),new THREE.Vector3(0,-1,0));const cov=rc.intersectObjects(M.waters.filter(q=>q!==m),false).some(h=>Math.abs(h.point.y-w.y)<.3);if(gap>.15&&!cov){bad++;if(gap>mx)mx=gap;if(where.length<6||gap>2)where.push(Math.round(w.x)+','+Math.round(w.z)+' gap '+gap.toFixed(1))}}}
+  const bb=new THREE.Box3().setFromObject(m),c=bb.getCenter(new THREE.Vector3());if(bad)res.push(' water '+wi+' at '+Math.round(c.x)+','+Math.round(c.z)+': '+bad+'/'+n+' edge points floating, worst '+mx.toFixed(1)+' m '+where.slice(0,8).join(' | '))});
+ o.push(gfx+' '+map+' waters '+M.waters.length+(res.length?'\n'+res.join('\n'):' ALL OK'))}
+return {o:o.join('\n')}}

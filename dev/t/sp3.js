@@ -1,0 +1,3 @@
+async()=>{const H=__hg,M=H.HGM,o=[];await new Promise(r=>H.hgRealLoad(r));for(let i=0;i<200&&!H.HGWR.ok;i++)await new Promise(r=>setTimeout(r,50));H.S.gfx='med';H.applyGfx();
+const look=lab=>{H.sc.updateMatrixWorld(true);const v=new THREE.Vector3(),L=[];H.sc.traverse(m=>{if(m.isMesh&&m.geometry.attributes.dep&&m.parent!==H.sc){m.getWorldPosition(v);L.push(Math.round(v.x)+','+Math.round(v.z)+' y'+v.y.toFixed(1)+' gnd'+H.hgH(v.x,v.z).toFixed(1))}});o.push(lab+': '+L.join(' | '))};
+for(const [m,s] of [['quell',5],['quell',9],['forest',5],['quell',5]]){M.mapSel=m;M.seed=s;H.hgStart();look(m+' seed '+s)}return {o:o.join('\n')}}

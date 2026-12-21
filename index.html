@@ -7203,7 +7203,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
   /* water: the same water as capture the flag */
   {const wt=new THREE.TextureLoader().load('data:image/jpeg;base64,'+WTR.img);wt.wrapS=wt.wrapT=THREE.MirroredRepeatWrapping;wt.encoding=THREE.sRGBEncoding;wt.anisotropy=4;HGM.wtx=wt;
    HGP.forEach(p=>{const SEG=72,pos=new Float32Array((SEG+2)*3),uv=new Float32Array((SEG+2)*2),nor=new Float32Array((SEG+2)*3),idx=[];nor[1]=1;uv[0]=.5;uv[1]=.5;
-    for(let i=0;i<SEG;i++){const a=i/SEG*6.2832;let r=.5;while(r<p.r*2.4&&hgH(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<p.L)r+=.12;r=Math.max(.6,r-.2);const x=Math.cos(a)*r,z=Math.sin(a)*r,k=i+1;pos[k*3]=x;pos[k*3+1]=0;pos[k*3+2]=z;nor[k*3+1]=1;const sc2=p.big?.09:.22;uv[k*2]=.5+x*sc2*.2;uv[k*2+1]=.5+z*sc2*.2;idx.push(0,k,k%SEG+1)}
+    for(let i=0;i<SEG;i++){const a=i/SEG*6.2832;let r=.5;while(r<p.r*(p.river?4:2.4)&&hgH(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<p.L)r+=.12;r=Math.max(.6,r-.2);const x=Math.cos(a)*r,z=Math.sin(a)*r,k=i+1;pos[k*3]=x;pos[k*3+1]=0;pos[k*3+2]=z;nor[k*3+1]=1;const sc2=p.big?.09:.22;uv[k*2]=.5+x*sc2*.2;uv[k*2+1]=.5+z*sc2*.2;idx.push(0,k,k%SEG+1)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:wt,color:0xbfe4ff,transparent:true,opacity:.82,roughness:.12,metalness:.15,side:THREE.DoubleSide,depthWrite:false,emissive:0x0a2a44,emissiveIntensity:.5}));m.position.set(p.x,p.L,p.z);m.renderOrder=3;sc.add(m);HGM.waters.push(m)})}
   /* the 24 platforms */
@@ -8286,6 +8286,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.39</i> Hunger Games: healing springs on the 50th Hunger Games now sit on flat ground, so their water no longer hangs out over a slope, and on Low graphics the end of the river no longer sticks out over its bank.</li>'
 +'<li><i>11.38</i> All soldiers are now the same height.</li>'
 +'<li><i>11.37</i> Fixed soldiers holding the rifle upside down. Helmets are now smooth and hair no longer pokes through them. Fallen soldiers stay on the ground as full bodies, not just the backpack.</li>'
 +'<li><i>11.36</i> Your first-person arms now have team-coloured sleeves.</li>'
@@ -8339,6 +8340,8 @@ function hgQBase0(x,z){const r=Math.hypot(x,z);
  {const px=hgss(240,262,x)*(1-hgss(318,330,x)),side=hgss(30,52,Math.abs(z));h+=px*side*(14+10*Math.sin(z*.05)*Math.sin(x*.04))}
  h+=hgQCone(Math.hypot(x-HGQ.VX,z-HGQ.VZ));
  return hgLerp(.6,h,hgss(55,92,r))}
+/* healing springs sit on flat ground, so their pools never hang over a slope */
+HGQ.SPR=[[60,-150],[-140,-110],[150,150]];
 function hgHQ(x,z){let h=hgQBase0(x,z);
  for(const c of HGQ.sites){const d=Math.hypot(x-c.x,z-c.z);if(d<22)h+=(c.h-h)*(1-hgss(9,21,d))}
  {const dx=Math.abs(x-hgQRX(z));if(dx<40){const rw=hgss(200,165,z)*hgss(-345,-315,z);h=hgLerp(h,HGQ.BANK,hgss(40,22,dx)*rw);h=hgLerp(h,HGQ.RL-1.8,hgss(14,5,dx)*rw)}}
@@ -8369,7 +8372,7 @@ function hgQApply(id){const q=id==='quell';HGM.q=q?1:0;const f=HGQ.f;HGP.length=
  HGR=352;HGEXT=215;HGPR=35;HGPN=48;HGTOP=.75;HGM.fogMul=5.8;cam.far=900;cam.updateProjectionMatrix();
  const cv=[[-170,-130],[-150,120],[240,-200],[120,265],[-60,240],[-215,40],[-60,-175],[110,-180],[238,-302],[-170,-290]],cb=[[-120,-190,.3],[-40,-240,-.4],[40,-200,.2],[120,-285,-.3],[228,-242,.5],[-205,-215,-.2],[0,-305,.1],[-85,-290,.4],[150,80,-.5],[-130,170,.3]];
  cv.forEach(c=>HGCV.push({x:c[0],z:c[1],yaw:Math.atan2(-c[0],-c[1])}));cb.forEach(c=>HGCB.push({x:c[0],z:c[1],yaw:c[2]}));
- HGQ.sites=HGCV.concat(HGCB);HGQ.sites.forEach(c=>{c.h=hgQBase0(c.x,c.z)});
+ HGQ.sites=HGCV.concat(HGCB,HGQ.SPR.map(p=>({x:p[0],z:p[1],spr:1})));HGQ.sites.forEach(c=>{c.h=hgQBase0(c.x,c.z)});
  HGQ.lakes=[{x:-90,z:-215,r:16,d:3},{x:75,z:-255,r:12,d:2.6},{x:127,z:-224,r:10,d:2.4},{x:-195,z:-255,r:14,d:2.8}];
  HGQ.lakes.forEach(p=>{p.b0=hgQBase0(p.x,p.z);p.L=p.b0-.55;p.sr=0;HGP.push(p)});
  HGQ.lakes.forEach(p=>{for(let d=0;d<p.r*2;d+=.1){if(hgHQ(p.x+d,p.z)>=p.L){p.sr=d;break}}});
@@ -8477,7 +8480,7 @@ function hgQPlaces(tx){const rnd=Math.random,wood=new THREE.MeshStandardMaterial
   const lid=new THREE.Group(),l=new THREE.Mesh(new THREE.BoxGeometry(1.46,.2,1.06),wood);l.position.set(0,.1,.5);lid.add(l);lid.position.set(0,.9,-.5);g.add(lid);
   const bd=new THREE.Mesh(new THREE.BoxGeometry(.2,.96,1.06),band);bd.position.set(0,.45,0);g.add(bd);const gl=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.1),new THREE.MeshBasicMaterial({color:0xf2d98a}));gl.position.set(0,.95,.55);g.add(gl);
   g.position.set(x,y,z);g.rotation.y=rnd()*6.283;sc.add(g);hgCAdd(x,z,.85);HGM.crates.push({x,z,y,lid,opened:0,k:HGM.crates.length})});
- [[60,-150],[-140,-110],[150,150]].forEach(p=>{const x=p[0],z=p[1],y=hgH(x,z),g=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(2.4,28),new THREE.MeshBasicMaterial({color:0x6af0d0,transparent:true,opacity:.65,fog:false}));d.rotation.x=-Math.PI/2;d.position.y=.15;g.add(d);
+ HGQ.SPR.forEach(p=>{const x=p[0],z=p[1],y=hgH(x,z),g=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(2.4,28),new THREE.MeshBasicMaterial({color:0x6af0d0,transparent:true,opacity:.65,fog:false}));d.rotation.x=-Math.PI/2;d.position.y=.15;g.add(d);
   for(let i=0;i<8;i++){const a=i/8*6.283,s=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0x9a968c,roughness:1}));s.position.set(Math.cos(a)*2.7,.3,Math.sin(a)*2.7);g.add(s)}
   g.position.set(x,y,z);sc.add(g);HGM.springs.push({x,z,y,t:0})})}
 function hgCrateOpen(k,send){const c=HGM.crates&&HGM.crates[k];if(!c||c.opened)return;c.opened=1;c.lid.rotation.x=-1.9;try{snd(260,.12,'triangle',.14)}catch(e){}

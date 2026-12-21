@@ -15,6 +15,8 @@ function hgQBase0(x,z){const r=Math.hypot(x,z);
  {const px=hgss(240,262,x)*(1-hgss(318,330,x)),side=hgss(30,52,Math.abs(z));h+=px*side*(14+10*Math.sin(z*.05)*Math.sin(x*.04))}
  h+=hgQCone(Math.hypot(x-HGQ.VX,z-HGQ.VZ));
  return hgLerp(.6,h,hgss(55,92,r))}
+/* healing springs sit on flat ground, so their pools never hang over a slope */
+HGQ.SPR=[[60,-150],[-140,-110],[150,150]];
 function hgHQ(x,z){let h=hgQBase0(x,z);
  for(const c of HGQ.sites){const d=Math.hypot(x-c.x,z-c.z);if(d<22)h+=(c.h-h)*(1-hgss(9,21,d))}
  {const dx=Math.abs(x-hgQRX(z));if(dx<40){const rw=hgss(200,165,z)*hgss(-345,-315,z);h=hgLerp(h,HGQ.BANK,hgss(40,22,dx)*rw);h=hgLerp(h,HGQ.RL-1.8,hgss(14,5,dx)*rw)}}
@@ -45,7 +47,7 @@ function hgQApply(id){const q=id==='quell';HGM.q=q?1:0;const f=HGQ.f;HGP.length=
  HGR=352;HGEXT=215;HGPR=35;HGPN=48;HGTOP=.75;HGM.fogMul=5.8;cam.far=900;cam.updateProjectionMatrix();
  const cv=[[-170,-130],[-150,120],[240,-200],[120,265],[-60,240],[-215,40],[-60,-175],[110,-180],[238,-302],[-170,-290]],cb=[[-120,-190,.3],[-40,-240,-.4],[40,-200,.2],[120,-285,-.3],[228,-242,.5],[-205,-215,-.2],[0,-305,.1],[-85,-290,.4],[150,80,-.5],[-130,170,.3]];
  cv.forEach(c=>HGCV.push({x:c[0],z:c[1],yaw:Math.atan2(-c[0],-c[1])}));cb.forEach(c=>HGCB.push({x:c[0],z:c[1],yaw:c[2]}));
- HGQ.sites=HGCV.concat(HGCB);HGQ.sites.forEach(c=>{c.h=hgQBase0(c.x,c.z)});
+ HGQ.sites=HGCV.concat(HGCB,HGQ.SPR.map(p=>({x:p[0],z:p[1],spr:1})));HGQ.sites.forEach(c=>{c.h=hgQBase0(c.x,c.z)});
  HGQ.lakes=[{x:-90,z:-215,r:16,d:3},{x:75,z:-255,r:12,d:2.6},{x:127,z:-224,r:10,d:2.4},{x:-195,z:-255,r:14,d:2.8}];
  HGQ.lakes.forEach(p=>{p.b0=hgQBase0(p.x,p.z);p.L=p.b0-.55;p.sr=0;HGP.push(p)});
  HGQ.lakes.forEach(p=>{for(let d=0;d<p.r*2;d+=.1){if(hgHQ(p.x+d,p.z)>=p.L){p.sr=d;break}}});
@@ -153,7 +155,7 @@ function hgQPlaces(tx){const rnd=Math.random,wood=new THREE.MeshStandardMaterial
   const lid=new THREE.Group(),l=new THREE.Mesh(new THREE.BoxGeometry(1.46,.2,1.06),wood);l.position.set(0,.1,.5);lid.add(l);lid.position.set(0,.9,-.5);g.add(lid);
   const bd=new THREE.Mesh(new THREE.BoxGeometry(.2,.96,1.06),band);bd.position.set(0,.45,0);g.add(bd);const gl=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.1),new THREE.MeshBasicMaterial({color:0xf2d98a}));gl.position.set(0,.95,.55);g.add(gl);
   g.position.set(x,y,z);g.rotation.y=rnd()*6.283;sc.add(g);hgCAdd(x,z,.85);HGM.crates.push({x,z,y,lid,opened:0,k:HGM.crates.length})});
- [[60,-150],[-140,-110],[150,150]].forEach(p=>{const x=p[0],z=p[1],y=hgH(x,z),g=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(2.4,28),new THREE.MeshBasicMaterial({color:0x6af0d0,transparent:true,opacity:.65,fog:false}));d.rotation.x=-Math.PI/2;d.position.y=.15;g.add(d);
+ HGQ.SPR.forEach(p=>{const x=p[0],z=p[1],y=hgH(x,z),g=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(2.4,28),new THREE.MeshBasicMaterial({color:0x6af0d0,transparent:true,opacity:.65,fog:false}));d.rotation.x=-Math.PI/2;d.position.y=.15;g.add(d);
   for(let i=0;i<8;i++){const a=i/8*6.283,s=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0x9a968c,roughness:1}));s.position.set(Math.cos(a)*2.7,.3,Math.sin(a)*2.7);g.add(s)}
   g.position.set(x,y,z);sc.add(g);HGM.springs.push({x,z,y,t:0})})}
 function hgCrateOpen(k,send){const c=HGM.crates&&HGM.crates[k];if(!c||c.opened)return;c.opened=1;c.lid.rotation.x=-1.9;try{snd(260,.12,'triangle',.14)}catch(e){}
