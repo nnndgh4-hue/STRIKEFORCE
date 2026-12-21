@@ -8286,6 +8286,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
++'<li><i>11.38</i> All soldiers are now the same height.</li>'
 +'<li><i>11.37</i> Fixed soldiers holding the rifle upside down. Helmets are now smooth and hair no longer pokes through them. Fallen soldiers stay on the ground as full bodies, not just the backpack.</li>'
 +'<li><i>11.36</i> Your first-person arms now have team-coloured sleeves.</li>'
 +'<li><i>11.35</i> Map walls and blocks now have grain, panel lines and a soft shade from bottom to top, so they look less like flat plastic. Not used on Low graphics.</li>'
@@ -10154,7 +10155,7 @@ function szRealChar(r0,c){
  try{
  const team=c&&c.team!==undefined?c.team:(c&&c.shirt===0x7a2a2a?1:0);
  SZR.tj=team===1?[0x6e2c27,0x34302b,0x4a2a26]:[0x2c4a72,0x2c3036,0x24364f];
- const id=(SZR.n++)*5+3,rg=hgMkBot(id,1+(id%7));hgRealize(rg,id,1+(id%7));SZR.tj=null;
+ const id=((SZR.n++)*2)%22,rg=hgMkBot(id,1+(id%7));hgRealize(rg,id,1+(id%7));SZR.tj=null;
  const I=window.HGREAL.hum.id[rg.rl.o.id].piv,J=n=>szV(I[n][0],I[n][1],I[n][2]);
  /* helmet and gear move to the real body */
  const hm=r0.hm,tor=r0.hit&&r0.hit[0];

@@ -8,7 +8,7 @@ function szRealChar(r0,c){
  try{
  const team=c&&c.team!==undefined?c.team:(c&&c.shirt===0x7a2a2a?1:0);
  SZR.tj=team===1?[0x6e2c27,0x34302b,0x4a2a26]:[0x2c4a72,0x2c3036,0x24364f];
- const id=(SZR.n++)*5+3,rg=hgMkBot(id,1+(id%7));hgRealize(rg,id,1+(id%7));SZR.tj=null;
+ const id=((SZR.n++)*2)%22,rg=hgMkBot(id,1+(id%7));hgRealize(rg,id,1+(id%7));SZR.tj=null;
  const I=window.HGREAL.hum.id[rg.rl.o.id].piv,J=n=>szV(I[n][0],I[n][1],I[n][2]);
  /* helmet and gear move to the real body */
  const hm=r0.hm,tor=r0.hit&&r0.hit[0];
