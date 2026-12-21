@@ -1,0 +1,1 @@
+async()=>{const H=__hg,out={};H.S.gfx='low';H.start();Object.defineProperty(document,'pointerLockElement',{get:()=>H.R.domElement,configurable:true});let t=1000;const step=n=>{for(let i=0;i<n;i++){t+=50;window.__step(t)}};H.bots.forEach(b=>{b.x=-300;b.z=300});H.P.prot=99;step(8);out.fp=H.R.domElement.toDataURL('image/jpeg',.9);return out}

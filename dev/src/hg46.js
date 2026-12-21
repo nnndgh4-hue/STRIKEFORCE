@@ -1,7 +1,7 @@
 // ===== hg46: base game: first-person arms and hands on firearms =====
 const SZ={arms:null,cache:{}};
 function szArmMesh(side){const v=((CH[SV.eq.ch]||CH[0]).v)||0,m=new THREE.Mesh(sgeo(side?'fL':'fR'),smat(v));m.frustumCulled=false;m.castShadow=false;m.renderOrder=5;return m}
-function szArmsMake(){if(SZ.arms)return SZ.arms;const g=new THREE.Group();g.visible=false;const L=szArmMesh(1),R=szArmMesh(0);g.add(L,R);g.userData={L,R,v:((CH[SV.eq.ch]||CH[0]).v)||0};gun.add(g);SZ.arms=g;return g}
+function szArmsMake(){if(SZ.arms)return SZ.arms;const g=new THREE.Group();g.visible=false;const L=szArmMesh(1),R=szArmMesh(0);g.add(L,R);{const sl=new THREE.MeshStandardMaterial({color:0x2c4a72,roughness:.85});[L,R].forEach(m=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.036,.034,.72,12),sl);c.position.y=.36;c.scale.set(1.12,1,1.12);m.add(c)})}g.userData={L,R,v:((CH[SV.eq.ch]||CH[0]).v)||0};gun.add(g);SZ.arms=g;return g}
 function szGrips(i){if(SZ.cache[i])return SZ.cache[i];const m=GM[i];if(!m)return null;gun.updateMatrixWorld(true);m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);bb.applyMatrix4(new THREE.Matrix4().copy(gun.matrixWorld).invert());if(!isFinite(bb.min.x)||bb.isEmpty())return null;
  const len=bb.max.z-bb.min.z,h=bb.max.y-bb.min.y,cx=(bb.min.x+bb.max.x)/2;
  const o={R:new THREE.Vector3(cx,bb.min.y+h*.3,bb.max.z-len*.3),L:new THREE.Vector3(cx,bb.min.y+h*.52,bb.min.z+len*.36)};SZ.cache[i]=o;return o}
