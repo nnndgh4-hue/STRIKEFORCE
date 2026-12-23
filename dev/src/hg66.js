@@ -87,7 +87,7 @@ function mnFbUpd(){MNFB.sp.forEach(x=>x.visible=false);return;try{const on=typeo
 
 /* ===== faces pixelated on every main map: the heads are found on screen and the lens pass turns the real picture there into big blocks ===== */
 const MNFC={n:0,vis:new Map(),f:0,rc:new THREE.Raycaster()};
-function mnFaceWant(){try{return state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&MD[mzBase(curMap)]&&mnFbHeads().length>0}catch(e){return false}}
+function mnFaceWant(){try{return state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&whOn()&&mnFbHeads().length>0}catch(e){return false}}
 function mnHeadPos(h,out){const b=h.b,m=b&&b.m;if(m&&m.sol){const hb=m.sol.bones[m.sol.ix.Head];hb.getWorldPosition(out);const q=new THREE.Quaternion();hb.getWorldQuaternion(q);out.add(new THREE.Vector3(0,.075,.035).applyQuaternion(q));return true}
  const q=h.q;if(q&&q.m&&q.m.sol){const hb=q.m.sol.bones[q.m.sol.ix.Head];hb.getWorldPosition(out);out.y+=.075;return true}
  if(b&&mnFbHead(b,out))return true;h.o.getWorldPosition(out);if(!h.hd)out.y+=h.cr?1.18:1.64;return true}

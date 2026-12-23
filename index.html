@@ -8281,6 +8281,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.71</i> Pixelated faces are now only on the WAREHOUSE map; every other map shows faces normally</li>'
 +'<li><i>11.70</i> WAREHOUSE: ammo cans are plain again (no beam or ring), sitting on the floor in a stronger olive green that stands out from the grey concrete</li>'
 +'<li><i>11.69</i> WAREHOUSE: ammo cans were spawning up on the roof - they now sit on the floor with a bigger can, a taller glowing beam and an orange ring so you can spot them across the hall</li>'
 +'<li><i>11.68</i> Knife struggle: no button any more, just press anything as fast as you can (tap, click or any key) to fill the bar. Bigger knife that sits properly in the hand and shows. Left hand wraps over the right on the pistol grip. Wrists closed (no gap into the glove). WAREHOUSE: no more extra soldiers standing still; every other map and mode keeps 10 a side</li>'
@@ -11267,7 +11268,7 @@ function mnFbUpd(){MNFB.sp.forEach(x=>x.visible=false);return;try{const on=typeo
 
 /* ===== faces pixelated on every main map: the heads are found on screen and the lens pass turns the real picture there into big blocks ===== */
 const MNFC={n:0,vis:new Map(),f:0,rc:new THREE.Raycaster()};
-function mnFaceWant(){try{return state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&MD[mzBase(curMap)]&&mnFbHeads().length>0}catch(e){return false}}
+function mnFaceWant(){try{return state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&whOn()&&mnFbHeads().length>0}catch(e){return false}}
 function mnHeadPos(h,out){const b=h.b,m=b&&b.m;if(m&&m.sol){const hb=m.sol.bones[m.sol.ix.Head];hb.getWorldPosition(out);const q=new THREE.Quaternion();hb.getWorldQuaternion(q);out.add(new THREE.Vector3(0,.075,.035).applyQuaternion(q));return true}
  const q=h.q;if(q&&q.m&&q.m.sol){const hb=q.m.sol.bones[q.m.sol.ix.Head];hb.getWorldPosition(out);out.y+=.075;return true}
  if(b&&mnFbHead(b,out))return true;h.o.getWorldPosition(out);if(!h.hd)out.y+=h.cr?1.18:1.64;return true}
