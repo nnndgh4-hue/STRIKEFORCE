@@ -4,12 +4,16 @@ H=np.zeros((NX,NZ));LO=np.zeros((NX,NZ))
 CL=[.25,.5,.75,1.0,1.25,1.5,2.0,2.5,6]
 for i in range(NX):
     for j in range(NZ):
-        ys=np.where(occ[i,j,:22])[0]   # below 2.2 m only (overheads ignored)
+        xx=X0+(i+.5)*R;zz=Z0+(j+.5)*R
+        if -12.2<xx<-11.45 and -1.9<zz<0.95:continue          # the stairs (steps added below)
+        office=xx<-12.15 and abs(zz)<2.05
+        ys=np.where(occ[i,j,:(19 if office else 22)])[0]   # below 2.2 m only (overheads ignored); in the office, below its roof deck
         if not len(ys):continue
         if ys.min()*.1>1.95:continue
         top=np.where(occ[i,j])[0].max()*.1+.1
         h=(ys.max()+1)*.1
-        if top>=3.0 and h>=1.6:h=6
+        if top>=3.0 and h>=1.6 and not office:h=6
+        if office and h>=1.6:h=2.0
         H[i,j]=next(c for c in CL if c>=h-.02)
 B=[]
 cls=sorted(set(H.flatten())-{0})
@@ -28,7 +32,12 @@ for c in cls:
         for x in range(i,i1+1):
             for z in range(j,j1+1):cells.discard((x,z))
         B.append([round(X0+i*R,2),round(X0+(i1+1)*R,2),round(Z0+j*R,2),round(Z0+(j1+1)*R,2),0,c])
-# office ceiling slab (walk under, stand on? no)
+# office roof deck you can walk on, railings round it (open where the stairs arrive), and the stairs
+B.append([-15.45,-12.2,-2.0,2.0,1.9,2.0])
+B+= [[-15.45,-12.2,1.92,2.02,2.0,3.05],[-15.45,-12.2,-2.02,-1.92,2.0,3.05],[-12.26,-12.16,-1.0,2.0,2.0,3.05]]
+zb,zt,n=0.9,-1.55,10
+for k in range(1,n+1):
+    B.append([-12.16,-11.5,round(zt-.3,3),round(zb-(k-1)*(zb-zt)/n,3),0,round(k*2.0/n,2)])
 print(len(B))
 json.dump(B,open('/tmp/whp/boxes.json','w'))
 img=np.zeros((NZ*4,NX*4,3),np.uint8)
