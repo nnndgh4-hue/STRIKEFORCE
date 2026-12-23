@@ -1,0 +1,11 @@
+/* ===== professional sniper scope: round lens with dark housing, mil-dot reticle, thick outer posts, slow breathing sway ===== */
+{const sc=document.getElementById('scope');if(sc&&!sc.dataset.szs){sc.dataset.szs=1;
+const st=document.createElement('style');st.textContent='#scope{background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 38vmin,rgba(0,0,0,.35) 40.5vmin,#000 42vmin,#000 100%)!important}#scope:before,#scope:after{display:none!important}#sch{display:none!important}#szsc{position:absolute;left:50%;top:50%;width:84vmin;height:84vmin;margin:-42vmin 0 0 -42vmin;animation:szsw 5.5s ease-in-out infinite}#szsl2{position:absolute;left:50%;top:50%;width:84vmin;height:84vmin;margin:-42vmin 0 0 -42vmin;border-radius:50%;box-shadow:inset 0 0 6vmin 2vmin rgba(0,0,0,.55),inset 0 0 0 .35vmin #111;background:radial-gradient(circle at 32% 28%,rgba(190,220,255,.07),rgba(0,0,0,0) 40%)}@keyframes szsw{0%,100%{transform:translate(0,0)}25%{transform:translate(.25vmin,-.35vmin)}50%{transform:translate(-.2vmin,.2vmin)}75%{transform:translate(.3vmin,.3vmin)}}';document.head.appendChild(st);
+let d='';const c=500;
+// thick posts from the edge to 22 percent, thin crosshair through the middle
+d+='<rect x="'+(c-8)+'" y="40" width="16" height="170" fill="#050505"/><rect x="'+(c-8)+'" y="790" width="16" height="170" fill="#050505"/><rect x="40" y="'+(c-8)+'" width="170" height="16" fill="#050505"/><rect x="790" y="'+(c-8)+'" width="170" height="16" fill="#050505"/>';
+d+='<rect x="'+(c-1.2)+'" y="210" width="2.4" height="580" fill="#0a0a0a"/><rect x="210" y="'+(c-1.2)+'" width="580" height="2.4" fill="#0a0a0a"/>';
+for(let i=1;i<=7;i++){const o=i*52;[[c+o,c],[c-o,c],[c,c+o],[c,c-o]].forEach(p=>{d+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i%2?4.2:3)+'" fill="#0a0a0a"/>'});}
+for(let i=1;i<=3;i++){const o=i*104;d+='<rect x="'+(c-14)+'" y="'+(c+o+12)+'" width="28" height="2.2" fill="#0a0a0a"/>'}
+d+='<circle cx="'+c+'" cy="'+c+'" r="2.6" fill="#c8201a"/>';
+const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 1000 1000');s.id='szsc';s.innerHTML=d;sc.appendChild(s);const l=document.createElement('div');l.id='szsl2';sc.appendChild(l)}}
