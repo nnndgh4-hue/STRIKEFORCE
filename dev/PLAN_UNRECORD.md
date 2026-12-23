@@ -1,0 +1,52 @@
+# Unrecord-style overhaul: split between two chats
+
+Rules for both chats (from dev/HANDOFF.md): `git fetch` and merge before every push, commit with
+`git -c user.name=anonymous -c user.email=anonymous@users.noreply.invalid commit`, never store the admin password,
+everything works with touch and mouse, Low graphics must switch heavy extras off, look at screenshots before saying done,
+raise HGREALV / sw.js cache when needed, concise replies with a "things to check" list. Network for Bash is off (no installs).
+Blender is connected on the user's computer through the desktop app (use it for models; export small glTF, keep files lean).
+New code goes in NEW module files (Chat A: dev/src/hg49.js and up, Chat B: dev/src/hg60.js and up) so the two chats do not edit the same lines.
+Do not edit base.html outside your own area; if you must, keep the edit small and merge carefully.
+
+## Overall goal
+Make the main six maps (arena, dock, metro, neon, frost, outpost) and the characters/guns look like the game UNRECORD (cinematic body-cam realism),
+as far as a three.js web page allows. Be honest with the user about what was not seen on a real screen.
+
+## Map rules
+- ARENA and DOCKYARD: same layout, more realistic and a bit more cluttered, KEEP their speed/jump/heal pads, NO body-cam look.
+- METRO becomes an ABANDONED MANSION: mostly separate rooms and floors, some open spaces, messy garden and untrimmed lawn outside.
+- NEON, FROST, OUTPOST: keep similar layouts, much more cluttered and realistic. 
+- On the four changed maps (mansion, neon, frost, outpost): REMOVE speed/jump/heal pads, add MEDKITS found in places with different contents
+  (bandage, painkillers, med pack...). Use the same medkit model as the Hunger Games / Wave Survival pack.
+- Body-cam look (slight fisheye, grain, vignette, lens dirt, auto exposure, light shake) ONLY on the four changed maps, off on Low.
+- Frost snow and outpost sand: real footprints, slide streaks and landing marks that stay for a while (runtime decals, fast, off or cheaper on Low).
+- Modes that use the main six maps get the updated maps. Modes with their own maps (missions, extraction, campaign, wave survival...) stay unchanged.
+- No bullet-casing spam: a modest number of casings on the floor.
+
+## Collision rules (very important)
+- No invisible force fields: collision must hug the real object (several small boxes/ramps/cylinders per object, not one big box).
+- Small litter can be walked over. Low objects (couch etc.) can be stepped on and you stand exactly ON the surface, never floating.
+- Bullets are tested against the real pieces: you can shoot over a couch and through a gap or crack in a wall that is big enough.
+- No clipping through roofs, objects or walls. Add an automatic walk-and-shoot test per map (dev/t) that reports stuck spots, floating and bullet blocking.
+
+## CHAT A: shared systems (characters, guns, effects)
+1. Helmets fitted so no head or hair sticks out (real soldiers are in dev/src/hg47.js).
+2. Much more realistic blood on ALL maps (spray by hit direction, pools that dry, smears on surfaces and clothes).
+3. Bullet casings on the floor (modest) and bullet holes.
+4. Reloads: the magazine really comes off and a new one goes in for guns that use one; a different reload per weapon class (pistol, SMG, rifle, shotgun, sniper, etc.).
+5. Real SLIDING POSE visible to other players and bots, in all modes and maps, including the Hunger Games (send the slide state in the player state message; server whitelist in STRIKEZONE.server server.js, the user must redeploy Render).
+6. Better characters and guns (use Blender for gun models), exactly two arms per character (no extra arms), very smooth animation.
+7. Sniper scopes: professional scope view with crosshair and darkened edge.
+8. More realistic effects: muzzle flash and smoke, dust and sparks on impacts.
+9. The body-cam post effect module itself (Chat B turns it on for the four maps by calling its switch).
+
+## CHAT B: maps
+1. Mansion map (replaces metro), then neon, frost, outpost, then arena and dockyard realism passes.
+2. Remove pads and add medkits on the four changed maps; medkit pickup logic uses the existing heal code.
+3. Clutter, props (Blender models, lean), lighting and materials.
+4. Collision rules above, with the automatic tests.
+5. Snow and sand trails.
+
+## Order and handoff
+Chat A: items 1,2,3,5 first (they affect every map), then 4,6,7,8,9. Chat B: mansion first.
+Each chat appends a short "done / in progress / next" list to the end of this file when it pushes, so the other chat can see it.
