@@ -23,4 +23,4 @@ function mnBeams(){if(MZ.dry||S.gfx==='low')return;const c=document.createElemen
  const D=16,xs=[-20.5,-14.3,-11,-4.5,4.5,11,14.3,20.5];for(const fy of[0,3.6])for(const x of xs){if(Math.random()<.35)continue;const L=4.5,m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,L),mat);m.position.set(x+.9,fy+1.75-.9,D-L*.38);m.rotation.set(-.95,0,0);m.rotation.y=.35;sc.add(m);
   const m2=m.clone();m2.rotation.y=.35+Math.PI/2;sc.add(m2)}}
 {const add=(k,f)=>{const d=MD[k];if(!d)return;const p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{f()}catch(e){console.error('atmos',e)}}};
- add('neon',mnNeonGlow);add('frost',mnFrostSnow);add('outpost',mnSandDrifts);add('metro',mnBeams)}
+ add('neon',mnNeonGlow);add('frost',mnFrostSnow);add('outpost',mnSandDrifts);0}

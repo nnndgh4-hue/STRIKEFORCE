@@ -70,7 +70,7 @@ function mnGroundLitter(key,n){const C=MNLIT[key];if(!C||MZ.dry)return;let k=0,t
   else if(r<.8){const l=.4+Math.random()*1.1;if(Math.random()<.5)Bn(x,z,x+l,z+.09,0,.04,['#7a6a50','wood']);else Bn(x,z,x+.09,z+l,0,.04,['#7a6a50','wood'])}
   else{const s=.06+Math.random()*.14;Bn(x,z,x+s,z+s*.8,0,s*.6,['#8a8478','conc'])}k++}}
 for(const k of['neon','frost','outpost','arena','dock']){const d=MD[k];if(!d)continue;const p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnGroundLitter(k,220)}catch(e){console.error('litter',e)}}}
-{const d=MD.metro,p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnClutter('metro',.35)}catch(e){console.error('clutter',e)}}}
+/* (the mansion's clutter is gone: the metro key is now the WAREHOUSE, see hg74) */
 /* inside the buildings: furniture that fits each map (desks and lockers in the frost labs, shop counters and shelves on neon...) */
 const MNROOM={frost:[['desk',5],['locker',3],['cabinet',3],['rack',3],['shelf',2],['chair',2],['boxes',1]],neon:[['counter',3],['shelf',3],['boxes',3],['bags',2],['trashcan',1],['desk',1],['cabinet',1]],
  outpost:[['desk',3],['cabinet',2],['locker',2],['shelf',2],['jerry',2],['boxes',2],['crate',2]],arena:[['generator',2],['tank',2],['rack',2],['cabinet',2],['boxes',2],['drum',1]],dock:[['shelf',3],['boxes',3],['pallet',3],['locker',2],['desk',2],['cabinet',1],['crate',2]]};

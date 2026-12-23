@@ -2,9 +2,8 @@
 const MNMED={};/* map key -> spots [x,y,z,kind] (world) */
 {const _pd=Pd;Pd=function(x,z,t){if(mnIsFour(MZ.id)){if(!MZ.dry)(MNMED[MZ.id]=MNMED[MZ.id]||[]).push([x*MZ.sg,0,z*MZ.sz,['pills','bandage','medpack'][t]||'bandage']);return}return _pd(x,z,t)}}
 /* hand-placed spots for the mansion (world coordinates) */
-const MNMEDH={metro:[[11,0,13.5,'bandage'],[-11.5,0,6,'pills'],[21,0,8,'medpack'],[-21,0,4,'bandage'],[11,0,-8,'pills'],[-12,0,-9,'bandage'],[20.5,0,-10,'medpack'],[-20,0,-12,'pills'],
- [11,3.6,12,'pills'],[-14.2,3.6,12.5,'bandage'],[21,3.6,-4,'medpack'],[-21,3.6,-11,'bandage'],[4,3.6,-13,'pills'],[0,0,9,'bandage'],[18,.25,-31,'pills'],[-24.6,0,-33,'medpack'],[-38,0,-5,'bandage'],[34,0,30,'pills']],
- metro_p:[[11,0,13,'bandage'],[-11.5,0,6,'pills'],[19,0,8,'medpack'],[-19,0,-12,'bandage'],[11,3.6,12,'pills'],[-11,3.6,-8,'medpack'],[0,0,9,'bandage']]};
+const MNMEDH={metro:[[-13,0,6.3,'medpack'],[12.6,0,-4.6,'bandage'],[-4,0,4.8,'pills'],[4,0,-4.8,'bandage'],[0,0,1.3,'medpack'],[-12,0,-5.3,'pills'],[9,0,1.3,'bandage'],[-9,0,-1,'pills']],
+ metro_p:[[-13,0,6.3,'medpack'],[12.6,0,-4.6,'bandage'],[-4,0,4.8,'pills'],[4,0,-4.8,'bandage'],[0,0,1.3,'medpack'],[-9,0,-1,'pills']]};
 const MNHEAL={bandage:[25,'BANDAGE +25 HP'],pills:[40,'PAINKILLERS +40 HP'],medpack:[80,'MED PACK +80 HP']};
 function mnPills(){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.1,14),new THREE.MeshStandardMaterial({color:0xc8701a,roughness:.3,transparent:true,opacity:.85})),c=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.03,14),new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5})),l=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.05,14,1,true),new THREE.MeshStandardMaterial({color:0xf8f6f0,roughness:.8}));
  b.position.y=.05;c.position.y=.115;l.position.y=.05;[b,c,l].forEach(m=>{m.castShadow=true;g.add(m)});const b2=b.clone();b2.position.set(.09,.035,.02);b2.rotation.z=Math.PI/2;g.add(b2);return g}

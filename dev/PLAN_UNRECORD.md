@@ -74,3 +74,8 @@ Next: more detail on building walls and roofs, then another look at each map.
 New modules: hg66 (real body-cam lens pass over the picture, uses szbcWant; hides Chat A's chunky grain canvas #szbcg and flat vignette), hg67 (signs pressed onto their wall, turned to face out, backing plate), hg68 (wall grime gradient + weather particles), hg69 (skyline facades + real mountain meshes), hg75 (outside-wall detail: bases, cornices, drainpipes, cables, AC units, vents, lamps), hg76 (neon halos/street reflections, frost snow caps + icicles, outpost sand drifts, mansion sunbeams), hg77 (512px weathered textures for brick/panel/metal/grate/tile/wood), hg79 (rebuilds maps that were built before the map modules loaded — must stay the LAST module).
 Pickups (medkits, ammo packs) are per player and come back after 6 s.
 Next: performance check on phones/iPad with everything on; more passes as the user asks.
+
+## 11.63 WAREHOUSE (Chat B)
+- MD.metro is now the WAREHOUSE (hg74). Model: user's warehouse6.blend, cut to ~190k tris in Blender, Cycles-baked light (DIFFUSE direct+indirect into vertex colours, 512 spp), Poly Haven CC0 textures. Assets in mzwh.js (~9.6 MB, ~3.5 MB gzipped). Tools in dev/tools/warehouse.
+- Collision: voxelised boxes (WHC, 226 boxes) + one invisible hit-test mesh. Spawns: WHSP safe spots per team half.
+- Mansion extras for metro turned off (hg65 clutter, hg76 beams, hg78 scans/decor). The mansion code in hg60 stays but is unused.

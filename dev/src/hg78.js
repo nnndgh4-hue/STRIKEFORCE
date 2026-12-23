@@ -35,9 +35,9 @@ function mnMansionDecor(){MNDEC.length=0;const F=3.6;
  mnDecor('ornate_mirror_01',16.75,F+1.6,9,-Math.PI/2,0,1.3);mnDecor('fancy_picture_frame_01',11,F+1.5,.15,0,0,1.4);mnDecor('book_encyclopedia_set_01',12,F+.78,-9,1,0);
  /* garden: a fallen trunk and old stumps */
  mnDecor('dead_tree_trunk',26,0,-38,.4,1,1.2);mnDecor('tree_stump_01',-30,0,30,0,1);mnDecor('tree_stump_01',28,0,20,1.3,1);mnDecor('tree_stump_01',-20,0,-42,2,1)}
-{const d=MD.metro,p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnMansionDecor()}catch(e){console.error('decor',e)}};const b0=d.pvp.build;d.pvp.build=function(){MNDEC.length=0;b0.apply(this,arguments)}}
+/* (mansion decor removed: the metro key is now the WAREHOUSE, see hg74) */
 /* swap in the scans once loaded (Medium/High) */
-function mnScanApply(k){try{if(!window.MNSCAN||S.gfx==='low'||mzBase(k)!=='metro')return;const m=MAPS[k];if(!m||!m.o||m.mnScan)return;m.mnScan=1;
+function mnScanApply(k){try{if(!window.MNSCAN||S.gfx==='low'||mzBase(k)!=='metro'||MD.metro.n==='WAREHOUSE')return;const m=MAPS[k];if(!m||!m.o||m.mnScan)return;m.mnScan=1;
  /* 1. surfaces: our batches of brick, plaster, boards... get the scanned material; the dirt shading in the vertex colours stays */
  const T=MD.metro.T;for(const kind in MNSURF){const key=kind,src=MZM[key];if(!src)continue;const S_=MNSURF[kind],sd=MNSCAN.m['_s_'+S_[0]];if(!sd)continue;const us=MZUS[kind]||.5,rep=1/(S_[1]*us);
   const tint=new THREE.Color((T[kind]&&T[kind][0])||'#ffffff'),mat=new THREE.MeshStandardMaterial({map:mnScTex(sd.d,rep),normalMap:mnScTex(sd.n,rep),roughness:.9,vertexColors:true});mat.color.setRGB(1/Math.max(.2,tint.r),1/Math.max(.2,tint.g),1/Math.max(.2,tint.b)).multiplyScalar(kind==='boards'?.62:kind==='brick'?.85:.9);
@@ -56,4 +56,4 @@ function mnScanApply(k){try{if(!window.MNSCAN||S.gfx==='low'||mzBase(k)!=='metro
  for(const n in dby){const parts=mnScParts(n);if(!parts)continue;const b=MNSCAN.m[n].box;parts.forEach(p=>{const im=new THREE.InstancedMesh(p.g,p.mat,dby[n].length);dby[n].forEach((d,i)=>{o3.position.set(d[1],d[2],d[3]);o3.rotation.set(0,d[4],0);o3.scale.setScalar(d[5]);o3.updateMatrix();
    const c=new THREE.Matrix4().makeTranslation(-(b[0]+b[3])/2,n==='Chandelier_01'?-b[4]:-b[1],-(b[2]+b[5])/2);im.setMatrixAt(i,o3.matrix.clone().multiply(c))});im.instanceMatrix.needsUpdate=true;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;add.push(im)})}
  mnAddToMap(k,add)}catch(e){console.error('mansion scans',e)}}
-{const _bm=buildMap;buildMap=function(k){const r=_bm.apply(this,arguments);try{if(mzBase(k)==='metro'&&MAPS[k]){MAPS[k].mnF=MNF.slice();MAPS[k].mnD=MNDEC.slice();if(S.gfx!=='low')mnScanLoad(()=>{const go=()=>{if(MAPS[k].mnFurn||!window.MZBLEND)mnScanApply(k);else setTimeout(go,200)};go()})}}catch(e){console.error(e)}return r}}
+{const _bm=buildMap;buildMap=function(k){const r=_bm.apply(this,arguments);try{if(mzBase(k)==='metro'&&MAPS[k]&&MD.metro.n!=='WAREHOUSE'){MAPS[k].mnF=MNF.slice();MAPS[k].mnD=MNDEC.slice();if(S.gfx!=='low')mnScanLoad(()=>{const go=()=>{if(MAPS[k].mnFurn||!window.MZBLEND)mnScanApply(k);else setTimeout(go,200)};go()})}}catch(e){console.error(e)}return r}}
