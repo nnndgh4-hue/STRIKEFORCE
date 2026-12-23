@@ -9,7 +9,7 @@ function fpArmsGeo(){if(FPW.geo)return FPW.geo;const g0=solGeo(),d=MZSOLD.sold,k
 function fpMake(){if(FPW.g||!window.MZSOLD)return;const s=solMake(0);s.mesh.geometry=fpArmsGeo();s.mesh.castShadow=false;s.mesh.receiveShadow=false;
  const G=new THREE.Group();G.add(s.mesh);FPW.g=G;FPW.s=s;FPW.sh=new THREE.Vector3(0,-.3-1.447,.16+.063);s.bones[0].position.add(FPW.sh);
  FPW.pis=solPistol(true);FPW.pis.traverse(o=>{if(o.isMesh)o.castShadow=false});G.add(FPW.pis);
- FPW.kn=fpKnife();G.add(FPW.kn);G.visible=false;gun.add(G);
+ FPW.kn=fpKnife();FPW.kn.scale.setScalar(1.35);G.add(FPW.kn);G.visible=false;gun.add(G);
  /* the first-person models are drawn without fog and never cut by the near plane */
  G.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=2}})}
 function fpKnife(){const K=MZSOLD.wpn,L=new THREE.TextureLoader(),t=k=>{const x=L.load(K.ktex[k]);x.flipY=false;return x},col=t('col');col.encoding=THREE.sRGBEncoding;
@@ -48,24 +48,24 @@ function fpUpdate(dt){if(!FPW.g)return;const on=whOn()&&state==='play'&&P.alive&
   let tilt=0;if(rk>=0){tilt=Math.sin(Math.min(1,rk*1.15)*Math.PI);qG=new THREE.Quaternion().setFromEuler(new THREE.Euler(.3*tilt,0,.55*tilt));grip.add(FPV(-.02*tilt,-.03*tilt,.04*tilt))}const f2=gf.clone().applyQuaternion(qG),u2=gu.clone().applyQuaternion(qG);
   FPW.pis.position.copy(grip);FPW.pis.quaternion.copy(qG).multiply(new THREE.Quaternion().setFromAxisAngle(FPV(0,1,0),Math.PI));FPW.pis.userData.slide.position.z=-.028*Math.min(1,k*1.6);
   const R_=fpHandQ('R',f2,u2),L_=fpHandQ('L',f2,u2);const gs=new THREE.Vector3().crossVectors(f2,u2).normalize();
-  const Tr=grip.clone().sub(R_.off),Tl=grip.clone().addScaledVector(gs,-.04).addScaledVector(u2,-.02).addScaledVector(f2,-.03).sub(L_.off);
+  const Tr=grip.clone().sub(R_.off),Tl=grip.clone().addScaledVector(gs,-.013).addScaledVector(u2,-.012).addScaledVector(f2,.012).sub(L_.off);
   let TL=Tl,QL=L_.q;if(rk>=0){/* 0-.3 hand drops away, .3-.6 comes up with the magazine under the grip, .6-.8 seats it, then back */
    const down=rk<.3?rk/.3:rk<.6?1-(rk-.3)/.3:0,seat=rk>=.6&&rk<.8?(rk-.6)/.2:rk>=.8?1:0,ret=rk>=.8?(rk-.8)/.2:0;
    const under=grip.clone().addScaledVector(u2,-.16).addScaledVector(f2,-.01);const belt=FPV(-.2,-.55,.05);
    const magP=rk<.3?belt:rk<.6?belt.clone().lerp(under,(rk-.3)/.3):under.clone().lerp(grip.clone().addScaledVector(u2,-.07),seat);
    TL=ret>0?magP.clone().lerp(Tl,ret):magP.clone().addScaledVector(u2,-.04);if(!FPW.mag){FPW.mag=new THREE.Mesh(new THREE.BoxGeometry(.026,.12,.035),new THREE.MeshStandardMaterial({color:0x1a1b1d,roughness:.5,metalness:.2}));FPW.mag.renderOrder=2;FPW.mag.frustumCulled=false;FPW.g.add(FPW.mag)}
    FPW.mag.visible=rk>.25&&rk<.8;FPW.mag.position.copy(magP);FPW.mag.quaternion.copy(FPW.pis.quaternion)}else if(FPW.mag)FPW.mag.visible=false;
-  fpArm('R',FPV(.16,-.35,.05),Tr,R_.q,FPV(.45,-.7,.1));fpArm('L',FPV(-.16,-.35,.05),TL,QL,FPV(-.45,-.7,.1));
+  fpArm('R',FPV(.16,-.35,.05),Tr,R_.q,FPV(.45,-.7,.1));fpArm('L',FPV(-.2,-.36,.07),TL,QL,FPV(-.6,-.75,.05));
   /* the pistol stays in the right hand even if the arm can't quite reach the target */
   FPW.s.mesh.updateMatrixWorld(true);const hb=FPW.s.bones[FPW.s.ix.R_Hand],hw=new THREE.Vector3();hb.getWorldPosition(hw);FPW.g.worldToLocal(hw);FPW.pis.position.copy(hw).add(R_.off).addScaledVector(u2,.022).addScaledVector(f2,-.05)}
  else{FPW.pis.visible=false;FPW.kn.visible=true;
   /* knife: right hand holds it out front, left hand up as a guard; each attack is a slash or a stab */
   if(swing>.9&&FPW.swPrev<.9&&!KNF.stab){FPW.swT=0;FPW.swK=0}FPW.swPrev=swing;FPW.swT+=dt;const DUR=FPW.swK===1?.6:.36;
   const t=Math.min(1,FPW.swT/DUR),e=t<.35?t/.35:1-(t-.35)/.65,ease=e*e*(3-2*e);
-  let hp=FPV(.12,-.15,-.33),hf=FPV(.05,.25,-1).normalize(),hu=FPV(-.15,1,.1).normalize();
+  let hp=FPV(.13,-.15,-.36),hf=FPV(-.2,.45,-1).normalize(),hu=FPV(-.15,1,.1).normalize();
   if(FPW.swT<DUR){if(FPW.swK===0){/* slash right to left */const a=t<.25?-(t/.25)*.4:Math.min(1,(t-.25)/.3),sw=a<0?a:a*a*(3-2*a);hp=FPV(.16-sw*.3,-.12+ (a<0?-a*.05:0)-sw*.1,-.33-Math.sin(Math.max(0,sw)*Math.PI)*.14);hf=FPV(.5-sw*1.1,.25-sw*.45,-1).normalize();hu=FPV(-.4-sw*.5,1,.2).normalize()}
    else{/* stab: draw back, then drive straight in and hold, then pull out */const back=t<.3?t/.3:0,thr=t<.3?0:t<.55?(t-.3)/.25:t<.75?1:1-(t-.75)/.25,e2=thr*thr*(3-2*thr);hp=FPV(.11-e2*.08,-.16+back*.02+e2*.02,-.3+back*.08-e2*.36);hf=FPV(-.08,.02,-1).normalize();hu=FPV(-.2,1,0).normalize()}}
-  FPW.kn.position.copy(hp);const m=new THREE.Matrix4(),x=new THREE.Vector3().crossVectors(hu,hf).normalize(),y=new THREE.Vector3().crossVectors(hf,x).normalize();m.makeBasis(x,y,hf.clone());FPW.kn.quaternion.setFromRotationMatrix(m);
+  FPW.kn.position.copy(hp);const m=new THREE.Matrix4(),x=new THREE.Vector3().crossVectors(hu,hf).normalize(),y=new THREE.Vector3().crossVectors(hf,x).normalize();m.makeBasis(x,y,hf.clone());FPW.kn.quaternion.setFromRotationMatrix(m).multiply(new THREE.Quaternion().setFromAxisAngle(FPV(0,0,1),-.9));
   /* the knife sits in the palm with the blade forward: fingers wrap the handle, palm facing in */
   const R_=fpHandQ('R',hf,hu,1);const gsK=new THREE.Vector3().crossVectors(hf,hu).normalize();const Tr=hp.clone().sub(R_.off);
   fpArm('R',FPV(.15,-.29,.03),Tr,R_.q,FPV(.5,-.6,.2));FPW.s.mesh.updateMatrixWorld(true);{const hb=FPW.s.bones[FPW.s.ix.R_Hand],hw=new THREE.Vector3();hb.getWorldPosition(hw);FPW.g.worldToLocal(hw);FPW.kn.position.copy(hw).add(R_.off)}

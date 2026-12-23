@@ -8281,6 +8281,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.68</i> Knife struggle: no button any more, just press anything as fast as you can (tap, click or any key) to fill the bar. Bigger knife that sits properly in the hand and shows. Left hand wraps over the right on the pistol grip. Wrists closed (no gap into the glove). WAREHOUSE: no more extra soldiers standing still; every other map and mode keeps 10 a side</li>'
 +'<li><i>11.67</i> Aiming: the body-cam sway almost stops while you aim down the sights, and your own gun and hands are never pixelated. Your hands lag a little behind fast turns like real arms. Faces behind boxes and walls are no longer pixelated over the box. Your own body walks like the soldiers. The knife struggle only starts where there is open floor (no clipping into walls) and you can see the knife going in</li>'
 +'<li><i>11.66</i> Soldiers die realistically: the legs give, they fall away from the shot to a side with room, land and lie still (no limbs in the air, no sliding into place). Team colours are clear: blue or red arm bands and chest panel. Soldiers turn by stepping round instead of spinning, walk low like real soldiers and take cover when hit or aimed at. First-person hands rebuilt: fingers wrap the grip, backs of the hands toward you, a real magazine-change reload. Knife: click to slash (about 4 to kill), R or right-click for a slower stab (2 to kill). New: 1 in 6 close knife fights become a struggle on the floor: tap the button as it jumps around the screen to win. WAREHOUSE: 6 a side at most, no dropped weapons, pistol and knife pictures in the weapon bar, ammo cans glow so you can spot them. Blood looks darker and more real (same amount)</li>'
 +'<li><i>11.65</i> NEW SOLDIERS on every map: a real tactical soldier model (plate carrier, helmet, pouches, gloves) with realistic walking and running, hands holding the guns, and their own shadows (yours too). A small blue or red ID panel on the vest shows the team. Faces are pixelated on every map using the real picture behind them. WAREHOUSE: the roller doors are open and lead into a second, mirrored warehouse: red starts at one far end, blue at the other. Only the G34 pistol (fast fire, two-handed grip like body-cam footage, slide recoil) and the knife on this map, with real gloved first-person hands, and no sliding. Models: DanlyVostok, D_U, MarcosBritoJR (CC-BY 4.0, see CREDITS.md)</li>'
@@ -11789,7 +11790,7 @@ function fpArmsGeo(){if(FPW.geo)return FPW.geo;const g0=solGeo(),d=MZSOLD.sold,k
 function fpMake(){if(FPW.g||!window.MZSOLD)return;const s=solMake(0);s.mesh.geometry=fpArmsGeo();s.mesh.castShadow=false;s.mesh.receiveShadow=false;
  const G=new THREE.Group();G.add(s.mesh);FPW.g=G;FPW.s=s;FPW.sh=new THREE.Vector3(0,-.3-1.447,.16+.063);s.bones[0].position.add(FPW.sh);
  FPW.pis=solPistol(true);FPW.pis.traverse(o=>{if(o.isMesh)o.castShadow=false});G.add(FPW.pis);
- FPW.kn=fpKnife();G.add(FPW.kn);G.visible=false;gun.add(G);
+ FPW.kn=fpKnife();FPW.kn.scale.setScalar(1.35);G.add(FPW.kn);G.visible=false;gun.add(G);
  /* the first-person models are drawn without fog and never cut by the near plane */
  G.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.renderOrder=2}})}
 function fpKnife(){const K=MZSOLD.wpn,L=new THREE.TextureLoader(),t=k=>{const x=L.load(K.ktex[k]);x.flipY=false;return x},col=t('col');col.encoding=THREE.sRGBEncoding;
@@ -11828,24 +11829,24 @@ function fpUpdate(dt){if(!FPW.g)return;const on=whOn()&&state==='play'&&P.alive&
   let tilt=0;if(rk>=0){tilt=Math.sin(Math.min(1,rk*1.15)*Math.PI);qG=new THREE.Quaternion().setFromEuler(new THREE.Euler(.3*tilt,0,.55*tilt));grip.add(FPV(-.02*tilt,-.03*tilt,.04*tilt))}const f2=gf.clone().applyQuaternion(qG),u2=gu.clone().applyQuaternion(qG);
   FPW.pis.position.copy(grip);FPW.pis.quaternion.copy(qG).multiply(new THREE.Quaternion().setFromAxisAngle(FPV(0,1,0),Math.PI));FPW.pis.userData.slide.position.z=-.028*Math.min(1,k*1.6);
   const R_=fpHandQ('R',f2,u2),L_=fpHandQ('L',f2,u2);const gs=new THREE.Vector3().crossVectors(f2,u2).normalize();
-  const Tr=grip.clone().sub(R_.off),Tl=grip.clone().addScaledVector(gs,-.04).addScaledVector(u2,-.02).addScaledVector(f2,-.03).sub(L_.off);
+  const Tr=grip.clone().sub(R_.off),Tl=grip.clone().addScaledVector(gs,-.013).addScaledVector(u2,-.012).addScaledVector(f2,.012).sub(L_.off);
   let TL=Tl,QL=L_.q;if(rk>=0){/* 0-.3 hand drops away, .3-.6 comes up with the magazine under the grip, .6-.8 seats it, then back */
    const down=rk<.3?rk/.3:rk<.6?1-(rk-.3)/.3:0,seat=rk>=.6&&rk<.8?(rk-.6)/.2:rk>=.8?1:0,ret=rk>=.8?(rk-.8)/.2:0;
    const under=grip.clone().addScaledVector(u2,-.16).addScaledVector(f2,-.01);const belt=FPV(-.2,-.55,.05);
    const magP=rk<.3?belt:rk<.6?belt.clone().lerp(under,(rk-.3)/.3):under.clone().lerp(grip.clone().addScaledVector(u2,-.07),seat);
    TL=ret>0?magP.clone().lerp(Tl,ret):magP.clone().addScaledVector(u2,-.04);if(!FPW.mag){FPW.mag=new THREE.Mesh(new THREE.BoxGeometry(.026,.12,.035),new THREE.MeshStandardMaterial({color:0x1a1b1d,roughness:.5,metalness:.2}));FPW.mag.renderOrder=2;FPW.mag.frustumCulled=false;FPW.g.add(FPW.mag)}
    FPW.mag.visible=rk>.25&&rk<.8;FPW.mag.position.copy(magP);FPW.mag.quaternion.copy(FPW.pis.quaternion)}else if(FPW.mag)FPW.mag.visible=false;
-  fpArm('R',FPV(.16,-.35,.05),Tr,R_.q,FPV(.45,-.7,.1));fpArm('L',FPV(-.16,-.35,.05),TL,QL,FPV(-.45,-.7,.1));
+  fpArm('R',FPV(.16,-.35,.05),Tr,R_.q,FPV(.45,-.7,.1));fpArm('L',FPV(-.2,-.36,.07),TL,QL,FPV(-.6,-.75,.05));
   /* the pistol stays in the right hand even if the arm can't quite reach the target */
   FPW.s.mesh.updateMatrixWorld(true);const hb=FPW.s.bones[FPW.s.ix.R_Hand],hw=new THREE.Vector3();hb.getWorldPosition(hw);FPW.g.worldToLocal(hw);FPW.pis.position.copy(hw).add(R_.off).addScaledVector(u2,.022).addScaledVector(f2,-.05)}
  else{FPW.pis.visible=false;FPW.kn.visible=true;
   /* knife: right hand holds it out front, left hand up as a guard; each attack is a slash or a stab */
   if(swing>.9&&FPW.swPrev<.9&&!KNF.stab){FPW.swT=0;FPW.swK=0}FPW.swPrev=swing;FPW.swT+=dt;const DUR=FPW.swK===1?.6:.36;
   const t=Math.min(1,FPW.swT/DUR),e=t<.35?t/.35:1-(t-.35)/.65,ease=e*e*(3-2*e);
-  let hp=FPV(.12,-.15,-.33),hf=FPV(.05,.25,-1).normalize(),hu=FPV(-.15,1,.1).normalize();
+  let hp=FPV(.13,-.15,-.36),hf=FPV(-.2,.45,-1).normalize(),hu=FPV(-.15,1,.1).normalize();
   if(FPW.swT<DUR){if(FPW.swK===0){/* slash right to left */const a=t<.25?-(t/.25)*.4:Math.min(1,(t-.25)/.3),sw=a<0?a:a*a*(3-2*a);hp=FPV(.16-sw*.3,-.12+ (a<0?-a*.05:0)-sw*.1,-.33-Math.sin(Math.max(0,sw)*Math.PI)*.14);hf=FPV(.5-sw*1.1,.25-sw*.45,-1).normalize();hu=FPV(-.4-sw*.5,1,.2).normalize()}
    else{/* stab: draw back, then drive straight in and hold, then pull out */const back=t<.3?t/.3:0,thr=t<.3?0:t<.55?(t-.3)/.25:t<.75?1:1-(t-.75)/.25,e2=thr*thr*(3-2*thr);hp=FPV(.11-e2*.08,-.16+back*.02+e2*.02,-.3+back*.08-e2*.36);hf=FPV(-.08,.02,-1).normalize();hu=FPV(-.2,1,0).normalize()}}
-  FPW.kn.position.copy(hp);const m=new THREE.Matrix4(),x=new THREE.Vector3().crossVectors(hu,hf).normalize(),y=new THREE.Vector3().crossVectors(hf,x).normalize();m.makeBasis(x,y,hf.clone());FPW.kn.quaternion.setFromRotationMatrix(m);
+  FPW.kn.position.copy(hp);const m=new THREE.Matrix4(),x=new THREE.Vector3().crossVectors(hu,hf).normalize(),y=new THREE.Vector3().crossVectors(hf,x).normalize();m.makeBasis(x,y,hf.clone());FPW.kn.quaternion.setFromRotationMatrix(m).multiply(new THREE.Quaternion().setFromAxisAngle(FPV(0,0,1),-.9));
   /* the knife sits in the palm with the blade forward: fingers wrap the handle, palm facing in */
   const R_=fpHandQ('R',hf,hu,1);const gsK=new THREE.Vector3().crossVectors(hf,hu).normalize();const Tr=hp.clone().sub(R_.off);
   fpArm('R',FPV(.15,-.29,.03),Tr,R_.q,FPV(.5,-.6,.2));FPW.s.mesh.updateMatrixWorld(true);{const hb=FPW.s.bones[FPW.s.ix.R_Hand],hw=new THREE.Vector3();hb.getWorldPosition(hw);FPW.g.worldToLocal(hw);FPW.kn.position.copy(hw).add(R_.off)}
@@ -11957,15 +11958,18 @@ function pkUpdate(dt){if(PKA.t<0||!PKA.m)return null;PKA.t+=dt;const T=PKA.kind=
    and you have to drive the knife down while he holds your wrists and pushes back (the view shakes). A button appears
    at a random spot on the screen each time you hit it. Fast enough: you stab him. Too slow: he flips you, takes the
    knife and stabs you; if that kills you, you are ELIMINATED. Nobody else can hurt either of you while it happens. */
-const QT={on:false,b:null,ph:'',t:0,prog:0,n:0,el:null,C:null,d:null,sR:null,cd:new Map(),bd:null,kn:null,shake:0,need:9,lim:4.2,dir:null};
+const QT={on:false,b:null,ph:'',t:0,prog:0,n:0,el:null,C:null,d:null,sR:null,cd:new Map(),bd:null,kn:null,shake:0,need:16,lim:4.5,dir:null};
 const QV=(x,y,z)=>new THREE.Vector3(x,y,z);
-function qtUI(){if(QT.el)return QT.el;const st=document.createElement('style');st.textContent=`#qtb{position:fixed;z-index:60;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(255,255,255,.95);background:radial-gradient(circle,rgba(200,30,20,.85),rgba(90,0,0,.85));color:#fff;font:800 15px/96px Inter,sans-serif;text-align:center;letter-spacing:.06em;box-shadow:0 0 18px rgba(255,40,30,.7);touch-action:manipulation;user-select:none;cursor:pointer;display:none;animation:qtp .5s infinite alternate}
-@keyframes qtp{from{transform:scale(1)}to{transform:scale(1.08)}}#qtbar{position:fixed;z-index:60;left:50%;bottom:16%;width:260px;height:12px;margin-left:-130px;border:2px solid #fff;border-radius:7px;background:rgba(0,0,0,.5);display:none;overflow:hidden}#qtbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c22,#f66)}
+function qtUI(){if(QT.el)return QT.el;const st=document.createElement('style');st.textContent=`#qtmsg{position:fixed;z-index:60;left:0;right:0;top:20%;text-align:center;font:900 30px Inter,sans-serif;color:#fff;letter-spacing:.08em;text-shadow:0 0 10px #000,0 0 3px #000;display:none;pointer-events:none}#qtmsg small{display:block;font:700 15px Inter,sans-serif;opacity:.85;margin-top:6px;letter-spacing:.04em}
+#qtbar{position:fixed;z-index:60;left:50%;bottom:16%;width:min(70vw,420px);height:20px;transform:translateX(-50%);border:3px solid #fff;border-radius:11px;background:rgba(0,0,0,.55);display:none;overflow:hidden;pointer-events:none}#qtbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b31212,#ff5a3c)}
 #qtel{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;font:900 64px Inter,sans-serif;color:#e21b1b;letter-spacing:.12em;text-shadow:0 0 20px #000,0 0 4px #000;pointer-events:none}`;document.head.appendChild(st);
- const b=document.createElement('div');b.id='qtb';b.textContent='PUSH!';document.body.appendChild(b);const bar=document.createElement('div');bar.id='qtbar';bar.innerHTML='<i></i>';document.body.appendChild(bar);const el=document.createElement('div');el.id='qtel';el.textContent='ELIMINATED';document.body.appendChild(el);
- const hit=e=>{e.preventDefault();e.stopPropagation();if(QT.on&&QT.ph==='fight'){QT.prog=Math.min(1.2,QT.prog+1/QT.need);QT.n++;QT.shake=1;qtMove();try{snd(180+QT.n*20,.05,'square',.08)}catch(x){}}};b.addEventListener('pointerdown',hit);b.addEventListener('touchstart',hit,{passive:false});
- return QT.el={b,bar,el}}
-function qtMove(){const u=qtUI();const x=12+Math.random()*76,y=18+Math.random()*58;u.b.style.left=x+'vw';u.b.style.top=y+'vh'}
+ const msg=document.createElement('div');msg.id='qtmsg';msg.innerHTML='PRESS AS FAST AS YOU CAN!<small>tap the screen, click, or hit any key to fill the bar and drive the knife in</small>';document.body.appendChild(msg);
+ const bar=document.createElement('div');bar.id='qtbar';bar.innerHTML='<i></i>';document.body.appendChild(bar);const el=document.createElement('div');el.id='qtel';el.textContent='ELIMINATED';document.body.appendChild(el);
+ /* any press counts: mouse, keyboard, touch (taken before the game sees it so nothing else fires) */
+ const hit=e=>{if(!(QT.on&&QT.ph==='fight'))return;if(e.repeat)return;e.preventDefault&&e.cancelable&&e.preventDefault();e.stopPropagation();QT.prog=Math.min(1.2,QT.prog+1/QT.need);QT.n++;QT.shake=1;try{snd(160+QT.n*14,.04,'square',.07)}catch(x){}};
+ addEventListener('pointerdown',hit,true);addEventListener('touchstart',hit,{capture:true,passive:false});addEventListener('keydown',hit,true);
+ return QT.el={b:msg,bar,el}}
+function qtMove(){qtUI()}
 function qtCanStart(b){return whOn()||true}
 function qtStart(b){if(QT.on||!b||b.dead)return false;QT.on=true;QT.b=b;b.qte=1;QT.ph='push';QT.t=0;QT.prog=0;QT.n=0;P.qte=1;
  const d=QV(b.x-P.x,0,b.z-P.z);if(d.lengthSq()<1e-4)d.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));d.normalize();QT.d=d;QT.sR=QV().crossVectors(d,QV(0,1,0)).normalize();
@@ -12001,7 +12005,7 @@ function qtTick(dt){if(!QT.on)return;const b=QT.b;QT.t+=dt;QT.shake=Math.max(0,Q
  const u=qtUI();
  if(QT.ph==='push'&&QT.t>.75){QT.ph='flip';QT.t=0}
  else if(QT.ph==='flip'&&QT.t>.65){QT.ph='fight';QT.t=0;u.b.style.display='block';u.bar.style.display='block';qtMove()}
- else if(QT.ph==='fight'){QT.prog=Math.max(0,QT.prog-dt*.16);u.bar.firstChild.style.width=Math.min(100,QT.prog*100)+'%';
+ else if(QT.ph==='fight'){QT.prog=Math.max(0,QT.prog-dt*.22);u.bar.firstChild.style.width=Math.min(100,QT.prog*100)+'%';
   if(QT.prog>=1){QT.ph='win';QT.t=0;u.b.style.display='none';u.bar.style.display='none'}else if(QT.t>QT.lim){QT.ph='lose';QT.t=0;u.b.style.display='none';u.bar.style.display='none';try{snd(90,.4,'sawtooth',.2)}catch(e){}}}
  else if(QT.ph==='win'&&!QT.killed&&QT.t>.18){QT.killed=1;const p=b.m.sol?(()=>{const w=QV();b.m.sol.bones[b.m.sol.ix.Spine02].getWorldPosition(w);return w})():QV(b.x,.3,b.z);try{blood(p,10);splat(p.x,p.z)}catch(e){}QT.allow=1;try{b.qte=0;killBot(b,P,QT.d.clone(),0)}catch(e){}QT.allow=0;b.qte=1;try{snd(70,.25,'square',.2)}catch(e){}}
  else if(QT.ph==='win'&&QT.t>.75){QT.ph='getup';QT.t=0;QT.killed=0}
@@ -12064,7 +12068,7 @@ const MOV={},P_=P;
 /* ---- 3) warehouse rules ---- */
 const WHCAP=6;
 {const _u=updBot;updBot=function(b,dt){try{if(whOn()&&!(typeof MP!=='undefined'&&MP.on)){const i=bots.indexOf(b),slot=i%BTN,team=BTI(i),lim=team===0?WHCAP-1:WHCAP;
-  if(slot>=lim){if(!b.whPark){b.whPark=1;b.park=1;b.dead=true;b.rt=1e9;b.rag=0;b.g.visible=false}return}}else if(b.whPark){b.whPark=0;b.park=0;spawnBot(b)}}catch(e){}return _u.apply(this,arguments)}}
+  if(slot>=lim){/* every frame: a respawn elsewhere must not bring an extra soldier back */b.whPark=1;b.park=1;b.dead=true;b.rt=1e9;b.rag=0;b.death=null;b.g.visible=false;b.g.position.y=-200;return}}else if(b.whPark){b.whPark=0;b.park=0;b.dead=true;b.rt=0;b.g.position.y=0;spawnBot(b)}}catch(e){}return _u.apply(this,arguments)}}
 {const _d=dropItem;dropItem=function(kind,val,x,z){if(kind==='gun'&&whOn())return;return _d.apply(this,arguments)}}
 /* only the pistol and the knife in the weapon bar, with pictures of the real models */
 {const _w=wbList;wbList=function(){if(whOn())return[1,2];return _w.apply(this,arguments)}}
@@ -12090,6 +12094,10 @@ function ammoBeacon(){const c=document.createElement('canvas');c.width=64;c.heig
 {const _sw=swapW;swapW=function(){if(typeof QT!=='undefined'&&QT.on)return;return _sw.apply(this,arguments)}}
 /* ---- 5) first-person arms: closed at the wrist (no seeing into the glove), sleeves sit a little lower ---- */
 (function fpMatLoop(){requestAnimationFrame(fpMatLoop);try{if(FPW.s&&!FPW.matDone){FPW.matDone=1;const m=FPW.s.mesh.material.clone();m.side=THREE.DoubleSide;m.color=new THREE.Color(.82,.82,.8);m.onBeforeCompile=FPW.s.mesh.material.onBeforeCompile;FPW.s.mesh.material=m}}catch(e){}})();
+
+/* first-person wrists: a short glove cuff on each hand bone closes the gap between sleeve and glove */
+(function fpCuffLoop(){requestAnimationFrame(fpCuffLoop);try{if(!FPW.s||FPW.cuffs)return;FPW.cuffs=1;const m=new THREE.MeshStandardMaterial({color:0x34362f,roughness:.95});
+ ['R','L'].forEach(sd=>{const b=FPW.s.bones[FPW.s.ix[sd+'_Hand']],d=SOLHAND[sd].d.clone(),g=new THREE.CylinderGeometry(.026,.03,.06,14,1,false);const c=new THREE.Mesh(g,m);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);c.position.copy(d).multiplyScalar(.012);c.renderOrder=2;c.frustumCulled=false;c.castShadow=false;b.add(c)})}catch(e){}})();
 
 /* ===== CHAT B · MAPS: hg74 = maps built before the map modules loaded (the menu background) are rebuilt so they get every map update ===== */
 try{const was=typeof curMap!=='undefined'?curMap:null;let any=false;

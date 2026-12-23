@@ -27,7 +27,7 @@ const MOV={},P_=P;
 /* ---- 3) warehouse rules ---- */
 const WHCAP=6;
 {const _u=updBot;updBot=function(b,dt){try{if(whOn()&&!(typeof MP!=='undefined'&&MP.on)){const i=bots.indexOf(b),slot=i%BTN,team=BTI(i),lim=team===0?WHCAP-1:WHCAP;
-  if(slot>=lim){if(!b.whPark){b.whPark=1;b.park=1;b.dead=true;b.rt=1e9;b.rag=0;b.g.visible=false}return}}else if(b.whPark){b.whPark=0;b.park=0;spawnBot(b)}}catch(e){}return _u.apply(this,arguments)}}
+  if(slot>=lim){/* every frame: a respawn elsewhere must not bring an extra soldier back */b.whPark=1;b.park=1;b.dead=true;b.rt=1e9;b.rag=0;b.death=null;b.g.visible=false;b.g.position.y=-200;return}}else if(b.whPark){b.whPark=0;b.park=0;b.dead=true;b.rt=0;b.g.position.y=0;spawnBot(b)}}catch(e){}return _u.apply(this,arguments)}}
 {const _d=dropItem;dropItem=function(kind,val,x,z){if(kind==='gun'&&whOn())return;return _d.apply(this,arguments)}}
 /* only the pistol and the knife in the weapon bar, with pictures of the real models */
 {const _w=wbList;wbList=function(){if(whOn())return[1,2];return _w.apply(this,arguments)}}
@@ -53,3 +53,7 @@ function ammoBeacon(){const c=document.createElement('canvas');c.width=64;c.heig
 {const _sw=swapW;swapW=function(){if(typeof QT!=='undefined'&&QT.on)return;return _sw.apply(this,arguments)}}
 /* ---- 5) first-person arms: closed at the wrist (no seeing into the glove), sleeves sit a little lower ---- */
 (function fpMatLoop(){requestAnimationFrame(fpMatLoop);try{if(FPW.s&&!FPW.matDone){FPW.matDone=1;const m=FPW.s.mesh.material.clone();m.side=THREE.DoubleSide;m.color=new THREE.Color(.82,.82,.8);m.onBeforeCompile=FPW.s.mesh.material.onBeforeCompile;FPW.s.mesh.material=m}}catch(e){}})();
+
+/* first-person wrists: a short glove cuff on each hand bone closes the gap between sleeve and glove */
+(function fpCuffLoop(){requestAnimationFrame(fpCuffLoop);try{if(!FPW.s||FPW.cuffs)return;FPW.cuffs=1;const m=new THREE.MeshStandardMaterial({color:0x34362f,roughness:.95});
+ ['R','L'].forEach(sd=>{const b=FPW.s.bones[FPW.s.ix[sd+'_Hand']],d=SOLHAND[sd].d.clone(),g=new THREE.CylinderGeometry(.026,.03,.06,14,1,false);const c=new THREE.Mesh(g,m);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);c.position.copy(d).multiplyScalar(.012);c.renderOrder=2;c.frustumCulled=false;c.castShadow=false;b.add(c)})}catch(e){}})();

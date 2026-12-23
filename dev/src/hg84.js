@@ -3,15 +3,18 @@
    and you have to drive the knife down while he holds your wrists and pushes back (the view shakes). A button appears
    at a random spot on the screen each time you hit it. Fast enough: you stab him. Too slow: he flips you, takes the
    knife and stabs you; if that kills you, you are ELIMINATED. Nobody else can hurt either of you while it happens. */
-const QT={on:false,b:null,ph:'',t:0,prog:0,n:0,el:null,C:null,d:null,sR:null,cd:new Map(),bd:null,kn:null,shake:0,need:9,lim:4.2,dir:null};
+const QT={on:false,b:null,ph:'',t:0,prog:0,n:0,el:null,C:null,d:null,sR:null,cd:new Map(),bd:null,kn:null,shake:0,need:16,lim:4.5,dir:null};
 const QV=(x,y,z)=>new THREE.Vector3(x,y,z);
-function qtUI(){if(QT.el)return QT.el;const st=document.createElement('style');st.textContent=`#qtb{position:fixed;z-index:60;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(255,255,255,.95);background:radial-gradient(circle,rgba(200,30,20,.85),rgba(90,0,0,.85));color:#fff;font:800 15px/96px Inter,sans-serif;text-align:center;letter-spacing:.06em;box-shadow:0 0 18px rgba(255,40,30,.7);touch-action:manipulation;user-select:none;cursor:pointer;display:none;animation:qtp .5s infinite alternate}
-@keyframes qtp{from{transform:scale(1)}to{transform:scale(1.08)}}#qtbar{position:fixed;z-index:60;left:50%;bottom:16%;width:260px;height:12px;margin-left:-130px;border:2px solid #fff;border-radius:7px;background:rgba(0,0,0,.5);display:none;overflow:hidden}#qtbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c22,#f66)}
+function qtUI(){if(QT.el)return QT.el;const st=document.createElement('style');st.textContent=`#qtmsg{position:fixed;z-index:60;left:0;right:0;top:20%;text-align:center;font:900 30px Inter,sans-serif;color:#fff;letter-spacing:.08em;text-shadow:0 0 10px #000,0 0 3px #000;display:none;pointer-events:none}#qtmsg small{display:block;font:700 15px Inter,sans-serif;opacity:.85;margin-top:6px;letter-spacing:.04em}
+#qtbar{position:fixed;z-index:60;left:50%;bottom:16%;width:min(70vw,420px);height:20px;transform:translateX(-50%);border:3px solid #fff;border-radius:11px;background:rgba(0,0,0,.55);display:none;overflow:hidden;pointer-events:none}#qtbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b31212,#ff5a3c)}
 #qtel{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;font:900 64px Inter,sans-serif;color:#e21b1b;letter-spacing:.12em;text-shadow:0 0 20px #000,0 0 4px #000;pointer-events:none}`;document.head.appendChild(st);
- const b=document.createElement('div');b.id='qtb';b.textContent='PUSH!';document.body.appendChild(b);const bar=document.createElement('div');bar.id='qtbar';bar.innerHTML='<i></i>';document.body.appendChild(bar);const el=document.createElement('div');el.id='qtel';el.textContent='ELIMINATED';document.body.appendChild(el);
- const hit=e=>{e.preventDefault();e.stopPropagation();if(QT.on&&QT.ph==='fight'){QT.prog=Math.min(1.2,QT.prog+1/QT.need);QT.n++;QT.shake=1;qtMove();try{snd(180+QT.n*20,.05,'square',.08)}catch(x){}}};b.addEventListener('pointerdown',hit);b.addEventListener('touchstart',hit,{passive:false});
- return QT.el={b,bar,el}}
-function qtMove(){const u=qtUI();const x=12+Math.random()*76,y=18+Math.random()*58;u.b.style.left=x+'vw';u.b.style.top=y+'vh'}
+ const msg=document.createElement('div');msg.id='qtmsg';msg.innerHTML='PRESS AS FAST AS YOU CAN!<small>tap the screen, click, or hit any key to fill the bar and drive the knife in</small>';document.body.appendChild(msg);
+ const bar=document.createElement('div');bar.id='qtbar';bar.innerHTML='<i></i>';document.body.appendChild(bar);const el=document.createElement('div');el.id='qtel';el.textContent='ELIMINATED';document.body.appendChild(el);
+ /* any press counts: mouse, keyboard, touch (taken before the game sees it so nothing else fires) */
+ const hit=e=>{if(!(QT.on&&QT.ph==='fight'))return;if(e.repeat)return;e.preventDefault&&e.cancelable&&e.preventDefault();e.stopPropagation();QT.prog=Math.min(1.2,QT.prog+1/QT.need);QT.n++;QT.shake=1;try{snd(160+QT.n*14,.04,'square',.07)}catch(x){}};
+ addEventListener('pointerdown',hit,true);addEventListener('touchstart',hit,{capture:true,passive:false});addEventListener('keydown',hit,true);
+ return QT.el={b:msg,bar,el}}
+function qtMove(){qtUI()}
 function qtCanStart(b){return whOn()||true}
 function qtStart(b){if(QT.on||!b||b.dead)return false;QT.on=true;QT.b=b;b.qte=1;QT.ph='push';QT.t=0;QT.prog=0;QT.n=0;P.qte=1;
  const d=QV(b.x-P.x,0,b.z-P.z);if(d.lengthSq()<1e-4)d.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));d.normalize();QT.d=d;QT.sR=QV().crossVectors(d,QV(0,1,0)).normalize();
@@ -47,7 +50,7 @@ function qtTick(dt){if(!QT.on)return;const b=QT.b;QT.t+=dt;QT.shake=Math.max(0,Q
  const u=qtUI();
  if(QT.ph==='push'&&QT.t>.75){QT.ph='flip';QT.t=0}
  else if(QT.ph==='flip'&&QT.t>.65){QT.ph='fight';QT.t=0;u.b.style.display='block';u.bar.style.display='block';qtMove()}
- else if(QT.ph==='fight'){QT.prog=Math.max(0,QT.prog-dt*.16);u.bar.firstChild.style.width=Math.min(100,QT.prog*100)+'%';
+ else if(QT.ph==='fight'){QT.prog=Math.max(0,QT.prog-dt*.22);u.bar.firstChild.style.width=Math.min(100,QT.prog*100)+'%';
   if(QT.prog>=1){QT.ph='win';QT.t=0;u.b.style.display='none';u.bar.style.display='none'}else if(QT.t>QT.lim){QT.ph='lose';QT.t=0;u.b.style.display='none';u.bar.style.display='none';try{snd(90,.4,'sawtooth',.2)}catch(e){}}}
  else if(QT.ph==='win'&&!QT.killed&&QT.t>.18){QT.killed=1;const p=b.m.sol?(()=>{const w=QV();b.m.sol.bones[b.m.sol.ix.Spine02].getWorldPosition(w);return w})():QV(b.x,.3,b.z);try{blood(p,10);splat(p.x,p.z)}catch(e){}QT.allow=1;try{b.qte=0;killBot(b,P,QT.d.clone(),0)}catch(e){}QT.allow=0;b.qte=1;try{snd(70,.25,'square',.2)}catch(e){}}
  else if(QT.ph==='win'&&QT.t>.75){QT.ph='getup';QT.t=0;QT.killed=0}
