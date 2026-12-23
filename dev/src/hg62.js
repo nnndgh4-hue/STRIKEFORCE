@@ -39,7 +39,7 @@ function mzBlendLoad(cb){if(window.MZBLEND){cb&&cb();return}if(MZBL.ld){cb&&MZBL
 /* swap the stand-in boxes of map k for the real models */
 function mnFurnSwap(k,list){try{if(!window.MZBLEND||S.gfx==='low')return;const m=MAPS[k];if(!m||m.mnFurn)return;m.mnFurn=1;const by={};list.forEach(f=>(by[f[0]]=by[f[0]]||[]).push(f));const out=[],c=new THREE.Color();
  for(const n in by){if(!MZBLEND.m[n])continue;const L=by[n];mnModelGeos(n).forEach(part=>{const im=new THREE.InstancedMesh(part.G,mnMat(part.k),L.length);L.forEach((f,i)=>{im.setMatrixAt(i,f[1]);c.set(part.t?f[2]:'#ffffff');im.setColorAt(i,c)});
-  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;out.push(im)})}
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;im.userData.mnN=n;out.push(im)})}
  if(out.length){mnDropFromMap(k,mnFbMeshes(k,'fbf'));mnAddToMap(k,out)}
  /* the ammo bags too */(m.crates||[]).forEach(cr=>{if(!cr.pack||cr.pk.userData.real)return;const g=new THREE.Group();mnModelGeos('ammo').forEach(p=>{const q=new THREE.Mesh(p.G,mnMat(p.k));q.castShadow=true;g.add(q)});cr.pk.children.slice().forEach(ch=>cr.pk.remove(ch));cr.pk.add(g);cr.pk.userData.real=1})}catch(e){console.error('mansion furniture',e)}}
 {const _bm=buildMap;buildMap=function(k){MNF.length=0;const r=_bm.apply(this,arguments);try{if((MNF.length||((MAPS[k]&&MAPS[k].crates)||[]).some(c=>c.pack))&&S.gfx!=='low'){const list=MNF.slice();mzBlendLoad(()=>mnFurnSwap(k,list))}}catch(e){}return r}}
