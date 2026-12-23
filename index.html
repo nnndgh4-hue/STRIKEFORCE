@@ -7735,11 +7735,14 @@ function hgFallDmg(dt){if(!P.alive||HGM.ph!=='play')return;if(!P.ground){if(HGM.
 {const _d=damageP;damageP=function(d,by){if(HGM.on&&HGM.map&&state==='play'&&by==null)return;return _d.apply(this,arguments)}}
 /* ---- blood that lies flat on whatever is under it ---- */
 let hgSmT=null;function hgSmearTex(){if(hgSmT)return hgSmT;const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(80,2,4,.0)');gr.addColorStop(.25,'rgba(90,3,5,.85)');gr.addColorStop(1,'rgba(70,0,0,.9)');g.fillStyle=gr;g.beginPath();g.ellipse(32,70,22,56,0,0,6.283);g.fill();hgSmT=new THREE.CanvasTexture(c);return hgSmT}
-function hgPlaceDecal(m,x,z,rot){const n=hgNormal(x,z),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),n);m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),rot));m.position.set(x,hgG(x,z),z).addScaledVector(n,.04)}
+function hgPlaceDecal(m,x,z,rot){/* on steps, rocks and edges the ground jumps: lay the blood flat on the surface and small enough to stay on it, never tilted into the air */
+ const gp=m.geometry&&m.geometry.parameters,w=(gp&&gp.width||1)*(m.scale.x||1),hc=hgG(x,z),sp=r=>Math.max(...[[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,-r*.7],[r*.7,-r*.7],[-r*.7,r*.7]].map(o=>Math.abs(hgG(x+o[0],z+o[1])-hc)));
+ if(sp(w*.5)>.1){let k=1;while(k>.2&&sp(w*.5*k)>.06)k*=.6;m.userData.fk=k;m.scale.multiplyScalar(k);m.visible=k>.2;m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,hc+.03,z);return}
+ const n=hgNormal(x,z),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),n);m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),rot));m.position.set(x,hgG(x,z),z).addScaledVector(n,.04)}
 let hgDM=null,hgSM=null;const hgDG={},hgPG1=(w,h)=>{w=Math.round(w*8)/8;h=Math.round(h*8)/8;const k=w+'x'+h;return hgDG[k]||(hgDG[k]=new THREE.PlaneGeometry(w,h))};
 const HGDMAX=1500;/* blood stays for the whole game; only an enormous pile of it ever gets thinned out */
-function hgDecal(x,z,size,life){if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}if(!hgDM)hgDM=new THREE.MeshBasicMaterial({map:hgBloodTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:.9});const m=new THREE.Mesh(hgPG1(size,size),hgDM);hgPlaceDecal(m,x,z,Math.random()*6.283);sc.add(m);HGM.dec.push({m,t:1e9})}
-function hgSmear(x,z,dx,dz,size){if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}if(!hgSM)hgSM=new THREE.MeshBasicMaterial({map:hgSmearTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:.85});const m=new THREE.Mesh(hgPG1(size*.55,size*1.4),hgSM);hgPlaceDecal(m,x,z,Math.atan2(-dx,dz)+Math.PI);sc.add(m);HGM.dec.push({m,t:1e9})}
+function hgDecal(x,z,size,life){while(HGM.dec.length>hgDMax()){const o=HGM.dec.shift();sc.remove(o.m)}if(!hgDM)hgDM=new THREE.MeshBasicMaterial({map:hgBloodTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:.9});const m=new THREE.Mesh(hgPG1(size,size),hgDM);hgPlaceDecal(m,x,z,Math.random()*6.283);sc.add(m);HGM.dec.push({m,t:1e9})}
+function hgSmear(x,z,dx,dz,size){while(HGM.dec.length>hgDMax()){const o=HGM.dec.shift();sc.remove(o.m)}if(!hgSM)hgSM=new THREE.MeshBasicMaterial({map:hgSmearTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:.85});const m=new THREE.Mesh(hgPG1(size*.55,size*1.4),hgSM);hgPlaceDecal(m,x,z,Math.atan2(-dx,dz)+Math.PI);sc.add(m);HGM.dec.push({m,t:1e9})}
 /* ---- bodies: lie on the slope, and slide down it leaving a smear ---- */
 function hgFallAnim(b,dt){b.fall=Math.min(1,(b.fall||0)+dt*1.8);const e=b.fall*b.fall*(3-2*b.fall),n=hgNormal(b.x,b.z),qa=new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.5*e,b.yaw+(b.sy||0),0,'YXZ')),qn=new THREE.Quaternion().setFromUnitVectors(hgUp,n);qn.slerp(new THREE.Quaternion(),1-e);b.g.quaternion.copy(qn).multiply(qa);
  b.g.position.set(b.x,hgG(b.x,b.z)+.2*e,b.z);b.lL.rotation.x=b.lR.rotation.x=0;b.aL.rotation.z=.3*e;b.aR.rotation.z=-.3*e}
@@ -8288,8 +8291,7 @@ try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas up
 +'<li><i>11.17</i> Gathering is now shared: when anyone takes a stick, flint, vine or moss it disappears for everybody, and campfires are seen by all players. Campfires give light, a few bots gather materials and make stone knives and bandages (kept small), and curious bots wander to a campfire</li>'
 +'<li><i>11.16</i> Gathering and crafting: pick up sticks near trees, flint near rocks and mountains, vines in the forest and moss by the water (E). Press X or the CRAFT tile to make bandages, stone knives, sharp spears and campfires (they give light). A bandage stops bleeding</li>'
 +'<li><i>11.18</i> Sound and stealth: crouching, standing still, hiding in bushes and the dark make bots see you from much closer; sprinting, swimming (the loudest) and fighting make noise that nearby bots come to check (walking and crouching are silent unless a bot actually sees you). A line under hunger and thirst shows how visible and loud you are. You can hear bot footsteps and fires as they get closer</li>'
-+'<li><i>11.47</i> Hunger Games blood now follows what it lands on (Medium and High): on the ground it hugs every bump, on the Cornucopia steps it runs across each step and down over the edges, and on rocks and low objects it wraps over the top and down the sides instead of floating as a flat sheet. Blood splashed onto walls and objects also wraps more closely round their shape.</li>'
-+'<li><i>11.46</i> Hunger Games: more realistic blood (Medium and High). Fresh blood is deep red, wet and glossy, catches the light and has a raised edge where it meets the ground; it slowly turns darker and matte as it dries. Splatter is sharper and finer, flying drops are glossy and stretched along their path and splat where they land, pools on a slope run downhill, hits leave a brief red mist, and wounds look wet. When you get hurt, drops of blood land on your screen, run down and fade. Low graphics keeps the simple blood.</li>'
++'<li><i>11.48</i> Hunger Games: the blood updates 11.46 and 11.47 are undone because they made the game freeze. Blood is back to how it was before, the blood running down your screen is gone, blood on steps, rocks and edges now lies flat on the surface instead of tilting into the air, and fewer old blood marks are kept at once so long matches stay smooth</li>'
 +'<li><i>11.45</i> Hunger Games, both maps: you and the bots can no longer walk on top of lake water. Deep water (like the big forest lake) is now swum in: you float with your head above the surface, Space strokes up, crouch dives under, you hear your strokes and see splashes, and looking from under the water turns it murky blue-green. Bots float and paddle too. Every lake, river and spring on both maps was checked on Low, Medium and High: no water floats in the air. Realism (Medium and High): the forest Cornucopia horn was rebuilt in Blender with baked detail: hammered metal panels, riveted hoops, worn shiny ridges, dark grime in the seams and real reflections. The mountains around both maps are now broad rocky massifs with ridges and snow instead of rows of spikes, the volcano is dark volcanic rock with ash streaks, and trees and grass have natural greens instead of bright lime.</li>'
 +'<li><i>11.44</i> Hunger Games admin panel: it now scrolls (drag it with your finger or use the mouse wheel) when it is taller than the screen, buttons only fire on a tap so scrolling never presses one by accident, and the wolf mutt controls (SUMMON, number, kill style, REMOVE ALL) are at the top. On short screens the panel moves to the top of the screen.</li>'
 +'<li><i>11.43</i> Hunger Games: WOLF MUTTS. Admins can summon 1–20 wolf mutts from the admin panel (choose the number with − and +) and remove them all at any time. They tear out of the ground with glowing cracks, flying earth and a howl. The wolves are realistic: thick fur, three coat colours, glowing eyes and snapping jaws. They trot and gallop, stalk with their heads low, lunge and bite, rear up and rake with their claws, and leave claw or bite marks across your screen when they get you. Admins choose how mutt kills look: throat torn out, limbs ripped off (a wolf may run off carrying one), dragged and mauled, or a pack frenzy. A dead mutt drops 2 pieces of raw wolf meat: eating it raw costs 50 health for 30 hunger. Drop it on or right next to a campfire and it sizzles, steams and turns from pink to dark brown; cooked meat gives 60 hunger and costs no health. New craft: IRONBARK ARMOUR (10 sticks, 8 vines, 5 moss, 6 flint), worn from the inventory armour box like the bark vest: it soaks 55% of damage and lasts about 2.5 times longer. New: THIRD PERSON in the Hunger Games. Press H or tap the 👁 button to switch between first person, over the shoulder and further back.</li>'
@@ -8971,7 +8973,7 @@ function hgBodyLook(b){if(!b.wm)return;const f=Math.max(0,b.hp)/500,dead=b.dead;
    pools that spread under bodies, bloody footprints, drip trails from badly hurt tributes, heavier impact spray */
 function hgGRng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296}}
 const HGGT={};
-function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind==='pool'?160:128,SC=(typeof hgWorldOn==='function'&&hgWorldOn())?2.5:1,c=document.createElement('canvas');c.width=c.height=Math.round(W*SC);const g=c.getContext('2d'),_sc=g.scale(SC,SC),R=hgGRng(kind.length*911+v*37+11),h=W/2;
+function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind==='pool'?160:128,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),R=hgGRng(kind.length*911+v*37+11),h=W/2;
  const blob=(x,y,r,a,dark)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+(dark?'78,2,5':'118,6,9')+','+a+')');gr.addColorStop(.65,'rgba('+(dark?'92,3,6':'124,8,10')+','+a*.85+')');gr.addColorStop(1,'rgba(110,6,8,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()};
  const tear=(x,y,ang,len,w,a)=>{g.save();g.translate(x,y);g.rotate(ang);const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,'rgba(104,4,7,'+a+')');gr.addColorStop(.7,'rgba(96,3,6,'+a*.8+')');gr.addColorStop(1,'rgba(90,3,6,0)');g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.3,-w,len*.75,-w*.35);g.quadraticCurveTo(len,0,len*.75,w*.35);g.quadraticCurveTo(len*.3,w,0,0);g.fill();blob(len*.86,0,w*.5,a,1);g.restore()};
  if(kind==='spl'){const n=3+((R()*3)|0);for(let i=0;i<n;i++){const a=R()*6.283,d=R()*14;blob(h+Math.cos(a)*d,h+Math.sin(a)*d,10+R()*13,.82,R()<.5)}
@@ -8985,24 +8987,26 @@ function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind
   const gr=g.createRadialGradient(h,h,2,h,h,h*.66);gr.addColorStop(0,'rgba(58,1,4,.97)');gr.addColorStop(.55,'rgba(86,3,6,.93)');gr.addColorStop(1,'rgba(128,10,12,.78)');g.fillStyle=gr;g.fill();g.shadowBlur=0;
   for(let i=0;i<5;i++){const a=R()*6.283,d=h*.58+R()*h*.1;tear(h+Math.cos(a)*d*.8,h+Math.sin(a)*d*.8,a,10+R()*20,2+R()*3,.8)}
   for(let i=0;i<14;i++){const a=R()*6.283,d=h*.7+R()*h*.2;blob(h+Math.cos(a)*d,h+Math.sin(a)*d,.8+R()*2.2,.85)}
-  if(SC===1){g.fillStyle='rgba(255,170,160,.22)';g.beginPath();g.ellipse(h-h*.18,h-h*.2,h*.16,h*.07,-.6,0,6.283);g.fill()}}
+  g.fillStyle='rgba(255,170,160,.22)';g.beginPath();g.ellipse(h-h*.18,h-h*.2,h*.16,h*.07,-.6,0,6.283);g.fill()}
  return HGGT[k]=new THREE.CanvasTexture(c)}
 /* three ages: fresh and wet, tacky, dried dark brown */
 const HGGM={},HGAGE=[0xffffff,0xd9a8a4,0x8e605a];
 function hgGoreMat(kind,v,st,dbl){const k=kind+v+'_'+st+(dbl?'d':'');return HGGM[k]||(HGGM[k]=new THREE.MeshBasicMaterial({map:hgGoreTex(kind,v),color:HGAGE[st],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:st===0?.95:.9,side:dbl?THREE.DoubleSide:THREE.FrontSide}))}
-function hgGoreAdd(kind,x,z,size,rot,asp){if(!HGM.dec)return null;if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}const v=(Math.random()*(kind==='pool'?3:kind==='spl'?4:2))|0,m=new THREE.Mesh(hgPG1(size,size*(asp||1)),hgGoreMat(kind,v,0));hgPlaceDecal(m,x,z,rot==null?Math.random()*6.283:rot);sc.add(m);HGM.dec.push({m,t:1e9,kind,v,born:HGM.clock||0,st:0});return m}
+/* each blood mark is its own draw, so keep only a sensible number (the oldest fade out first) */
+function hgDMax(){return typeof S!=='undefined'&&S.gfx==='high'?220:S&&S.gfx==='low'?60:130}
+function hgGoreAdd(kind,x,z,size,rot,asp){if(!HGM.dec)return null;while(HGM.dec.length>hgDMax()){const o=HGM.dec.shift();sc.remove(o.m)}const v=(Math.random()*(kind==='pool'?3:kind==='spl'?4:2))|0,m=new THREE.Mesh(hgPG1(size,size*(asp||1)),hgGoreMat(kind,v,0));hgPlaceDecal(m,x,z,rot==null?Math.random()*6.283:rot);sc.add(m);HGM.dec.push({m,t:1e9,kind,v,born:HGM.clock||0,st:0});return m}
 function hgDecal(x,z,size,life){return hgGoreAdd(size>1.1?'pool':'spl',x,z,size)}
 function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2(-dx,dz)+Math.PI/2)}
 /* pools grow outwards under a body over about half a minute */
 {const _b=hgBlood;hgBlood=function(x,y,z,dx,dz,amt,pool){_b(x,y,z,dx,dz,amt,pool);try{amt=amt||12;const gx=hgG(x,z);
-  if(pool){if(!HGM.pools)HGM.pools=[];if(HGM.pools.length>44)HGM.pools.shift();const sz=1.9+Math.random()*1.3,m=hgGoreAdd('pool',x+dx*.3,z+dz*.3,sz);if(m){m.scale.setScalar(.22);HGM.pools.push({m,x,z,t:0,r:sz*.42,b:HGM.clock||0})}}
+  if(pool){if(!HGM.pools)HGM.pools=[];if(HGM.pools.length>44)HGM.pools.shift();const sz=1.9+Math.random()*1.3,m=hgGoreAdd('pool',x+dx*.3,z+dz*.3,sz);if(m){m.scale.setScalar(.22*(m.userData.fk||1));HGM.pools.push({m,x,z,t:0,r:sz*.42,b:HGM.clock||0})}}
   /* heavier impact: streaking droplets thrown along the blow and sprayed spatter on the ground ahead */
   if(amt>=10&&HGM.ptc&&HGM.ptc.length<185){const n=Math.min(10,(amt/3)|0);for(let i=0;i<n;i++){const m=new THREE.Mesh(hgPG,hgPM2);m.position.set(x,y,z);const sp=3+Math.random()*5;m.scale.set(.45,.45,1.5+Math.random()*1.2);sc.add(m);HGM.ptc.push({m,vx:dx*sp+(Math.random()-.5)*1.6,vy:.6+Math.random()*2.6,vz:dz*sp+(Math.random()-.5)*1.6,t:1.3})}}
   if(amt>=14&&(dx||dz)){const k=amt>=30?3:1;for(let i=0;i<k;i++){const d=1+Math.random()*3.2;hgGoreAdd('spl',x+dx*d+(Math.random()-.5)*.8,z+dz*d+(Math.random()-.5)*.8,.4+Math.random()*.6)}}
  }catch(e){}}}
 /* every few seconds: grow pools, dry the old blood, drip trails and bloody footprints */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||!HGM.dec)return;HGM.gT=(HGM.gT||0)-dt;if(HGM.gT>0)return;const st=.5-HGM.gT;HGM.gT=.5;const ck=HGM.clock||0;
-  if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));if(typeof hgDecalGrow==='function')hgDecalGrow(p.m,f);else p.m.scale.setScalar(f)}
+  if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));p.m.scale.setScalar(f*(p.m.userData.fk||1))}
   HGM.gA=(HGM.gA||0)+st;if(HGM.gA>=4){HGM.gA=0;for(const o of HGM.dec){if(o.born==null)continue;const a=ck-o.born,s=a<20?0:a<110?1:2;if(s!==o.st){o.st=s;o.m.material=hgGoreMat(o.kind,o.v,s,o.dbl)}}}
   /* trails */
   const trail=(e,hurt,isP)=>{const lx=e.gLx,lz=e.gLz;e.gLx=e.x;e.gLz=e.z;if(lx==null)return;const mv=Math.hypot(e.x-lx,e.z-lz);if(mv<.35)return;
@@ -9099,15 +9103,15 @@ function hgWallPatch(ox,oy,oz,dx,dy,dz,far,half,kind,flow){
  const n=hgHitNormal(hit,new THREE.Vector3());if(n.dot(dir)>0)n.negate();if(Math.abs(n.y)>.72)return false;
  const t1=new THREE.Vector3(0,1,0).cross(n);if(t1.lengthSq()<.01)return false;t1.normalize();const t2=new THREE.Vector3().crossVectors(n,t1).normalize();
  let U=t1,V=t2;if(flow){U=t2.clone().negate();V=t1}else{const a=Math.random()*6.283,c=Math.cos(a),s=Math.sin(a);U=t1.clone().multiplyScalar(c).addScaledVector(t2,s);V=t2.clone().multiplyScalar(c).addScaledVector(t1,-s)}
- const N=hgWorldOn()?7:4,pos=[],uv=[],idx=[],ok=[],p=hit.point,rn=new THREE.Vector3(),pt=new THREE.Vector3(),od=new THREE.Vector3().copy(n).negate();let miss=0;
+ const N=4,pos=[],uv=[],idx=[],p=hit.point,rn=new THREE.Vector3(),pt=new THREE.Vector3(),od=new THREE.Vector3().copy(n).negate();let miss=0;
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*2*half,b=(j/N-.5)*2*half;pt.copy(p).addScaledVector(U,a).addScaledVector(V,b);
   hgRC.set(new THREE.Vector3().copy(pt).addScaledVector(n,.5),od);hgRC.far=1.0;const hh=hgRC.intersectObject(hit.object,false)[0];
-  if(hh&&hh.face&&Math.abs(hh.distance-.5)<.35){hgHitNormal(hh,rn);if(rn.dot(od)>0)rn.negate();pt.copy(hh.point).addScaledVector(rn,.014);ok.push(1)}else{miss++;pt.addScaledVector(n,.014);ok.push(0)}
+  if(hh&&hh.face){hgHitNormal(hh,rn);if(rn.dot(od)>0)rn.negate();pt.copy(hh.point).addScaledVector(rn,.014)}else{miss++;pt.addScaledVector(n,.014)}
   pos.push(pt.x,pt.y,pt.z);uv.push(i/N,j/N)}
- if(miss>(N+1)*(N+1)*.36)return false;
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;if(ok[a]&&ok[a+1]&&ok[a+N+1])idx.push(a,a+1,a+N+1);if(ok[a+1]&&ok[a+N+2]&&ok[a+N+1])idx.push(a+1,a+N+2,a+N+1)}if(idx.length<6)return false;
+ if(miss>9)return false;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;idx.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
- if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}
+ while(HGM.dec.length>hgDMax()){const o=HGM.dec.shift();sc.remove(o.m)}
  const v=(Math.random()*(kind==='spl'?4:2))|0,m=new THREE.Mesh(g,hgGoreMat(kind,v,0,1));m.userData.nr=1;m.frustumCulled=false;sc.add(m);HGM.dec.push({m,t:1e9,kind,v,born:HGM.clock||0,st:0,dbl:1});
  return {p:p.clone(),n}}
 function hgWallSplat(x,y,z,dx,dz,amt,death){if(!HGM.on||!HGM.dec||!HGM.cg)return;const now=performance.now();if(now<(HGM.wsT||0))return;HGM.wsT=now+(death?60:220);
@@ -10603,410 +10607,6 @@ function hgHornUp(){const h=HGWR.hornM;if(!h||h.userData.bl||!window.HGBLEND||!H
  m.normalScale.set(1.1,1.1);m.userData.lin=1;h.material=m;h.userData.bl=1}
 function hgBlendApply(){if(!(HGM.on&&HGM.map)||!hgWorldOn())return;hgHornUp()}
 {const _s=hgStart;hgStart=function(){const r=_s.apply(this,arguments);try{if(hgWorldOn()){if(window.HGBLEND)hgBlendApply();else hgBlendLoad()}}catch(e){console.error('hgblend',e)}return r}}
-
-/* ===== believable blood (Medium/High get the full version; Low keeps the simple one) =====
-   wet, glossy blood that catches light and slowly goes matte and dark as it dries; a raised rim where pools meet the ground;
-   sharper, finer splatter; drops that fly stretched along their path and splat where they land; pools that run downhill;
-   red mist on hits; wet wounds; blood on your screen that runs down and fades */
-function hgGoreNrm(kind,v){const k='n'+kind+v;if(HGGT[k])return HGGT[k];const src=hgGoreTex(kind,v).image,W=src.width,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');
- g.filter='blur('+Math.max(1,W/96)+'px)';g.drawImage(src,0,0);g.filter='none';const d=g.getImageData(0,0,W,W).data,o=g.createImageData(W,W),A=(x,y)=>{x=x<0?0:x>=W?W-1:x;y=y<0?0:y>=W?W-1:y;const a=d[(y*W+x)*4+3]/255;return a*a*(3-2*a)};
- for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=(A(x-1,y)-A(x+1,y))*3.2,dy=(A(x,y-1)-A(x,y+1))*3.2,l=Math.hypot(dx,dy,1),i=(y*W+x)*4;o.data[i]=(dx/l*.5+.5)*255;o.data[i+1]=(-dy/l*.5+.5)*255;o.data[i+2]=(1/l*.5+.5)*255;o.data[i+3]=255}
- g.putImageData(o,0,0);return HGGT[k]=new THREE.CanvasTexture(c)}
-/* fresh: deep red and glassy; tacky: darker, softer shine; dried: brown-black and matte */
-const HGBLWET=[{c:0x6e3434,r:.12,e:.6},{c:0x5a2e2b,r:.36,e:.45},{c:0x3c2a26,r:.82,e:.05}];
-{const _gm=hgGoreMat;hgGoreMat=function(kind,v,st,dbl){if(!hgWorldOn())return _gm(kind,v,st,dbl);const k='w'+kind+v+'_'+st+(dbl?'d':'');if(HGGM[k])return HGGM[k];const W=HGBLWET[st];
- const mt=hgGoreTex(kind,v);if(mt.encoding!==THREE.sRGBEncoding){mt.encoding=THREE.sRGBEncoding;mt.needsUpdate=true}const m=new THREE.MeshStandardMaterial({map:mt,normalMap:hgGoreNrm(kind,v),normalScale:new THREE.Vector2(1.4,1.4),color:W.c,roughness:W.r,metalness:0,envMap:hgEnvTex(),envMapIntensity:W.e,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:st===0?.97:.93,side:dbl?THREE.DoubleSide:THREE.FrontSide});
- m.userData.lin=1;return HGGM[k]=m}}
-/* pools on a slope run downhill: longer, pointing down the slope, and creep that way as they grow */
-{const _ga=hgGoreAdd;hgGoreAdd=function(kind,x,z,size,rot,asp){if(kind==='pool'&&asp==null&&rot==null&&Math.abs(hgG(x,z)-hgH(x,z))<.05&&hgDais(x,z)<=0){const e=.6,gx=(hgH(x+e,z)-hgH(x-e,z))/(2*e),gz=(hgH(x,z+e)-hgH(x,z-e))/(2*e),s=Math.hypot(gx,gz);
-  if(s>.035&&s<.9){const a=Math.min(1.3,s*9),dx=-gx/s,dz=-gz/s;const m=_ga.call(this,kind,x+dx*size*.22*a,z+dz*size*.22*a,size,0,1+a);if(m){hgAlignDown(m,dx,dz)}return m}}
- return _ga.apply(this,arguments)}}
-/* turn a decal about its own normal so its long side points along (dx,dz) on the ground */
-function hgAlignDown(m,dx,dz){const n=new THREE.Vector3(0,0,1).applyQuaternion(m.quaternion),y=new THREE.Vector3(0,1,0).applyQuaternion(m.quaternion),want=new THREE.Vector3(dx,0,dz);want.addScaledVector(n,-want.dot(n)).normalize();
- const ang=Math.atan2(new THREE.Vector3().crossVectors(y,want).dot(n),y.dot(want));m.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),ang))}
-/* flying drops: glossy, stretched along their path, more of them leave a splat where they land, pointing the way they flew */
-try{if(typeof hgPM2!=='undefined'&&hgPM2.isMeshBasicMaterial){hgPM2.color.setHex(0x6a0408)}}catch(e){}
-const HGDROPM=new THREE.MeshStandardMaterial({color:0x5c0307,roughness:.12,metalness:0});
-{const _u=hgPtcUpd;hgPtcUpd=function(dt){try{const wo=hgWorldOn(),V=new THREE.Vector3();for(const p of HGM.ptc){if(!p.m)continue;if(wo&&p.m.material===hgPM2)p.m.material=HGDROPM;
-  const sp=Math.hypot(p.vx,p.vy,p.vz);if(sp>.5){V.set(p.m.position.x+p.vx,p.m.position.y+p.vy,p.m.position.z+p.vz);p.m.lookAt(V);const k=Math.min(3.2,.8+sp*.28);p.m.scale.z=Math.max(p.m.scale.z*.9,k)}
-  const ny=p.m.position.y+(p.vy-11*dt)*dt,nx=p.m.position.x+p.vx*dt,nz=p.m.position.z+p.vz*dt;if(!p.spl&&ny<=hgG(nx,nz)+.02&&Math.random()<.4){p.spl=1;const h=Math.hypot(p.vx,p.vz)||1;hgGoreAdd('spl',nx,nz,.1+Math.random()*.18+Math.min(.2,h*.03),Math.atan2(-p.vx,p.vz)+Math.PI/2,1+Math.min(1.6,h*.25))}}}catch(e){}return _u(dt)}}
-/* every hit: a fine red mist hangs for a moment; heavier hits throw more */
-{const _b=hgBlood;hgBlood=function(x,y,z,dx,dz,amt,pool){_b.apply(this,arguments);try{if(!hgWorldOn()||typeof hgSpr!=='function')return;const a=amt||12,n=Math.min(4,1+(a/10)|0);
-  for(let i=0;i<n;i++)hgSpr(x+(Math.random()-.5)*.2,y+(Math.random()-.5)*.2,z+(Math.random()-.5)*.2,(dx||0)*(.8+Math.random()*1.6)+(Math.random()-.5)*.6,.15+Math.random()*.5,(dz||0)*(.8+Math.random()*1.6)+(Math.random()-.5)*.6,.35+Math.random()*.3,.06+Math.random()*.07+a*.0015,[.32,.01,.02],1)}catch(e){}}}
-/* wounds look wet */
-{const _w=hgWoundMat;hgWoundMat=function(l,v){const m=_w(l,v);if(!hgWorldOn()||m.userData.wet)return m;if(m.map&&m.map.encoding!==THREE.sRGBEncoding){m.map.encoding=THREE.sRGBEncoding;m.map.needsUpdate=true}const k=l+'_'+v,s=new THREE.MeshStandardMaterial({map:m.map,roughness:.2,metalness:0,envMap:hgEnvTex(),envMapIntensity:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});s.userData.wet=1;s.userData.lin=1;HGWM[k]=s;return s}}
-/* your screen: drops of blood land on it, run down leaving thin trails, then fade */
-const hgSB=document.createElement('canvas');hgSB.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:37;filter:blur(.6px)';document.body.appendChild(hgSB);const HGSB={d:[],on:0};
-function hgScreenBlood(dmg){if(!HGM.on)return;const n=Math.min(14,2+(dmg/8)|0);for(let i=0;i<n;i++){const edge=Math.random();let x,y;if(edge<.4){x=Math.random();y=Math.random()*.35}else if(edge<.7){x=Math.random()<.5?Math.random()*.2:1-Math.random()*.2;y=Math.random()*.8}else{x=.2+Math.random()*.6;y=.05+Math.random()*.5}
- HGSB.d.push({x,y,y0:y,r:.012+Math.random()*.022*(1+dmg/50),v:Math.random()<.6?.01+Math.random()*.035:0,t:0,life:3.5+Math.random()*2.5,sat:[]});
- for(let k=0;k<4;k++)HGSB.d[HGSB.d.length-1].sat.push([(Math.random()-.5)*.05,(Math.random()-.5)*.05,.002+Math.random()*.004])}if(HGSB.d.length>70)HGSB.d.splice(0,HGSB.d.length-70);HGSB.on=1}
-function hgScreenBloodUpd(dt){if(!HGSB.on)return;const W=Math.max(1,(innerWidth||800)>>1),H=Math.max(1,(innerHeight||600)>>1);if(hgSB.width!==W||hgSB.height!==H){hgSB.width=W;hgSB.height=H}const g=hgSB.getContext('2d');g.clearRect(0,0,W,H);
- const S=Math.min(W,H);for(let i=HGSB.d.length-1;i>=0;i--){const d=HGSB.d[i];d.t+=dt;if(d.t>d.life){HGSB.d.splice(i,1);continue}if(d.v&&d.y<1.05){d.y+=d.v*dt*(1-Math.min(.85,d.t/d.life))}
-  const a=Math.min(1,(d.life-d.t)/1.4)*(d.t<.08?d.t/.08:1),px=d.x*W,py=d.y*H,r=d.r*S;
-  if(d.y>d.y0+.003){const tr=g.createLinearGradient(px,d.y0*H,px,py);tr.addColorStop(0,'rgba(70,0,4,'+(.25*a)+')');tr.addColorStop(1,'rgba(95,2,6,'+(.75*a)+')');g.strokeStyle=tr;g.lineWidth=Math.max(1,r*.55);g.lineCap='round';g.beginPath();g.moveTo(px,d.y0*H);g.lineTo(px,py);g.stroke()}
-  const gr=g.createRadialGradient(px-r*.3,py-r*.3,r*.1,px,py,r);gr.addColorStop(0,'rgba(170,30,34,'+(.9*a)+')');gr.addColorStop(.45,'rgba(105,4,9,'+(.92*a)+')');gr.addColorStop(1,'rgba(60,0,4,'+(.85*a)+')');g.fillStyle=gr;g.beginPath();g.ellipse(px,py,r,r*(d.v?1.25:1),0,0,6.283);g.fill();
-  g.fillStyle='rgba(255,210,210,'+(.35*a)+')';g.beginPath();g.ellipse(px-r*.35,py-r*.4,r*.22,r*.14,-.5,0,6.283);g.fill();
-  for(const s of d.sat){g.fillStyle='rgba(90,2,6,'+(.8*a)+')';g.beginPath();g.arc(px+s[0]*S,py+s[1]*S,s[2]*S,0,6.283);g.fill()}}
- if(!HGSB.d.length){HGSB.on=0;g.clearRect(0,0,W,H)}}
-{const _h=hgHitP;hgHitP=function(d){const hp=P.hp,r=_h.apply(this,arguments);try{const lost=hp-P.hp;if(lost>3&&HGM.on&&HGM.map)hgScreenBlood(lost)}catch(e){}return r}}
-{const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{hgScreenBloodUpd(dt)}catch(e){}}}
-{const _c=hgCleanup;hgCleanup=function(){const r=_c.apply(this,arguments);HGSB.d=[];HGSB.on=0;try{hgSB.getContext('2d').clearRect(0,0,hgSB.width,hgSB.height)}catch(e){}return r}}
-
-/* ===== blood that follows what it lands on (Medium/High) =====
-   ground splats become a small mesh that follows every bump of the terrain; where they reach steps, the dais, rocks, crates or huts
-   the splat is projected onto those surfaces (three.js DecalGeometry), so it runs over step edges and wraps round objects */
-( function () {
-
- /**
- * You can use this geometry to create a decal mesh, that serves different kinds of purposes.
- * e.g. adding unique details to models, performing dynamic visual environmental changes or covering seams.
- *
- * Constructor parameter:
- *
- * mesh — Any mesh object
- * position — Position of the decal projector
- * orientation — Orientation of the decal projector
- * size — Size of the decal projector
- *
- * reference: http://blog.wolfire.com/2009/06/how-to-project-decals/
- *
- */
-
- class DecalGeometry extends THREE.BufferGeometry {
-
-  constructor( mesh, position, orientation, size ) {
-
-   super(); // buffers
-
-   const vertices = [];
-   const normals = [];
-   const uvs = []; // helpers
-
-   const plane = new THREE.Vector3(); // this matrix represents the transformation of the decal projector
-
-   const projectorMatrix = new THREE.Matrix4();
-   projectorMatrix.makeRotationFromEuler( orientation );
-   projectorMatrix.setPosition( position );
-   const projectorMatrixInverse = new THREE.Matrix4();
-   projectorMatrixInverse.copy( projectorMatrix ).invert(); // generate buffers
-
-   generate(); // build geometry
-
-   this.setAttribute( 'position', new THREE.Float32BufferAttribute( vertices, 3 ) );
-   this.setAttribute( 'normal', new THREE.Float32BufferAttribute( normals, 3 ) );
-   this.setAttribute( 'uv', new THREE.Float32BufferAttribute( uvs, 2 ) );
-
-   function generate() {
-
-    let decalVertices = [];
-    const vertex = new THREE.Vector3();
-    const normal = new THREE.Vector3(); // handle different geometry types
-
-    if ( mesh.geometry.isGeometry === true ) {
-
-     console.error( 'THREE.DecalGeometry no longer supports THREE.Geometry. Use THREE.BufferGeometry instead.' );
-     return;
-
-    }
-
-    const geometry = mesh.geometry;
-    const positionAttribute = geometry.attributes.position;
-    const normalAttribute = geometry.attributes.normal; // first, create an array of 'DecalVertex' objects
-    // three consecutive 'DecalVertex' objects represent a single face
-    //
-    // this data structure will be later used to perform the clipping
-
-    if ( geometry.index !== null ) {
-
-     // indexed THREE.BufferGeometry
-     const index = geometry.index;
-
-     for ( let i = 0; i < index.count; i ++ ) {
-
-      vertex.fromBufferAttribute( positionAttribute, index.getX( i ) );
-      normal.fromBufferAttribute( normalAttribute, index.getX( i ) );
-      pushDecalVertex( decalVertices, vertex, normal );
-
-     }
-
-    } else {
-
-     // non-indexed THREE.BufferGeometry
-     for ( let i = 0; i < positionAttribute.count; i ++ ) {
-
-      vertex.fromBufferAttribute( positionAttribute, i );
-      normal.fromBufferAttribute( normalAttribute, i );
-      pushDecalVertex( decalVertices, vertex, normal );
-
-     }
-
-    } // second, clip the geometry so that it doesn't extend out from the projector
-
-
-    decalVertices = clipGeometry( decalVertices, plane.set( 1, 0, 0 ) );
-    decalVertices = clipGeometry( decalVertices, plane.set( - 1, 0, 0 ) );
-    decalVertices = clipGeometry( decalVertices, plane.set( 0, 1, 0 ) );
-    decalVertices = clipGeometry( decalVertices, plane.set( 0, - 1, 0 ) );
-    decalVertices = clipGeometry( decalVertices, plane.set( 0, 0, 1 ) );
-    decalVertices = clipGeometry( decalVertices, plane.set( 0, 0, - 1 ) ); // third, generate final vertices, normals and uvs
-
-    for ( let i = 0; i < decalVertices.length; i ++ ) {
-
-     const decalVertex = decalVertices[ i ]; // create texture coordinates (we are still in projector space)
-
-     uvs.push( 0.5 + decalVertex.position.x / size.x, 0.5 + decalVertex.position.y / size.y ); // transform the vertex back to world space
-
-     decalVertex.position.applyMatrix4( projectorMatrix ); // now create vertex and normal buffer data
-
-     vertices.push( decalVertex.position.x, decalVertex.position.y, decalVertex.position.z );
-     normals.push( decalVertex.normal.x, decalVertex.normal.y, decalVertex.normal.z );
-
-    }
-
-   }
-
-   function pushDecalVertex( decalVertices, vertex, normal ) {
-
-    // transform the vertex to world space, then to projector space
-    vertex.applyMatrix4( mesh.matrixWorld );
-    vertex.applyMatrix4( projectorMatrixInverse );
-    normal.transformDirection( mesh.matrixWorld );
-    decalVertices.push( new DecalVertex( vertex.clone(), normal.clone() ) );
-
-   }
-
-   function clipGeometry( inVertices, plane ) {
-
-    const outVertices = [];
-    const s = 0.5 * Math.abs( size.dot( plane ) ); // a single iteration clips one face,
-    // which consists of three consecutive 'DecalVertex' objects
-
-    for ( let i = 0; i < inVertices.length; i += 3 ) {
-
-     let total = 0;
-     let nV1;
-     let nV2;
-     let nV3;
-     let nV4;
-     const d1 = inVertices[ i + 0 ].position.dot( plane ) - s;
-     const d2 = inVertices[ i + 1 ].position.dot( plane ) - s;
-     const d3 = inVertices[ i + 2 ].position.dot( plane ) - s;
-     const v1Out = d1 > 0;
-     const v2Out = d2 > 0;
-     const v3Out = d3 > 0; // calculate, how many vertices of the face lie outside of the clipping plane
-
-     total = ( v1Out ? 1 : 0 ) + ( v2Out ? 1 : 0 ) + ( v3Out ? 1 : 0 );
-
-     switch ( total ) {
-
-      case 0:
-      {
-
-       // the entire face lies inside of the plane, no clipping needed
-       outVertices.push( inVertices[ i ] );
-       outVertices.push( inVertices[ i + 1 ] );
-       outVertices.push( inVertices[ i + 2 ] );
-       break;
-
-      }
-
-      case 1:
-      {
-
-       // one vertex lies outside of the plane, perform clipping
-       if ( v1Out ) {
-
-        nV1 = inVertices[ i + 1 ];
-        nV2 = inVertices[ i + 2 ];
-        nV3 = clip( inVertices[ i ], nV1, plane, s );
-        nV4 = clip( inVertices[ i ], nV2, plane, s );
-
-       }
-
-       if ( v2Out ) {
-
-        nV1 = inVertices[ i ];
-        nV2 = inVertices[ i + 2 ];
-        nV3 = clip( inVertices[ i + 1 ], nV1, plane, s );
-        nV4 = clip( inVertices[ i + 1 ], nV2, plane, s );
-        outVertices.push( nV3 );
-        outVertices.push( nV2.clone() );
-        outVertices.push( nV1.clone() );
-        outVertices.push( nV2.clone() );
-        outVertices.push( nV3.clone() );
-        outVertices.push( nV4 );
-        break;
-
-       }
-
-       if ( v3Out ) {
-
-        nV1 = inVertices[ i ];
-        nV2 = inVertices[ i + 1 ];
-        nV3 = clip( inVertices[ i + 2 ], nV1, plane, s );
-        nV4 = clip( inVertices[ i + 2 ], nV2, plane, s );
-
-       }
-
-       outVertices.push( nV1.clone() );
-       outVertices.push( nV2.clone() );
-       outVertices.push( nV3 );
-       outVertices.push( nV4 );
-       outVertices.push( nV3.clone() );
-       outVertices.push( nV2.clone() );
-       break;
-
-      }
-
-      case 2:
-      {
-
-       // two vertices lies outside of the plane, perform clipping
-       if ( ! v1Out ) {
-
-        nV1 = inVertices[ i ].clone();
-        nV2 = clip( nV1, inVertices[ i + 1 ], plane, s );
-        nV3 = clip( nV1, inVertices[ i + 2 ], plane, s );
-        outVertices.push( nV1 );
-        outVertices.push( nV2 );
-        outVertices.push( nV3 );
-
-       }
-
-       if ( ! v2Out ) {
-
-        nV1 = inVertices[ i + 1 ].clone();
-        nV2 = clip( nV1, inVertices[ i + 2 ], plane, s );
-        nV3 = clip( nV1, inVertices[ i ], plane, s );
-        outVertices.push( nV1 );
-        outVertices.push( nV2 );
-        outVertices.push( nV3 );
-
-       }
-
-       if ( ! v3Out ) {
-
-        nV1 = inVertices[ i + 2 ].clone();
-        nV2 = clip( nV1, inVertices[ i ], plane, s );
-        nV3 = clip( nV1, inVertices[ i + 1 ], plane, s );
-        outVertices.push( nV1 );
-        outVertices.push( nV2 );
-        outVertices.push( nV3 );
-
-       }
-
-       break;
-
-      }
-
-      case 3:
-      {
-
-       // the entire face lies outside of the plane, so let's discard the corresponding vertices
-       break;
-
-      }
-
-     }
-
-    }
-
-    return outVertices;
-
-   }
-
-   function clip( v0, v1, p, s ) {
-
-    const d0 = v0.position.dot( p ) - s;
-    const d1 = v1.position.dot( p ) - s;
-    const s0 = d0 / ( d0 - d1 );
-    const v = new DecalVertex( new THREE.Vector3( v0.position.x + s0 * ( v1.position.x - v0.position.x ), v0.position.y + s0 * ( v1.position.y - v0.position.y ), v0.position.z + s0 * ( v1.position.z - v0.position.z ) ), new THREE.Vector3( v0.normal.x + s0 * ( v1.normal.x - v0.normal.x ), v0.normal.y + s0 * ( v1.normal.y - v0.normal.y ), v0.normal.z + s0 * ( v1.normal.z - v0.normal.z ) ) ); // need to clip more values (texture coordinates)? do it this way:
-    // intersectpoint.value = a.value + s * ( b.value - a.value );
-
-    return v;
-
-   }
-
-  }
-
- } // helper
-
-
- class DecalVertex {
-
-  constructor( position, normal ) {
-
-   this.position = position;
-   this.normal = normal;
-
-  }
-
-  clone() {
-
-   return new this.constructor( this.position.clone(), this.normal.clone() );
-
-  }
-
- }
-
- THREE.DecalGeometry = DecalGeometry;
- THREE.DecalVertex = DecalVertex;
-
-} )();
-
-const HGDRC=new THREE.Raycaster(),HGDDN=new THREE.Vector3(0,-1,0);
-/* what sits on top of the terrain under this patch (steps, dais, rocks, crates, huts): rays straight down, only where something is there */
-function hgDecalRecv(x,z,R,dense){let any=false;for(let j=-1;j<=1&&!any;j++)for(let i=-1;i<=1;i++){const px=x+i*R*.75,pz=z+j*R*.75;if(hgG(px,pz)>hgH(px,pz)+.04){any=true;break}}
- const L=hgWList().slice(),hits=new Map();HGM.recvC=null;if(HGM.corn)HGM.corn.traverse(o=>{const mt=o.material;if(o.isMesh&&!L.includes(o)&&o.geometry&&o.geometry.attributes.normal&&!(mt&&mt.metalness>.4))L.push(o)});if(!any){/* objects without a height entry (crates, huts): one look straight down at the centre */}
- const G=dense?2:1;for(let j=-G;j<=G;j++)for(let i=-G;i<=G;i++){if(!any&&(i||j))continue;const px=x+i*R*.75/G,pz=z+j*R*.75/G;HGDRC.set(new THREE.Vector3(px,hgH(px,pz)+3,pz),HGDDN);HGDRC.far=6;const hs=HGDRC.intersectObjects(L,false),gh=hgH(px,pz),h=hs.find(q=>q.point.y>gh+.05&&q.point.y<gh+1.3&&!(q.object.material&&(q.object.material.transparent||q.object.material.metalness>.4)));
-  if(h&&h.point.y>hgH(px,pz)+.05&&h.point.y<hgH(px,pz)+1.3&&h.object.geometry&&h.object.geometry.attributes.normal){const k=h.object.uuid+'|'+(h.instanceId==null?-1:h.instanceId);if(!i&&!j)HGM.recvC=h.point.y;const o=hits.get(k);if(!o)hits.set(k,{o:h.object,id:h.instanceId,top:h.point.y});else o.top=Math.max(o.top,h.point.y)}}
- const out=[...hits.values()].slice(0,3);out.cTop=HGM.recvC;out.tgs=L.filter(o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere;if(!b)return false;const c=b.center.clone().applyMatrix4(o.matrixWorld);return o.isInstancedMesh?false:Math.hypot(c.x-x,c.z-z)<b.radius*Math.max(o.scale.x,o.scale.z)+R+1});return out}
-function hgProjOnto(o,id,pos,q,size,d){let m=o;if(id!=null&&o.isInstancedMesh){const im=new THREE.Matrix4();o.getMatrixAt(id,im);o.updateMatrixWorld();m=new THREE.Mesh(o.geometry);m.matrixAutoUpdate=false;m.matrixWorld.multiplyMatrices(o.matrixWorld,im)}else o.updateMatrixWorld();
- try{const g=new THREE.DecalGeometry(m,pos,new THREE.Euler().setFromQuaternion(q),size);if(!g.attributes.position||!g.attributes.position.count)return null;
-  const p=g.attributes.position,nn=g.attributes.normal,uv=g.attributes.uv;
-  /* faces that drop away (step risers, sides of rocks): unfold the splat over the edge so its shape carries on downwards instead of smearing straight down */
-  if(d&&uv)for(let i=0;i<p.count;i++){const ny=nn.getY(i);if(Math.abs(ny)>.55)continue;const x=p.getX(i),y=p.getY(i),z=p.getZ(i),hx=nn.getX(i),hz=nn.getZ(i),hl=Math.hypot(hx,hz)||1,ox=hx/hl,oz=hz/hl;
-   let top=y;for(let k=1;k<=6;k++){const t=Math.max(hgDais(x-ox*.06*k,z-oz*.06*k),hgRockTop(x-ox*.06*k,z-oz*.06*k));if(t>top)top=t}const drop=Math.max(0,top-y);
-   uv.setXY(i,uv.getX(i)+drop*(ox*d.U.x+oz*d.U.z)/size.x,uv.getY(i)+drop*(ox*d.V.x+oz*d.V.z)/size.y)}
-  for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+nn.getX(i)*.012,p.getY(i)+nn.getY(i)*.012,p.getZ(i)+nn.getZ(i)*.012);
-  /* blood only flows down: drop any piece higher than the top of what it landed on (nothing left standing in the air) */
-  if(d&&d.cap!=null){const keep=[],tst=p.count<=1500,C=new THREE.Vector3(),Nn=new THREE.Vector3(),rc=HGDRC,tg=[m].concat(d.tgs||[]);
-   const open=(x,y,z,below)=>{rc.set(new THREE.Vector3(x,y,z),HGDDN);rc.far=6;const h=rc.intersectObjects(tg,false)[0];return!h||h.point.y<below};
-   for(let t=0;t<p.count;t+=3){if(!(p.getY(t)<=d.cap&&p.getY(t+1)<=d.cap&&p.getY(t+2)<=d.cap))continue;
-    if(tst){C.set((p.getX(t)+p.getX(t+1)+p.getX(t+2))/3,(p.getY(t)+p.getY(t+1)+p.getY(t+2))/3,(p.getZ(t)+p.getZ(t+1)+p.getZ(t+2))/3);Nn.set(nn.getX(t)+nn.getX(t+1)+nn.getX(t+2),nn.getY(t)+nn.getY(t+1)+nn.getY(t+2),nn.getZ(t)+nn.getZ(t+1)+nn.getZ(t+2)).normalize();
-     if(Nn.y<-.4)continue;
-     if(Nn.y>.5){rc.set(new THREE.Vector3(C.x,d.cap+.6,C.z),HGDDN);rc.far=8;const h=rc.intersectObjects(tg,false)[0];if(h&&h.point.y>C.y+.06)continue}
-     else{const ox=C.x+Nn.x*.09,oz=C.z+Nn.z*.09;if(!open(ox,d.cap+.6,oz,C.y-.02))continue;if(hgH(ox,oz)>C.y+.02)continue}}
-    keep.push(t)}if(keep.length*3<p.count){if(!keep.length)return null;const ng=new THREE.BufferGeometry();for(const nm of['position','normal','uv']){const A=g.attributes[nm];if(!A)continue;const it=A.itemSize,arr=new Float32Array(keep.length*3*it);let o=0;for(const t of keep)for(let v=0;v<3;v++)for(let c=0;c<it;c++)arr[o++]=A.array[(t+v)*it+c];ng.setAttribute(nm,new THREE.BufferAttribute(arr,it))}g.dispose();return ng}}
-  return g}catch(e){return null}}
-/* the terrain part: a grid that follows the ground, laid out exactly like the flat splat it replaces */
-function hgGroundPatch(c,U,V,w,h,N){const pos=[],uv=[],idx=[];
- /* on the Cornucopia's steps the grid follows each step at fine spacing, so the blood runs over every edge and down every riser */
- let dais=false;for(let j=-1;j<=1&&!dais;j++)for(let i=-1;i<=1;i++){const x=c.x+U.x*i*w*.5+V.x*j*h*.5,z=c.z+U.z*i*w*.5+V.z*j*h*.5;if(hgDais(x,z)>0){dais=true;break}}
- dais=false;if(dais)N=Math.min(36,Math.max(N,Math.ceil(Math.max(w,h)/.07)));const hf=dais?(x,z)=>Math.max(hgH(x,z),hgDais(x,z))+.025:(x,z)=>hgH(x,z)+.03;
- for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*w,b=(j/N-.5)*h,x=c.x+U.x*a+V.x*b,z=c.z+U.z*a+V.z*b;pos.push(x,hf(x,z),z);uv.push(i/N,j/N)}
- const inD=[];for(let k=0;k<pos.length;k+=3)inD.push(hgDais(pos[k],pos[k+2])>0||hgDais(pos[k],pos[k+2]+.3)>0||hgDais(pos[k]+.3,pos[k+2])>0||hgDais(pos[k]-.3,pos[k+2])>0||hgDais(pos[k],pos[k+2]-.3)>0);
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;if(inD[a]||inD[a+1]||inD[b]||inD[b+1])continue;idx.push(a,a+1,b,a+1,b+1,b)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
-/* rebuild a splat as terrain patch + projected pieces; f is the pool's growth (0..1) */
-function hgWrapDecal(m,f){const d=m.userData.wd;if(!d)return;if(!d.recv){d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5);if(!d.recv.length&&hgDais(d.c.x,d.c.z)>0)d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5,1)}d.onDais=hgDais(d.c.x,d.c.z)>0;const w=d.w*f,h=d.h*f,R=Math.max(w,h)*.5;
- for(let i=m.children.length-1;i>=0;i--){const c=m.children[i];m.remove(c);c.geometry&&c.geometry.dispose()}
- if(m.geometry&&m.geometry.userData.wrap)m.geometry.dispose();const g=hgGroundPatch(d.c,d.U,d.V,w,h,d.k==='pool'?Math.min(16,6+Math.ceil(R*3)):Math.min(10,4+Math.ceil(R*4)));g.userData.wrap=1;m.geometry=g;
- if(!d.recv)d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5);
- d.tgs=d.recv.tgs||[];for(const r of d.recv){d.cap=d.onDais?(d.recv.cTop!=null?d.recv.cTop:hgH(d.c.x,d.c.z)+.02)+.03:r.top+.03;const pos=new THREE.Vector3(d.c.x,r.top-.53,d.c.z),pg=hgProjOnto(r.o,r.id,pos,d.q,new THREE.Vector3(w,h,1.1),d);
-  if(pg){const pm=new THREE.Mesh(pg,m.material);pm.userData.nr=1;pm.renderOrder=m.renderOrder;pm.onBeforeRender=()=>{pm.material=m.material};m.add(pm)}}}
-{const _ga=hgGoreAdd;hgGoreAdd=function(kind,x,z,size,rot,asp){const m=_ga.apply(this,arguments);try{if(!m||!hgWorldOn()||kind==='foot')return m;const gp=m.geometry.parameters||{};const w=gp.width||size,h=gp.height||size*(asp||1);
-  const q=m.quaternion.clone(),U=new THREE.Vector3(1,0,0).applyQuaternion(q),V=new THREE.Vector3(0,1,0).applyQuaternion(q);U.y=0;V.y=0;U.normalize();V.normalize();
-  /* the projector looks straight down, turned the same way as the splat */
-  const qd=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(0,1,0));const ang=Math.atan2(U.z,U.x);const qp=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-ang).multiply(qd);
-  m.userData.wd={k:kind,c:new THREE.Vector3(x,0,z),U,V,w,h,q:qp};const f=m.scale.x;m.position.set(0,0,0);m.quaternion.identity();m.scale.setScalar(1);hgWrapDecal(m,f||1);m.userData.wf=f||1;
-  if(m.userData.wd.onDais&&(!m.userData.wd.recv.length||kind!=='pool')){sc.remove(m);const i=HGM.dec.findIndex(o=>o.m===m);if(i>=0)HGM.dec.splice(i,1);return null}}catch(e){if(!HGM.wdErr){HGM.wdErr=1;console.error('wrapdecal',e)}}return m}}
-/* growing pools: rebuild as they spread instead of stretching a flat plane */
-function hgDecalGrow(m,f){if(!m.userData.wd){m.scale.setScalar(f);return}if(Math.abs(f-(m.userData.wf||0))<.12&&f<1)return;if(m.userData.wf===1&&f>=1)return;m.userData.wf=f>=.995?1:f;hgWrapDecal(m,m.userData.wf)}
-
-/* Low graphics keeps flat splats: shrink any that would hang over an edge (steps, rocks, banks) until they lie flat on what is under them, or skip them */
-function hgFlatFits(x,z,R,n){const c=hgG(x,z);for(let k=0;k<8;k++){const a=k/8*6.283,px=x+Math.cos(a)*R,pz=z+Math.sin(a)*R,gy=hgG(px,pz),exp=c-((px-x)*n.x+(pz-z)*n.z)/Math.max(.2,n.y);if(Math.abs(gy-exp)>.08)return false}return true}
-{const _ga=hgGoreAdd;hgGoreAdd=function(kind,x,z,size,rot,asp){if(hgWorldOn()||kind==='foot')return _ga.apply(this,arguments);let s=size;const n=hgNormal(x,z),A=asp||1;
- while(s>.12&&!hgFlatFits(x,z,s*.5*Math.max(1,A),n))s*=.7;if(s<=.12)return null;return _ga.call(this,kind,x,z,s,rot,asp)}}
 
 
 })();
