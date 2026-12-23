@@ -5,7 +5,7 @@ const MNDET={neon:{base:'#3a3a40',corn:'#55565e',pipe:'#2c2e33',ac:.35,lamp:.25,
  dock:{base:'#5a5c5e',corn:'#a8aaa8',pipe:'#3e4145',ac:.25,lamp:.2,cable:.4},metro:{base:'#5a4a3e',corn:'#c9c2b4',pipe:'#3a3632',ac:0,lamp:.1,cable:.15}};
 function mnDetail(key){const D=MNDET[key];if(!D||MZ.dry)return;const R=MZ.rec.slice(),solid=r=>r[7]!=='g'&&r[7]!=='e';
  const vis=(x,y,z)=>{for(const r of R)if(solid(r)&&x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]&&y>r[4]&&y<r[5])return true;return false};let n=0;
- for(const w of R){if(n>260)break;if(!solid(w)||w[5]-w[4]<2.4||w[4]>.15)continue;const ax=w[2]-w[0]>=w[3]-w[1],len=ax?w[2]-w[0]:w[3]-w[1],th=ax?w[3]-w[1]:w[2]-w[0];if(len<2.5||th>8&&len<th)continue;const top=w[5];
+ for(const w of R){if(n>260)break;if(!solid(w)||w[5]-w[4]<2.4||w[4]>.15)continue;if(key==='metro'&&!(w[0]<-25||w[2]>25||w[1]<-15.3||w[3]>15.3))continue;/* mansion: only the outside of the house */const ax=w[2]-w[0]>=w[3]-w[1],len=ax?w[2]-w[0]:w[3]-w[1],th=ax?w[3]-w[1]:w[2]-w[0];if(len<2.5||th>8&&len<th)continue;const top=w[5];
   for(const sd of[1,-1]){/* only faces that look out onto open air */const f=ax?(sd>0?w[3]:w[1]):(sd>0?w[2]:w[0]);const mid=ax?(w[0]+w[2])/2:(w[1]+w[3])/2,probe=(u,y,o)=>ax?vis(u,y,f+sd*o):vis(f+sd*o,y,u);
    if(probe(mid,1.2,.15)||probe(mid,top-.3,.15))continue;n++;
    const strip=(a0,a1,o0,o1,y0,y1,m)=>{const A=Math.min(a0,a1),Bq=Math.max(a0,a1),O0=f+sd*o0,O1=f+sd*o1;if(ax)Bn(A,Math.min(O0,O1),Bq,Math.max(O0,O1),y0,y1,m);else Bn(Math.min(O0,O1),A,Math.max(O0,O1),Bq,y0,y1,m)};
