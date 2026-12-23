@@ -31,7 +31,7 @@ const MNCLUT={neon:[['dumpster',3,['#2e5a3a','#3a4a6a','#5a3a2a']],['trashcan',4
  outpost:[['rocks',4],['sandbags',6],['jerry',4],['tyres',3],['drum',4,['#5a6a3a','#7a4a2a','#4a4a3a']],['pallet',3],['planks',3],['generator',1],['boxes',3]]};
 function mnFoot(n){const P=MNC[n];let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];P.forEach(p=>{for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i+3])}});return{w:b[0]-a[0],h:b[1]-a[1],d:b[2]-a[2]}}
 function mnFree(x0,z0,x1,z1,y0,y1,skip){for(const c of cols){if(c===skip)continue;if(c.a<x1&&c.b>x0&&c.c<z1&&c.d>z0&&c.lo<y1&&c.hi>y0)return false}return true}
-function mnClutter(key,dens){const L=MNCLUT[key];if(!L||MZ.dry)return;const bag=[];L.forEach(([n,w,cs])=>{for(let i=0;i<w;i++)bag.push([n,cs])});
+function mnClutter(key,dens,list,indoor){const L=list||MNCLUT[key];if(!L||MZ.dry)return;const bag=[];L.forEach(([n,w,cs])=>{for(let i=0;i<w;i++)bag.push([n,cs])});
  const walls=cols.filter(c=>c.hi-c.lo>2.2&&c.lo<.1&&Math.max(c.b-c.a,c.d-c.c)>2.6&&Math.min(c.b-c.a,c.d-c.c)<1.6).slice();let placed=0;
  for(const wl of walls){const ax=wl.b-wl.a>wl.d-wl.c,len=ax?wl.b-wl.a:wl.d-wl.c;
   for(const side of[1,-1])for(let u=1.2;u<len-1.2;u+=2.4+Math.random()*1.6){if(Math.random()>dens||placed>110)continue;const pick=bag[(Math.random()*bag.length)|0],n=pick[0],f=mnFoot(n),dep=f.d+.04,wid=f.w;
@@ -42,6 +42,7 @@ function mnClutter(key,dens){const L=MNCLUT[key];if(!L||MZ.dry)return;const bag=
    if(!mnFree(fx0-.1,fz0-.1,fx1+.1,fz1+.1,.02,2.2,wl))continue;/* room for the prop */
    if(!mnFree(cx0-.2,cz0-.2,cx1+.2,cz1+.2,.02,2.2,wl))continue;/* a free path in front of it */
    if(groundAt(x,z,0,.2)>.05)continue;
+   if(indoor!==undefined){let roof=false;for(const c of cols)if(x>c.a&&x<c.b&&z>c.c&&z<c.d&&c.lo>2&&c.lo<7){roof=true;break}if(roof!==!!indoor)continue}
    const cs=pick[1],c=cs?cs[(Math.random()*cs.length)|0]:undefined;mnM(n,x,z,{r,c:n==='drift'?'#eef3f8':c,hi:n==='drift'});placed++}}
  return placed}
 for(const k of MNREAL){const d=MD[k];if(!d)continue;const p0=d.pve,b0=d.pvp&&d.pvp.build;d.pve=function(){p0.apply(this,arguments);try{mnClutter(k,.85)}catch(e){console.error('clutter',e)}};if(b0)d.pvp.build=function(){b0.apply(this,arguments);try{mnClutter(k,.6)}catch(e){console.error('clutter',e)}}}
@@ -70,3 +71,16 @@ function mnGroundLitter(key,n){const C=MNLIT[key];if(!C||MZ.dry)return;let k=0,t
   else{const s=.06+Math.random()*.14;Bn(x,z,x+s,z+s*.8,0,s*.6,['#8a8478','conc'])}k++}}
 for(const k of['neon','frost','outpost','arena','dock']){const d=MD[k];if(!d)continue;const p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnGroundLitter(k,220)}catch(e){console.error('litter',e)}}}
 {const d=MD.metro,p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnClutter('metro',.35)}catch(e){console.error('clutter',e)}}}
+/* inside the buildings: furniture that fits each map (desks and lockers in the frost labs, shop counters and shelves on neon...) */
+const MNROOM={frost:[['desk',5],['locker',3],['cabinet',3],['rack',3],['shelf',2],['chair',2],['boxes',1]],neon:[['counter',3],['shelf',3],['boxes',3],['bags',2],['trashcan',1],['desk',1],['cabinet',1]],
+ outpost:[['desk',3],['cabinet',2],['locker',2],['shelf',2],['jerry',2],['boxes',2],['crate',2]],arena:[['generator',2],['tank',2],['rack',2],['cabinet',2],['boxes',2],['drum',1]],dock:[['shelf',3],['boxes',3],['pallet',3],['locker',2],['desk',2],['cabinet',1],['crate',2]]};
+for(const k in MNROOM){const d=MD[k];if(!d)continue;const p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnClutter(k,.9,MNROOM[k],true)}catch(e){console.error('rooms',e)}};
+ if(d.pvp&&d.pvp.build){const b0=d.pvp.build;d.pvp.build=function(){b0.apply(this,arguments);try{mnClutter(k,.8,MNROOM[k],true)}catch(e){console.error('rooms',e)}}}}
+/* ceiling lights inside buildings: rows of light panels under each roof (looks only) */
+function mnCeilLights(key){if(MZ.dry)return;let n=0;const tint={frost:'#e8f4ff',neon:'#ffe0f0',outpost:'#fff0d0',arena:'#f4f4ff',dock:'#f0f4ff'}[key]||'#ffffff';
+ for(const c of cols.slice()){if(n>90)break;if(c.lo<2.2||c.lo>7||c.hi-c.lo>1.2)continue;const w=c.b-c.a,d=c.d-c.c;if(w<3||d<3||w*d>900)continue;
+  /* something under it must be floor, and it must not be the open sky over a deck */
+  if(groundAt((c.a+c.b)/2,(c.c+c.d)/2,0,.2)>.05)continue;const ax=w>d;
+  for(let u=1.5;u<(ax?w:d)-1;u+=3.2)for(let v=1.2;v<(ax?d:w)-.8;v+=2.6){const x=ax?c.a+u:c.a+v,z=ax?c.c+v:c.c+u;if(Math.random()<.18)continue;/* some tubes are dead */
+   if(ax){Bn(x-.62,z-.16,x+.62,z+.16,c.lo-.05,c.lo,'#3a3c40');Be(x-.58,z-.12,x+.58,z+.12,c.lo-.06,c.lo-.05,tint)}else{Bn(x-.16,z-.62,x+.16,z+.62,c.lo-.05,c.lo,'#3a3c40');Be(x-.12,z-.58,x+.12,z+.58,c.lo-.06,c.lo-.05,tint)}n++}}}
+for(const k of['frost','neon','outpost','arena','dock']){const d=MD[k];if(!d)continue;const p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnCeilLights(k)}catch(e){console.error('lights',e)}}}
