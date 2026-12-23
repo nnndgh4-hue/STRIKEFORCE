@@ -11745,6 +11745,7 @@ function solDrive(r,P){const s=r.sol;if(!s)return;const wh=typeof whOn==='functi
  let o={};
  /* find the rifle/pistol group of the base character */
  if(!r.gun){r.g.children.forEach(x=>{if(!r.gun&&!x.isMesh&&x.userData&&x.userData.cm)r.gun=x})}
+ if(r.gun&&!r.gunClean){r.gunClean=1;/* the old gun model carries its own blocky hands: the soldier's real hands hold it now */r.gun.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const c=m.material.color;if(c.r>.45&&c.g>.25&&c.b>.15&&c.r>c.b*1.25&&c.r>c.g)m.visible=false}})}
  const gun=r.gun;
  if(wh){/* pistol: both hands forward at chest height, two-handed grip */
   const up=_v().subVectors(P[1],P[0]).normalize(),sx=_v().subVectors(P[5],P[4]).normalize(),fw=_v().crossVectors(sx,up).normalize();
@@ -11752,12 +11753,12 @@ function solDrive(r,P){const s=r.sol;if(!s)return;const wh=typeof whOn==='functi
   o.gunF=aimF.lengthSq()>0?aimF.clone().lerp(fw,.6).normalize():fw;o.Rw=base.clone();o.Lw=base.clone().addScaledVector(sx,-.055).addScaledVector(up,-.035).addScaledVector(fw,-.02);
   if(gun)gun.visible=false;s.pistol.visible=true}
  else{if(gun)gun.visible=true;s.pistol.visible=false}
- o.sway=0;o.pist=wh;solPose(s,P,o);
+ o.sway=Math.max(-.18,Math.min(.18,((P[15].z||0)-(P[14].z||0))*.28));o.pist=wh;solPose(s,P,o);
  /* the rifle sits in the right hand instead of where the old arms were */
  if(!wh&&gun){r.g.updateMatrixWorld(true);const h=s.bones[s.ix.R_Hand];const wp=_v();h.getWorldPosition(wp);r.g.worldToLocal(wp);const dir=_v().subVectors(P[8],P[9]).normalize();
   const gp=wp.clone().addScaledVector(dir,.05).add(_v().set(0,-.02,0));gun.position.copy(gp);
   /* second pass: the left hand goes onto the rifle's handguard where the rifle really is */
-  solPose(s,P,{gunF:dir,Lw:gp.clone().addScaledVector(dir,.3).add(_v().set(0,-.045,0))})}}
+  solPose(s,P,{sway:o.sway,gunF:dir,Lw:gp.clone().addScaledVector(dir,.3).add(_v().set(0,-.045,0))})}}
 /* G34 model (shared geometry) */
 function solPistolGeo(){if(SOL.pg)return SOL.pg;const L=[];MZSOLD.wpn.g34.forEach(p=>{const P=solB64(p.p,Int16Array),N=solB64(p.n,Int8Array),n=P.length/3,pos=new Float32Array(n*3),nor=new Float32Array(n*3);for(let i=0;i<n*3;i++){pos[i]=P[i]/20000;nor[i]=N[i]/127}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.computeBoundingSphere();
