@@ -43,7 +43,10 @@ for on,o in O.items():
     if on in('dinding','dinding_depan','rangka','besi_lis','gerbang','lampu'):
         o1=(cen[:,0]>15.3)&(fnu[:,0]>.3);o2=(cen[:,0]<-15.3)&(fnu[:,0]<-.3);o3=(cen[:,2]>8.45)&(fnu[:,2]>.3);o4=(cen[:,2]<-8.45)&(fnu[:,2]<-.3);o5=(cen[:,1]>4.55)&(fnu[:,1]>.25)
         outw=o1|o2|o3|o4|o5
-    ok=ok&~outw&~(dark&(on!='lantai'))
+    door=np.zeros(len(T),bool)
+    if on not in('lantai','cat_garis'):
+        for z0,z1 in((3.17,5.07),(5.71,7.61)):door|=(cen[:,0]<-15.12)&(cen[:,1]<1.97)&(cen[:,2]>z0)&(cen[:,2]<z1)
+    ok=ok&~outw&~(dark&(on!='lantai'))&~door
     L=np.maximum(L,.012)
     # smooth normals with 35 deg threshold
     nv=len(P);adj=[[] for _ in range(nv)]

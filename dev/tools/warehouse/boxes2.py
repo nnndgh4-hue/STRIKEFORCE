@@ -9,7 +9,7 @@ for i in range(NX):
         office=xx<-12.15 and abs(zz)<2.05
         ys=np.where(occ[i,j,:(19 if office else 22)])[0]   # below 2.2 m only (overheads ignored); in the office, below its roof deck
         if not len(ys):continue
-        if ys.min()*.1>1.95:continue
+        if ys.min()*.1>1.8:continue
         top=np.where(occ[i,j])[0].max()*.1+.1
         h=(ys.max()+1)*.1
         if top>=3.0 and h>=1.6 and not office:h=6

@@ -13,14 +13,18 @@ function mnbcInit(){if(MNBC.q)return;const V='varying vec2 vUv;void main(){vUv=u
  const mk=()=>new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});MNBC.lum=[mk(),mk()];MNBC.first=1;
  MNBC.lq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{tS:{value:null},tP:{value:null},k:{value:.05}},vertexShader:V,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tS,tP;uniform float k;varying vec2 vUv;void main(){float s=0.;for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec3 c=texture2D(tS,vec2((float(i)+.5)/8.,(float(j)+.5)/8.)*.8+.1).rgb;s+=dot(c,vec3(.299,.587,.114));}s/=64.;float p=texture2D(tP,vec2(.5)).r;gl_FragColor=vec4(vec3(mix(p,s,k)),1.);}'}));
- MNBC.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{tS:{value:null},tL:{value:null},tD:{value:MNBC.dirt},tP:{value:null},mb:{value:0},px:{value:new THREE.Vector2(1/1280,1/720)},t:{value:0},asp:{value:1.7},q:{value:1}},vertexShader:V,depthTest:false,depthWrite:false,
+ MNBC.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{tS:{value:null},tL:{value:null},tD:{value:MNBC.dirt},tP:{value:null},mb:{value:0},px:{value:new THREE.Vector2(1/1280,1/720)},t:{value:0},asp:{value:1.7},q:{value:1},fH:{value:Array.from({length:24},()=>new THREE.Vector4())},fN:{value:0},plain:{value:0}},vertexShader:V,depthTest:false,depthWrite:false,
   fragmentShader:`uniform sampler2D tS,tL,tD,tP;uniform float t,asp,q,mb;uniform vec2 px;varying vec2 vUv;
+uniform vec4 fH[24];uniform int fN;uniform float plain;
+/* face censor: big square blocks made from the real picture under the head (its own colours, averaged per block) */
+bool fMos(vec2 uv,out vec3 o){for(int i=0;i<24;i++){if(i>=fN)break;vec4 h=fH[i];vec2 dd=(uv-h.xy)/h.zw;if(dot(dd,dd)>1.6)continue;float cy=h.w/2.6;vec2 cs=vec2(cy/asp,cy);vec2 g=(floor((uv-h.xy)/cs)+.5)*cs;vec2 gg=g/h.zw;if(dot(gg,gg)>1.05)continue;vec2 c=h.xy+g;o=(texture2D(tS,c+cs*vec2(-.25,-.25)).rgb+texture2D(tS,c+cs*vec2(.25,-.25)).rgb+texture2D(tS,c+cs*vec2(-.25,.25)).rgb+texture2D(tS,c+cs*vec2(.25,.25)).rgb+texture2D(tS,c).rgb*2.)/6.;return true;}return false;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 c=vUv-.5;c.x*=asp;float r2=dot(c,c);
+void main(){vec3 fo;if(plain>.5){gl_FragColor=vec4(fMos(vUv,fo)?fo:texture2D(tS,vUv).rgb,1.);return;}
+ vec2 c=vUv-.5;c.x*=asp;float r2=dot(c,c);
  /* wide body-cam lens: barrel distortion, zoomed so the corners stay filled */
  float k=.34;float rc=.25*asp*asp*.92;vec2 d=c*(1.+k*r2)/(1.+k*rc);d.x/=asp;vec2 uv=d+.5;
  /* colour fringing grows toward the edges */
- vec2 ca=(uv-.5)*.003*(.3+r2*2.);vec3 col;col.r=texture2D(tS,uv+ca).r;col.g=texture2D(tS,uv).g;col.b=texture2D(tS,uv-ca).b;vec3 sf=(texture2D(tS,uv+vec2(px.x,0.)).rgb+texture2D(tS,uv-vec2(px.x,0.)).rgb+texture2D(tS,uv+vec2(0.,px.y)).rgb+texture2D(tS,uv-vec2(0.,px.y)).rgb)*.25;col=mix(col,sf,.45);
+ vec2 ca=(uv-.5)*.003*(.3+r2*2.);vec3 col;col.r=texture2D(tS,uv+ca).r;col.g=texture2D(tS,uv).g;col.b=texture2D(tS,uv-ca).b;vec3 sf=(texture2D(tS,uv+vec2(px.x,0.)).rgb+texture2D(tS,uv-vec2(px.x,0.)).rgb+texture2D(tS,uv+vec2(0.,px.y)).rgb+texture2D(tS,uv-vec2(0.,px.y)).rgb)*.25;col=mix(col,sf,.45);if(fMos(uv,fo))col=fo;
  /* slow auto exposure: dark rooms open up, bright snow and sky clamp down */
  float L=max(texture2D(tL,vec2(.5)).r,.04);float ex=clamp(.36/L,.5,1.55);col*=mix(1.,ex,.85);
  /* cold handheld grade: crushed blacks, a little desaturated, teal shadows, warm highs, rolled-off whites */
@@ -41,13 +45,13 @@ void main(){vec2 c=vUv-.5;c.x*=asp;float r2=dot(c,c);
 function mnbcSize(){const v=R.getDrawingBufferSize(new THREE.Vector2());if(MNBC.rt&&MNBC.rt.width===v.x&&MNBC.rt.height===v.y)return;if(MNBC.rt)MNBC.rt.dispose();
  const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};MNBC.rt=(R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget&&S.gfx==='high')?new THREE.WebGLMultisampleRenderTarget(v.x,v.y,o):new THREE.WebGLRenderTarget(v.x,v.y,o);if(MNBC.rt.samples!==undefined)MNBC.rt.samples=4;MNBC.rt.texture.encoding=R.outputEncoding;(MNBC.hist||[]).forEach(t=>t.dispose());MNBC.hist=[0,1].map(()=>new THREE.WebGLRenderTarget(v.x,v.y,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false}));MNBC.hi=0;MNBC.px=[1/v.x,1/v.y]}
 function mnbcOn(){try{return MNBC.force||(typeof szbcWant==='function'&&szbcWant())}catch(e){return false}}
-{const r0=R.render.bind(R);R.__r=r0;let last=performance.now();R.render=function(s,c){if(s!==sc||R.getRenderTarget()!==null||!mnbcOn())return r0(s,c);
+{const r0=R.render.bind(R);R.__r=r0;let last=performance.now();R.render=function(s,c){if(s!==sc||R.getRenderTarget()!==null)return r0(s,c);if(!mnbcOn()){if(!mnFaceWant())return r0(s,c);try{mnbcInit();mnbcSize();R.setRenderTarget(MNBC.rt);r0(s,c);mnFaceSet(c);const u=MNBC.q.material.uniforms;u.tS.value=MNBC.rt.texture;u.asp.value=MNBC.rt.width/MNBC.rt.height;u.plain.value=1;const ac=R.autoClear;R.autoClear=true;R.setRenderTarget(null);r0(MNBC.scn,MNBC.cam);R.autoClear=ac;u.plain.value=0;return}catch(err){console.error('faces',err);R.setRenderTarget(null);return r0(s,c)}}
  try{mnbcInit();mnbcSize();const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;MNBC.t+=dt;
   /* handheld: tiny slow sway on top of the game camera */
   const sp=P.alive?Math.min(9,Math.hypot(P.vx||0,P.vz||0)):0,yr=MNBC.ly==null?0:Math.atan2(Math.sin((P.yaw||0)-MNBC.ly),Math.cos((P.yaw||0)-MNBC.ly))/Math.max(dt,.001);MNBC.ly=P.yaw||0;
   MNBC.sp=(MNBC.sp||0)+(sp-(MNBC.sp||0))*Math.min(1,dt*6);MNBC.yr=(MNBC.yr||0)+(Math.max(-6,Math.min(6,yr))-(MNBC.yr||0))*Math.min(1,dt*8);MNBC.ph=(MNBC.ph||0)+dt*(1.6+MNBC.sp*1.25);const kk=Math.min(1,MNBC.sp/6)*(P.ground===false?.3:1);
   const qx=c.quaternion.clone(),T=MNBC.t,a=.0022*Math.sin(T*1.3)+.0012*Math.sin(T*3.1)+Math.sin(MNBC.ph*2)*.011*kk,b=.0018*Math.sin(T*.9+1.)+.001*Math.sin(T*2.6)+Math.sin(MNBC.ph)*.008*kk,e=new THREE.Euler(a,b,.0015*Math.sin(T*.7)+Math.sin(MNBC.ph)*.014*kk-MNBC.yr*.012,'YXZ');c.quaternion.multiply(new THREE.Quaternion().setFromEuler(e));c.updateMatrixWorld();
-  R.setRenderTarget(MNBC.rt);r0(s,c);c.quaternion.copy(qx);c.updateMatrixWorld();
+  R.setRenderTarget(MNBC.rt);r0(s,c);mnFaceSet(c);c.quaternion.copy(qx);c.updateMatrixWorld();
   const A=MNBC.lum[MNBC.lp],Bt=MNBC.lum[1-MNBC.lp];MNBC.lq.material.uniforms.tS.value=MNBC.rt.texture;MNBC.lq.material.uniforms.tP.value=Bt.texture;MNBC.lq.material.uniforms.k.value=MNBC.first?1:Math.min(1,dt*1.6);MNBC.first=0;
   MNBC.q.visible=false;MNBC.scn.add(MNBC.lq);R.setRenderTarget(A);r0(MNBC.scn,MNBC.cam);MNBC.scn.remove(MNBC.lq);MNBC.q.visible=true;MNBC.lp=1-MNBC.lp;
   const u=MNBC.q.material.uniforms;u.tS.value=MNBC.rt.texture;u.tL.value=A.texture;u.t.value=MNBC.t;u.asp.value=MNBC.rt.width/MNBC.rt.height;u.q.value=S.gfx==='high'?1:.8;
@@ -72,11 +76,25 @@ function mnFbTex(){if(MNFB.tex)return MNFB.tex;/* a coarse mosaic, like a news/b
 function mnFbHead(b,out){let m=b.mnHead;if(!m||m.parent==null){m=null;let top=-1e9;b.g.updateMatrixWorld(true);b.g.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&o.geometry.attributes.position&&o.geometry.attributes.position.count>300){const bb=new THREE.Box3().setFromObject(o);if(bb.max.y>top&&bb.max.y-bb.min.y<.6){top=bb.max.y;m=o}}});b.mnHead=m}if(!m)return false;
  const gg=m.geometry;if(!gg.boundingBox)gg.computeBoundingBox();gg.boundingBox.getCenter(out);out.y+=(gg.boundingBox.max.y-gg.boundingBox.min.y)*.0;m.updateWorldMatrix(true,false);m.localToWorld(out);return true}
 function mnFbHeads(){const L=[];try{for(const b of bots){if(b.dead||b.park||!b.g||!b.g.visible)continue;L.push({b,o:b.g,cr:b.cr})}}catch(e){}
- try{if(typeof MP!=='undefined'&&MP.pl)for(const id in MP.pl){const q=MP.pl[id];if(!q||!q.g||!q.g.visible)continue;let h=q.hm||(q.m&&q.m.hm)||q.head;L.push({o:h||q.g,hd:!!h,cr:q.cr})}}catch(e){}return L}
-function mnFbUpd(){try{const on=typeof curMap!=='undefined'&&mzBase(curMap)==='metro'&&state==='play'&&!(typeof HGM!=='undefined'&&HGM.on);const H=on?mnFbHeads():[],v=new THREE.Vector3(),d=new THREE.Vector3();
+ try{if(typeof MP!=='undefined'&&MP.pl)for(const id in MP.pl){const q=MP.pl[id];if(!q||!q.g||!q.g.visible)continue;let h=q.hm||(q.m&&q.m.hm)||q.head;L.push({o:h||q.g,hd:!!h,cr:q.cr,q})}}catch(e){}return L}
+function mnFbUpd(){MNFB.sp.forEach(x=>x.visible=false);return;try{const on=typeof curMap!=='undefined'&&mzBase(curMap)==='metro'&&state==='play'&&!(typeof HGM!=='undefined'&&HGM.on);const H=on?mnFbHeads():[],v=new THREE.Vector3(),d=new THREE.Vector3();
  while(MNFB.sp.length<H.length){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:mnFbTex(),depthWrite:false,transparent:true}));s.renderOrder=3;sc.add(s);MNFB.sp.push(s)}
  MNFB.t+=1;MNFB.sp.forEach((s,i)=>{const h=H[i];if(!h){s.visible=false;return}if(h.b&&mnFbHead(h.b,v)){}else{h.o.getWorldPosition(v);v.y+=h.cr?1.18:1.64;if(h.fw){const ry=h.o.rotation.y;v.x+=Math.sin(ry)*.2;v.z+=Math.cos(ry)*.2}}d.subVectors(cam.position,v);const dist=d.length();if(dist<.6){s.visible=false;return}d.normalize();
   /* sits just in front of the face toward the camera, so it covers it from any side; jitters a little like a tracking blur */
   s.position.copy(v).addScaledVector(d,.2);const k=.36+Math.sin(MNFB.t*.31+i)*.015;s.scale.set(k,k*1.15,1);s.material.rotation=0;s.visible=true})}catch(e){}}
 (function mnFbLoop(){requestAnimationFrame(mnFbLoop);mnFbUpd()})();
 {const r1=R.render;R.render=function(s_,c_){if(s_===sc&&R.getRenderTarget()===null)mnFbUpd();return r1.apply(this,arguments)}}
+
+/* ===== faces pixelated on every main map: the heads are found on screen and the lens pass turns the real picture there into big blocks ===== */
+const MNFC={n:0,vis:new Map(),f:0,rc:new THREE.Raycaster()};
+function mnFaceWant(){try{return state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&MD[mzBase(curMap)]&&mnFbHeads().length>0}catch(e){return false}}
+function mnHeadPos(h,out){const b=h.b,m=b&&b.m;if(m&&m.sol){const hb=m.sol.bones[m.sol.ix.Head];hb.getWorldPosition(out);const q=new THREE.Quaternion();hb.getWorldQuaternion(q);out.add(new THREE.Vector3(0,.075,.035).applyQuaternion(q));return true}
+ const q=h.q;if(q&&q.m&&q.m.sol){const hb=q.m.sol.bones[q.m.sol.ix.Head];hb.getWorldPosition(out);out.y+=.075;return true}
+ if(b&&mnFbHead(b,out))return true;h.o.getWorldPosition(out);if(!h.hd)out.y+=h.cr?1.18:1.64;return true}
+function mnFaceSet(c){const u=MNBC.q&&MNBC.q.material.uniforms;if(!u)return;let n=0;try{if(state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&MD[mzBase(curMap)]){
+ const H=mnFbHeads(),v=new THREE.Vector3(),pv=new THREE.Vector3(),asp=MNBC.rt.width/MNBC.rt.height,th=Math.tan(c.fov*Math.PI/360);MNFC.f++;
+ c.updateMatrixWorld();for(let i=0;i<H.length&&n<24;i++){const h=H[i];mnHeadPos(h,v);const dist=v.distanceTo(c.position);if(dist<.35||dist>90)continue;pv.copy(v).applyMatrix4(c.matrixWorldInverse);if(pv.z>-.2)continue;
+  /* hidden behind a wall or box? checked a few times a second per head */
+  const key=h.b||h.o;let vis=MNFC.vis.get(key);if(!vis||MNFC.f-vis.f>5){let ok=true;try{const dir=v.clone().sub(c.position);const L=dir.length();dir.multiplyScalar(1/L);MNFC.rc.set(c.position,dir);MNFC.rc.far=L-.3;const hit=MNFC.rc.intersectObjects(solids.filter(o=>o!==ground),false);ok=!hit.length}catch(e){}vis={f:MNFC.f,ok};MNFC.vis.set(key,vis)}
+  if(!vis.ok)continue;v.project(c);if(Math.abs(v.x)>1.3||Math.abs(v.y)>1.3)continue;
+  const ry=.17/(dist*th)*.5;u.fH.value[n].set(v.x*.5+.5,v.y*.5+.5,ry*.92/asp,ry*1.12);n++}}}catch(e){console.error('faceSet',e)}u.fN.value=n}

@@ -5,7 +5,9 @@ R=.2;X0,Z0=-15.8,-8.9;NX,NZ=int(31.6/R)+1,int(17.8/R)+1;NY=34  # .1m bins to 3.4
 occ=np.zeros((NX,NZ,NY),bool)
 for n,o in O.items():
     if n in('lantai','cat_garis','rangka','lampu','KLLNG','AC','trafo'):continue
-    P=o['co'];T=o['tv'];A=P[T[:,0]];B=P[T[:,1]];C=P[T[:,2]]
+    P=o['co'];T=o['tv'];cen=P[T].mean(1);door=np.zeros(len(T),bool)
+    for z0,z1 in((3.17,5.07),(5.71,7.61)):door|=(cen[:,0]<-15.12)&(cen[:,1]<1.97)&(cen[:,2]>z0)&(cen[:,2]<z1)
+    T=T[~door];A=P[T[:,0]];B=P[T[:,1]];C=P[T[:,2]]
     L=np.maximum(np.linalg.norm(B-A,axis=1),np.linalg.norm(C-A,axis=1))
     for k in range(len(T)):
         if min(A[k,1],B[k,1],C[k,1])>3.4:continue
