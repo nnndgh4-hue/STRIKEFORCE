@@ -1692,7 +1692,7 @@ function mpTick(dt){
  for(const id in MP.pl){const p=MP.pl[id];if(!p.init){p.g.visible=false;continue}
   const k=Math.min(1,dt*14);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.z+=(p.tz-p.z)*k;let dy=p.tyw-p.yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yw+=dy*k;
   p.mv+=(Math.min(1,(p.sp||0)/4.6)-p.mv)*Math.min(1,dt*8);p.ph+=dt*7*p.mv*((p.sp||0)>6?1.5:1);
-  if(p.rag&&p.al)mpRevive(p);if(p.rag){p.g.visible=performance.now()-p.seen<4000;continue}p.g.visible=!!p.al;p.g.position.set(p.x,p.y,p.z);p.g.rotation.y=p.yw+Math.PI;try{{const dt=.016,cy=(p.sp||0)>6&&!p.f&&!p.ad&&!p.rl?1:0;p.cyk=(p.cyk||0)+(cy-(p.cyk||0))*.15;p.adk=(p.adk||0)+((p.ad?1:0)-(p.adk||0))*.2;p.m.pose(skel(p.ph,p.mv,{run:(p.sp||0)>6,cr:p.sl?.95:(p.cr?.8:0),cyk:p.cyk,adk:p.adk,rlp:p.rl?((performance.now()/1800)%1):0}))}}catch(e){}}
+  if(p.rag&&p.al)mpRevive(p);if(p.rag){p.g.visible=performance.now()-p.seen<4000;continue}p.g.visible=!!p.al;p.g.position.set(p.x,p.y,p.z);p.g.rotation.y=p.yw+Math.PI;try{{const dt=.016,cy=(p.sp||0)>6&&!p.f&&!p.ad&&!p.rl?1:0;p.cyk=(p.cyk||0)+(cy-(p.cyk||0))*.15;p.adk=(p.adk||0)+((p.ad?1:0)-(p.adk||0))*.2;p.m.pose(skel(p.ph,p.mv,{run:(p.sp||0)>6,cr:p.sl?0:(p.cr?.8:0),sl:(p.slk=(p.slk||0)+((p.sl?1:0)-(p.slk||0))*.18),cyk:p.cyk,adk:p.adk,rlp:p.rl?((performance.now()/1800)%1):0}))}}catch(e){}}
  if(MP.host)mpHostTick(now)}
 {const _sb=spawnBot;spawnBot=function(b){const i=bots.indexOf(b),r=BTI(i);b.team=MP.on?(r===MP.my?0:1):r;_sb(b);if(MP.on){b.x=(r?1:-1)*rnd(44,46.5);b.g.position.set(b.x,0,b.z)}}}
 {const _u=updBot;updBot=function(b,dt){if(MP.on&&!b.isRag){if(!MP.host){mpPuppet(b,dt);return}if(b.park)return}_u(b,dt)}}
