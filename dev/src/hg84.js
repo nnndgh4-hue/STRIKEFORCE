@@ -15,7 +15,13 @@ function qtMove(){const u=qtUI();const x=12+Math.random()*76,y=18+Math.random()*
 function qtCanStart(b){return whOn()||true}
 function qtStart(b){if(QT.on||!b||b.dead)return false;QT.on=true;QT.b=b;b.qte=1;QT.ph='push';QT.t=0;QT.prog=0;QT.n=0;P.qte=1;
  const d=QV(b.x-P.x,0,b.z-P.z);if(d.lengthSq()<1e-4)d.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));d.normalize();QT.d=d;QT.sR=QV().crossVectors(d,QV(0,1,0)).normalize();
- const gy=(()=>{try{return groundAt(P.x,P.z,(P.y||0)+.4,.3)}catch(e){return 0}})();QT.C=QV((P.x+b.x)/2,gy,(P.z+b.z)/2);
+ const gy=(()=>{try{return groundAt(P.x,P.z,(P.y||0)+.4,.3)}catch(e){return 0}})();const C0=QV((P.x+b.x)/2,gy,(P.z+b.z)/2);
+ /* room to fall: find a direction where both bodies fit on open floor, or don't start */
+ let ok=false;for(let k=0;k<8&&!ok;k++){const dd=d.clone().applyAxisAngle(QV(0,1,0),k*Math.PI/4*(k%2?1:-1)*Math.ceil(k/2)/ (k?Math.ceil(k/2):1));const ss=QV().crossVectors(dd,QV(0,1,0)).normalize();let free=true;
+  for(const a of[-1.25,-.7,0,.7,1.1])for(const b2 of[-.55,0,.55]){const x=C0.x+dd.x*a+ss.x*b2,z=C0.z+dd.z*a+ss.z*b2;try{if(blocked(x,z,gy,gy+1.2,.15)||Math.abs(groundAt(x,z,gy+.4,.15)-gy)>.25){free=false}}catch(e){}}
+  if(free){ok=true;d.copy(dd);QT.sR=ss}}
+ if(!ok){QT.on=false;QT.b=null;b.qte=0;P.qte=0;return false}
+ QT.d=d;QT.C=C0;
  QT.cur0=cur;cur=2;rel=0;ads=0;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
  if(!QT.kn&&SOL.knifeMake){QT.kn=SOL.knifeMake();QT.kn.traverse(o=>{if(o.isMesh)o.castShadow=true})}
  try{snd(120,.35,'sawtooth',.2)}catch(e){}return true}
@@ -59,7 +65,7 @@ function qtFPHands(){try{if(!FPW.s||!FPW.g.visible)return null;const s=FPW.s,R_=
 {const _fu=fpUpdate;fpUpdate=function(dt){if(!QT.on)return _fu(dt);if(!FPW.g)return;const show=QT.ph==='fight'||QT.ph==='win'||(QT.ph==='flip'&&QT.t>.4);FPW.g.visible=show;try{GM.forEach(m=>m.visible=false)}catch(e){}if(!show)return;
  FPW.g.position.set(-gun.position.x,-gun.position.y,-gun.position.z);gun.rotation.set(0,0,0);FPW.pis.visible=false;FPW.kn.visible=true;
  const k=QT.ph==='win'?Math.min(1,QT.t/.15):QT.prog,sh=QT.ph==='fight'?(Math.random()-.5)*(.006+.012*QT.shake):0;
- const grip=FPV(sh,-.06+sh,-.42-.2*k),kf=FPV(0,-.15,-1).normalize(),ku=FPV(0,1,0);
+ const grip=FPV(sh,-.1+sh,-.4-.18*k),kf=FPV(0,.45,-1).normalize(),ku=FPV(1,0,0);
  FPW.kn.position.copy(grip);const m=new THREE.Matrix4(),x=new THREE.Vector3().crossVectors(ku,kf).normalize(),y=new THREE.Vector3().crossVectors(kf,x).normalize();m.makeBasis(x,y,kf.clone());FPW.kn.quaternion.setFromRotationMatrix(m);
  const R_=fpHandQ('R',kf,ku,1),L_=fpHandQ('L',kf,ku,1);fpArm('R',FPV(.15,-.29,.03),grip.clone().sub(R_.off),R_.q,FPV(.5,-.6,.2));fpArm('L',FPV(-.15,-.29,.03),grip.clone().add(FPV(-.01,.0,.06)).sub(L_.off),L_.q,FPV(-.5,-.6,.2));FPW.s.mesh.updateMatrixWorld(true)}}
 /* start: a knife swing at arm's length, 1 in 6 */

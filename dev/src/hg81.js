@@ -34,7 +34,8 @@ function fpUpdate(dt){if(!FPW.g)return;const on=whOn()&&state==='play'&&P.alive&
  try{GM.forEach(m=>m.visible=false);gun.children.forEach(ch=>{if(ch!==FPW.g&&!ch.isLight&&!(ch.material&&ch.material.transparent)){if(ch.visible)(FPW.hid=FPW.hid||new Set()).add(ch);ch.visible=false}})}catch(e){}
  const s=FPW.s;FPW.t+=dt;const ad=ads||0;
  /* the gun group sits to the right for the old models: pull ours to the centre, like a real two-handed hold */
- {FPW.g.quaternion.copy(gun.quaternion).invert();const gp=gun.position;FPW.g.position.set(-gp.x+(gp.x-.22)*.35,-gp.y+(gp.y+.22)*.35,-gp.z+(gp.z+.45)*.35)}
+ {const yr=(P.yaw||0)-(FPW.ly??(P.yaw||0)),pr=(P.pitch||0)-(FPW.lp??(P.pitch||0));FPW.ly=P.yaw||0;FPW.lp=P.pitch||0;FPW.lag=(FPW.lag||new THREE.Vector2()).lerp(new THREE.Vector2(Math.max(-.06,Math.min(.06,yr/Math.max(dt,1e-3)*.012)),Math.max(-.05,Math.min(.05,pr/Math.max(dt,1e-3)*.01))),Math.min(1,dt*10));
+ FPW.g.quaternion.copy(gun.quaternion).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-FPW.lag.y*(1-ads*.7),-FPW.lag.x*(1-ads*.7),0)));const gp=gun.position;FPW.g.position.set(-gp.x+(gp.x-.22)*.35,-gp.y+(gp.y+.22)*.35,-gp.z+(gp.z+.45)*.35)}
  /* fired? slide kicks back and the hands climb a little */
  const a=ammo[1];if(a&&cur===1){if(FPW.lastMag>=0&&a.mag<FPW.lastMag)FPW.rec=1;FPW.lastMag=a.mag}FPW.rec=Math.max(0,FPW.rec-dt*14);
  let rw=FPV(-.1,-.33,.12),lw=FPV(.1,-.33,.12);/* shoulders, a little below and behind the eyes (camera space; +x = right of screen?) */

@@ -8281,6 +8281,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.67</i> Aiming: the body-cam sway almost stops while you aim down the sights, and your own gun and hands are never pixelated. Your hands lag a little behind fast turns like real arms. Faces behind boxes and walls are no longer pixelated over the box. Your own body walks like the soldiers. The knife struggle only starts where there is open floor (no clipping into walls) and you can see the knife going in</li>'
 +'<li><i>11.66</i> Soldiers die realistically: the legs give, they fall away from the shot to a side with room, land and lie still (no limbs in the air, no sliding into place). Team colours are clear: blue or red arm bands and chest panel. Soldiers turn by stepping round instead of spinning, walk low like real soldiers and take cover when hit or aimed at. First-person hands rebuilt: fingers wrap the grip, backs of the hands toward you, a real magazine-change reload. Knife: click to slash (about 4 to kill), R or right-click for a slower stab (2 to kill). New: 1 in 6 close knife fights become a struggle on the floor: tap the button as it jumps around the screen to win. WAREHOUSE: 6 a side at most, no dropped weapons, pistol and knife pictures in the weapon bar, ammo cans glow so you can spot them. Blood looks darker and more real (same amount)</li>'
 +'<li><i>11.65</i> NEW SOLDIERS on every map: a real tactical soldier model (plate carrier, helmet, pouches, gloves) with realistic walking and running, hands holding the guns, and their own shadows (yours too). A small blue or red ID panel on the vest shows the team. Faces are pixelated on every map using the real picture behind them. WAREHOUSE: the roller doors are open and lead into a second, mirrored warehouse: red starts at one far end, blue at the other. Only the G34 pistol (fast fire, two-handed grip like body-cam footage, slide recoil) and the knife on this map, with real gloved first-person hands, and no sliding. Models: DanlyVostok, D_U, MarcosBritoJR (CC-BY 4.0, see CREDITS.md)</li>'
 +'<li><i>11.64</i> WAREHOUSE: the building is now bigger compared with the soldiers (1.64x): soldiers are about three quarters of the height of the office door by the stairs, like in a real warehouse. You can walk up the metal stairs beside the site office onto its roof deck (with railings)</li>'
@@ -11189,11 +11190,11 @@ function mnbcInit(){if(MNBC.q)return;const V='varying vec2 vUv;void main(){vUv=u
  const mk=()=>new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});MNBC.lum=[mk(),mk()];MNBC.first=1;
  MNBC.lq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{tS:{value:null},tP:{value:null},k:{value:.05}},vertexShader:V,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D tS,tP;uniform float k;varying vec2 vUv;void main(){float s=0.;for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec3 c=texture2D(tS,vec2((float(i)+.5)/8.,(float(j)+.5)/8.)*.8+.1).rgb;s+=dot(c,vec3(.299,.587,.114));}s/=64.;float p=texture2D(tP,vec2(.5)).r;gl_FragColor=vec4(vec3(mix(p,s,k)),1.);}'}));
- MNBC.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{tS:{value:null},tL:{value:null},tD:{value:MNBC.dirt},tP:{value:null},mb:{value:0},px:{value:new THREE.Vector2(1/1280,1/720)},t:{value:0},asp:{value:1.7},q:{value:1},fH:{value:Array.from({length:24},()=>new THREE.Vector4())},fN:{value:0},plain:{value:0}},vertexShader:V,depthTest:false,depthWrite:false,
+ MNBC.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{tS:{value:null},tL:{value:null},tD:{value:MNBC.dirt},tP:{value:null},mb:{value:0},px:{value:new THREE.Vector2(1/1280,1/720)},t:{value:0},asp:{value:1.7},q:{value:1},fH:{value:Array.from({length:24},()=>new THREE.Vector4())},fN:{value:0},plain:{value:0},tM:{value:null},hasM:{value:0}},vertexShader:V,depthTest:false,depthWrite:false,
   fragmentShader:`uniform sampler2D tS,tL,tD,tP;uniform float t,asp,q,mb;uniform vec2 px;varying vec2 vUv;
-uniform vec4 fH[24];uniform int fN;uniform float plain;
+uniform vec4 fH[24];uniform int fN;uniform float plain;uniform sampler2D tM;uniform float hasM;
 /* face censor: big square blocks made from the real picture under the head (its own colours, averaged per block) */
-bool fMos(vec2 uv,out vec3 o){for(int i=0;i<24;i++){if(i>=fN)break;vec4 h=fH[i];vec2 dd=(uv-h.xy)/h.zw;if(dot(dd,dd)>1.6)continue;float cy=h.w/2.6;vec2 cs=vec2(cy/asp,cy);vec2 g=(floor((uv-h.xy)/cs)+.5)*cs;vec2 gg=g/h.zw;if(dot(gg,gg)>1.05)continue;vec2 c=h.xy+g;o=(texture2D(tS,c+cs*vec2(-.25,-.25)).rgb+texture2D(tS,c+cs*vec2(.25,-.25)).rgb+texture2D(tS,c+cs*vec2(-.25,.25)).rgb+texture2D(tS,c+cs*vec2(.25,.25)).rgb+texture2D(tS,c).rgb*2.)/6.;return true;}return false;}
+bool fMos(vec2 uv,out vec3 o){if(hasM>.5&&texture2D(tM,uv).r>.5)return false;for(int i=0;i<24;i++){if(i>=fN)break;vec4 h=fH[i];vec2 dd=(uv-h.xy)/h.zw;if(dot(dd,dd)>1.6)continue;float cy=h.w/2.6;vec2 cs=vec2(cy/asp,cy);vec2 g=(floor((uv-h.xy)/cs)+.5)*cs;vec2 gg=g/h.zw;if(dot(gg,gg)>1.05)continue;vec2 c=h.xy+g;o=(texture2D(tS,c+cs*vec2(-.25,-.25)).rgb+texture2D(tS,c+cs*vec2(.25,-.25)).rgb+texture2D(tS,c+cs*vec2(-.25,.25)).rgb+texture2D(tS,c+cs*vec2(.25,.25)).rgb+texture2D(tS,c).rgb*2.)/6.;return true;}return false;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 fo;if(plain>.5){gl_FragColor=vec4(fMos(vUv,fo)?fo:texture2D(tS,vUv).rgb,1.);return;}
  vec2 c=vUv-.5;c.x*=asp;float r2=dot(c,c);
@@ -11226,7 +11227,7 @@ function mnbcOn(){try{return MNBC.force||(typeof szbcWant==='function'&&szbcWant
   /* handheld: tiny slow sway on top of the game camera */
   const sp=P.alive?Math.min(9,Math.hypot(P.vx||0,P.vz||0)):0,yr=MNBC.ly==null?0:Math.atan2(Math.sin((P.yaw||0)-MNBC.ly),Math.cos((P.yaw||0)-MNBC.ly))/Math.max(dt,.001);MNBC.ly=P.yaw||0;
   MNBC.sp=(MNBC.sp||0)+(sp-(MNBC.sp||0))*Math.min(1,dt*6);MNBC.yr=(MNBC.yr||0)+(Math.max(-6,Math.min(6,yr))-(MNBC.yr||0))*Math.min(1,dt*8);MNBC.ph=(MNBC.ph||0)+dt*(1.6+MNBC.sp*1.25);const kk=Math.min(1,MNBC.sp/6)*(P.ground===false?.3:1);
-  const qx=c.quaternion.clone(),T=MNBC.t,a=.0022*Math.sin(T*1.3)+.0012*Math.sin(T*3.1)+Math.sin(MNBC.ph*2)*.011*kk,b=.0018*Math.sin(T*.9+1.)+.001*Math.sin(T*2.6)+Math.sin(MNBC.ph)*.008*kk,e=new THREE.Euler(a,b,.0015*Math.sin(T*.7)+Math.sin(MNBC.ph)*.014*kk-MNBC.yr*.012,'YXZ');c.quaternion.multiply(new THREE.Quaternion().setFromEuler(e));c.updateMatrixWorld();
+  const qx=c.quaternion.clone(),T=MNBC.t,AK=1-.85*Math.min(1,ads||0),a=AK*(.0022*Math.sin(T*1.3)+.0012*Math.sin(T*3.1)+Math.sin(MNBC.ph*2)*.011*kk),b=AK*(.0018*Math.sin(T*.9+1.)+.001*Math.sin(T*2.6)+Math.sin(MNBC.ph)*.008*kk),e=new THREE.Euler(a,b,AK*.0015*Math.sin(T*.7)+Math.sin(MNBC.ph)*.014*kk-MNBC.yr*.012,'YXZ');c.quaternion.multiply(new THREE.Quaternion().setFromEuler(e));c.updateMatrixWorld();
   R.setRenderTarget(MNBC.rt);r0(s,c);mnFaceSet(c);c.quaternion.copy(qx);c.updateMatrixWorld();
   const A=MNBC.lum[MNBC.lp],Bt=MNBC.lum[1-MNBC.lp];MNBC.lq.material.uniforms.tS.value=MNBC.rt.texture;MNBC.lq.material.uniforms.tP.value=Bt.texture;MNBC.lq.material.uniforms.k.value=MNBC.first?1:Math.min(1,dt*1.6);MNBC.first=0;
   MNBC.q.visible=false;MNBC.scn.add(MNBC.lq);R.setRenderTarget(A);r0(MNBC.scn,MNBC.cam);MNBC.scn.remove(MNBC.lq);MNBC.q.visible=true;MNBC.lp=1-MNBC.lp;
@@ -11267,13 +11268,19 @@ function mnFaceWant(){try{return state==='play'&&!(typeof HGM!=='undefined'&&HGM
 function mnHeadPos(h,out){const b=h.b,m=b&&b.m;if(m&&m.sol){const hb=m.sol.bones[m.sol.ix.Head];hb.getWorldPosition(out);const q=new THREE.Quaternion();hb.getWorldQuaternion(q);out.add(new THREE.Vector3(0,.075,.035).applyQuaternion(q));return true}
  const q=h.q;if(q&&q.m&&q.m.sol){const hb=q.m.sol.bones[q.m.sol.ix.Head];hb.getWorldPosition(out);out.y+=.075;return true}
  if(b&&mnFbHead(b,out))return true;h.o.getWorldPosition(out);if(!h.hd)out.y+=h.cr?1.18:1.64;return true}
+/* your own hands and gun are never pixelated: they are drawn once more into a small mask */
+function mnFpMask(c,u){try{const G=typeof FPW!=='undefined'&&FPW.g&&FPW.g.visible?FPW.g:null;if(!G||!u.fN.value){u.hasM.value=0;return}
+ if(!MNFC.mrt){MNFC.mrt=new THREE.WebGLRenderTarget(256,256,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});MNFC.wm=new THREE.MeshBasicMaterial({color:0xffffff,skinning:true})}const v=R.getDrawingBufferSize(new THREE.Vector2());const w=Math.max(64,v.x>>2),h=Math.max(64,v.y>>2);if(MNFC.mrt.width!==w||MNFC.mrt.height!==h)MNFC.mrt.setSize(w,h);
+ G.traverse(o=>{if(o.isMesh)o.layers.enable(5)});const lm=c.layers.mask,ov=sc.overrideMaterial,bg=sc.background,fg=sc.fog,ac=R.autoClear,cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha(),rt=R.getRenderTarget();
+ c.layers.set(5);sc.overrideMaterial=MNFC.wm;sc.background=null;sc.fog=null;R.setRenderTarget(MNFC.mrt);R.setClearColor(0x000000,1);R.autoClear=true;(R.__r||R.render).call(R,sc,c);
+ c.layers.mask=lm;sc.overrideMaterial=ov;sc.background=bg;sc.fog=fg;R.setRenderTarget(rt);R.setClearColor(cc,ca);R.autoClear=ac;u.tM.value=MNFC.mrt.texture;u.hasM.value=1}catch(e){u.hasM.value=0}}
 function mnFaceSet(c){const u=MNBC.q&&MNBC.q.material.uniforms;if(!u)return;let n=0;try{if(state==='play'&&!(typeof HGM!=='undefined'&&HGM.on)&&MD[mzBase(curMap)]){
  const H=mnFbHeads(),v=new THREE.Vector3(),pv=new THREE.Vector3(),asp=MNBC.rt.width/MNBC.rt.height,th=Math.tan(c.fov*Math.PI/360);MNFC.f++;
  c.updateMatrixWorld();for(let i=0;i<H.length&&n<24;i++){const h=H[i];mnHeadPos(h,v);const dist=v.distanceTo(c.position);if(dist<.35||dist>90)continue;pv.copy(v).applyMatrix4(c.matrixWorldInverse);if(pv.z>-.2)continue;
   /* hidden behind a wall or box? checked a few times a second per head */
-  const key=h.b||h.o;let vis=MNFC.vis.get(key);if(!vis||MNFC.f-vis.f>5){let ok=true;try{const dir=v.clone().sub(c.position);const L=dir.length();dir.multiplyScalar(1/L);MNFC.rc.set(c.position,dir);MNFC.rc.far=L-.3;const hit=MNFC.rc.intersectObjects(solids.filter(o=>o!==ground),false);ok=!hit.length}catch(e){}vis={f:MNFC.f,ok};MNFC.vis.set(key,vis)}
+  const key=h.b||h.o;let vis=MNFC.vis.get(key);if(!vis||MNFC.f-vis.f>5){let ok=true;try{const dir=v.clone().sub(c.position);const L=dir.length();dir.multiplyScalar(1/L);MNFC.rc.set(c.position,dir);MNFC.rc.far=L-.3;const so=solids.filter(o=>o!==ground);ok=!MNFC.rc.intersectObjects(so,false).length;if(ok){const v2=v.clone().add(new THREE.Vector3(0,.1,0)),d2=v2.sub(c.position);const L2=d2.length();MNFC.rc.set(c.position,d2.multiplyScalar(1/L2));MNFC.rc.far=L2-.3;ok=!MNFC.rc.intersectObjects(so,false).length}}catch(e){}vis={f:MNFC.f,ok};MNFC.vis.set(key,vis)}
   if(!vis.ok)continue;v.project(c);if(Math.abs(v.x)>1.3||Math.abs(v.y)>1.3)continue;
-  const ry=.17/(dist*th)*.5;u.fH.value[n].set(v.x*.5+.5,v.y*.5+.5,ry*.92/asp,ry*1.12);n++}}}catch(e){console.error('faceSet',e)}u.fN.value=n}
+  const ry=.17/(dist*th)*.5;u.fH.value[n].set(v.x*.5+.5,v.y*.5+.5,ry*.92/asp,ry*1.12);n++}}}catch(e){console.error('faceSet',e)}u.fN.value=n;mnFpMask(c,u)}
 
 /* ===== CHAT B · MAPS: hg67 = no floating signs: every sign is pressed onto the wall behind it, or gets a bracket / post that holds it up ===== */
 const MNSG=[];
@@ -11807,7 +11814,8 @@ function fpUpdate(dt){if(!FPW.g)return;const on=whOn()&&state==='play'&&P.alive&
  try{GM.forEach(m=>m.visible=false);gun.children.forEach(ch=>{if(ch!==FPW.g&&!ch.isLight&&!(ch.material&&ch.material.transparent)){if(ch.visible)(FPW.hid=FPW.hid||new Set()).add(ch);ch.visible=false}})}catch(e){}
  const s=FPW.s;FPW.t+=dt;const ad=ads||0;
  /* the gun group sits to the right for the old models: pull ours to the centre, like a real two-handed hold */
- {FPW.g.quaternion.copy(gun.quaternion).invert();const gp=gun.position;FPW.g.position.set(-gp.x+(gp.x-.22)*.35,-gp.y+(gp.y+.22)*.35,-gp.z+(gp.z+.45)*.35)}
+ {const yr=(P.yaw||0)-(FPW.ly??(P.yaw||0)),pr=(P.pitch||0)-(FPW.lp??(P.pitch||0));FPW.ly=P.yaw||0;FPW.lp=P.pitch||0;FPW.lag=(FPW.lag||new THREE.Vector2()).lerp(new THREE.Vector2(Math.max(-.06,Math.min(.06,yr/Math.max(dt,1e-3)*.012)),Math.max(-.05,Math.min(.05,pr/Math.max(dt,1e-3)*.01))),Math.min(1,dt*10));
+ FPW.g.quaternion.copy(gun.quaternion).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-FPW.lag.y*(1-ads*.7),-FPW.lag.x*(1-ads*.7),0)));const gp=gun.position;FPW.g.position.set(-gp.x+(gp.x-.22)*.35,-gp.y+(gp.y+.22)*.35,-gp.z+(gp.z+.45)*.35)}
  /* fired? slide kicks back and the hands climb a little */
  const a=ammo[1];if(a&&cur===1){if(FPW.lastMag>=0&&a.mag<FPW.lastMag)FPW.rec=1;FPW.lastMag=a.mag}FPW.rec=Math.max(0,FPW.rec-dt*14);
  let rw=FPV(-.1,-.33,.12),lw=FPV(.1,-.33,.12);/* shoulders, a little below and behind the eyes (camera space; +x = right of screen?) */
@@ -11961,7 +11969,13 @@ function qtMove(){const u=qtUI();const x=12+Math.random()*76,y=18+Math.random()*
 function qtCanStart(b){return whOn()||true}
 function qtStart(b){if(QT.on||!b||b.dead)return false;QT.on=true;QT.b=b;b.qte=1;QT.ph='push';QT.t=0;QT.prog=0;QT.n=0;P.qte=1;
  const d=QV(b.x-P.x,0,b.z-P.z);if(d.lengthSq()<1e-4)d.set(-Math.sin(P.yaw),0,-Math.cos(P.yaw));d.normalize();QT.d=d;QT.sR=QV().crossVectors(d,QV(0,1,0)).normalize();
- const gy=(()=>{try{return groundAt(P.x,P.z,(P.y||0)+.4,.3)}catch(e){return 0}})();QT.C=QV((P.x+b.x)/2,gy,(P.z+b.z)/2);
+ const gy=(()=>{try{return groundAt(P.x,P.z,(P.y||0)+.4,.3)}catch(e){return 0}})();const C0=QV((P.x+b.x)/2,gy,(P.z+b.z)/2);
+ /* room to fall: find a direction where both bodies fit on open floor, or don't start */
+ let ok=false;for(let k=0;k<8&&!ok;k++){const dd=d.clone().applyAxisAngle(QV(0,1,0),k*Math.PI/4*(k%2?1:-1)*Math.ceil(k/2)/ (k?Math.ceil(k/2):1));const ss=QV().crossVectors(dd,QV(0,1,0)).normalize();let free=true;
+  for(const a of[-1.25,-.7,0,.7,1.1])for(const b2 of[-.55,0,.55]){const x=C0.x+dd.x*a+ss.x*b2,z=C0.z+dd.z*a+ss.z*b2;try{if(blocked(x,z,gy,gy+1.2,.15)||Math.abs(groundAt(x,z,gy+.4,.15)-gy)>.25){free=false}}catch(e){}}
+  if(free){ok=true;d.copy(dd);QT.sR=ss}}
+ if(!ok){QT.on=false;QT.b=null;b.qte=0;P.qte=0;return false}
+ QT.d=d;QT.C=C0;
  QT.cur0=cur;cur=2;rel=0;ads=0;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
  if(!QT.kn&&SOL.knifeMake){QT.kn=SOL.knifeMake();QT.kn.traverse(o=>{if(o.isMesh)o.castShadow=true})}
  try{snd(120,.35,'sawtooth',.2)}catch(e){}return true}
@@ -12005,7 +12019,7 @@ function qtFPHands(){try{if(!FPW.s||!FPW.g.visible)return null;const s=FPW.s,R_=
 {const _fu=fpUpdate;fpUpdate=function(dt){if(!QT.on)return _fu(dt);if(!FPW.g)return;const show=QT.ph==='fight'||QT.ph==='win'||(QT.ph==='flip'&&QT.t>.4);FPW.g.visible=show;try{GM.forEach(m=>m.visible=false)}catch(e){}if(!show)return;
  FPW.g.position.set(-gun.position.x,-gun.position.y,-gun.position.z);gun.rotation.set(0,0,0);FPW.pis.visible=false;FPW.kn.visible=true;
  const k=QT.ph==='win'?Math.min(1,QT.t/.15):QT.prog,sh=QT.ph==='fight'?(Math.random()-.5)*(.006+.012*QT.shake):0;
- const grip=FPV(sh,-.06+sh,-.42-.2*k),kf=FPV(0,-.15,-1).normalize(),ku=FPV(0,1,0);
+ const grip=FPV(sh,-.1+sh,-.4-.18*k),kf=FPV(0,.45,-1).normalize(),ku=FPV(1,0,0);
  FPW.kn.position.copy(grip);const m=new THREE.Matrix4(),x=new THREE.Vector3().crossVectors(ku,kf).normalize(),y=new THREE.Vector3().crossVectors(kf,x).normalize();m.makeBasis(x,y,kf.clone());FPW.kn.quaternion.setFromRotationMatrix(m);
  const R_=fpHandQ('R',kf,ku,1),L_=fpHandQ('L',kf,ku,1);fpArm('R',FPV(.15,-.29,.03),grip.clone().sub(R_.off),R_.q,FPV(.5,-.6,.2));fpArm('L',FPV(-.15,-.29,.03),grip.clone().add(FPV(-.01,.0,.06)).sub(L_.off),L_.q,FPV(-.5,-.6,.2));FPW.s.mesh.updateMatrixWorld(true)}}
 /* start: a knife swing at arm's length, 1 in 6 */
@@ -12027,9 +12041,9 @@ function qtFPHands(){try{if(!FPW.s||!FPW.g.visible)return null;const s=FPW.s,R_=
    - bots take cover when they are hit or someone is aiming at them, then come back out
    - warehouse: at most 6 per side (you + 5 on your side), no weapons dropped, pistol and knife icons, easy-to-see ammo cans,
      the enemy's pistol falls out of his hands in the knife struggle, and no weapon swap during it */
-const MOV={};
+const MOV={},P_=P;
 /* ---- 1) body turning + stepping, gait and crouch (applied to the pose points before the soldier is posed) ---- */
-{const _sd=solDrive;solDrive=function(r,P){const b=r.bot;if(!b||b.dead||!P||!P[0]||(typeof QT!=='undefined'&&QT.on&&QT.b===b))return _sd(r,P);
+{const _sd=solDrive;solDrive=function(r,P){let b=r.bot;if(!b&&typeof PB!=='undefined'&&r===PB&&P&&P[0]){/* your own body (your shadow, and what others see) walks the same way */b=r.pbProxy||(r.pbProxy={g:PB.g,dead:false});b.x=P_.x;b.z=P_.z;b.cr=P_.crouch||0;b.dead=!P_.alive}if(!b||b.dead||!P||!P[0]||(typeof QT!=='undefined'&&QT.on&&QT.b===b))return _sd(r,P);
  try{const now=performance.now(),dt=Math.min(.05,(now-(b.mvT||now))/1000);b.mvT=now;
   /* how fast is he turning and moving? */
   const yaw=b.g.rotation.y,ty=b.tYaw!=null?b.tYaw:yaw;const turn=b.turnRate||0;const sp=Math.hypot((b.x-(b.px0??b.x)),(b.z-(b.pz0??b.z)))/Math.max(dt,1e-3);b.px0=b.x;b.pz0=b.z;b.spS=(b.spS||0)+(Math.min(7,sp)-(b.spS||0))*Math.min(1,dt*6);

@@ -4,9 +4,9 @@
    - bots take cover when they are hit or someone is aiming at them, then come back out
    - warehouse: at most 6 per side (you + 5 on your side), no weapons dropped, pistol and knife icons, easy-to-see ammo cans,
      the enemy's pistol falls out of his hands in the knife struggle, and no weapon swap during it */
-const MOV={};
+const MOV={},P_=P;
 /* ---- 1) body turning + stepping, gait and crouch (applied to the pose points before the soldier is posed) ---- */
-{const _sd=solDrive;solDrive=function(r,P){const b=r.bot;if(!b||b.dead||!P||!P[0]||(typeof QT!=='undefined'&&QT.on&&QT.b===b))return _sd(r,P);
+{const _sd=solDrive;solDrive=function(r,P){let b=r.bot;if(!b&&typeof PB!=='undefined'&&r===PB&&P&&P[0]){/* your own body (your shadow, and what others see) walks the same way */b=r.pbProxy||(r.pbProxy={g:PB.g,dead:false});b.x=P_.x;b.z=P_.z;b.cr=P_.crouch||0;b.dead=!P_.alive}if(!b||b.dead||!P||!P[0]||(typeof QT!=='undefined'&&QT.on&&QT.b===b))return _sd(r,P);
  try{const now=performance.now(),dt=Math.min(.05,(now-(b.mvT||now))/1000);b.mvT=now;
   /* how fast is he turning and moving? */
   const yaw=b.g.rotation.y,ty=b.tYaw!=null?b.tYaw:yaw;const turn=b.turnRate||0;const sp=Math.hypot((b.x-(b.px0??b.x)),(b.z-(b.pz0??b.z)))/Math.max(dt,1e-3);b.px0=b.x;b.pz0=b.z;b.spS=(b.spS||0)+(Math.min(7,sp)-(b.spS||0))*Math.min(1,dt*6);
