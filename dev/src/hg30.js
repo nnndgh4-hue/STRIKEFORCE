@@ -34,7 +34,7 @@ function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2
  }catch(e){}}}
 /* every few seconds: grow pools, dry the old blood, drip trails and bloody footprints */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||!HGM.dec)return;HGM.gT=(HGM.gT||0)-dt;if(HGM.gT>0)return;const st=.5-HGM.gT;HGM.gT=.5;const ck=HGM.clock||0;
-  if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));p.m.scale.setScalar(f)}
+  if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));if(typeof hgDecalGrow==='function')hgDecalGrow(p.m,f);else p.m.scale.setScalar(f)}
   HGM.gA=(HGM.gA||0)+st;if(HGM.gA>=4){HGM.gA=0;for(const o of HGM.dec){if(o.born==null)continue;const a=ck-o.born,s=a<20?0:a<110?1:2;if(s!==o.st){o.st=s;o.m.material=hgGoreMat(o.kind,o.v,s,o.dbl)}}}
   /* trails */
   const trail=(e,hurt,isP)=>{const lx=e.gLx,lz=e.gLz;e.gLx=e.x;e.gLz=e.z;if(lx==null)return;const mv=Math.hypot(e.x-lx,e.z-lz);if(mv<.35)return;

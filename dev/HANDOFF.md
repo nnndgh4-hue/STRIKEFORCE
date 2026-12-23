@@ -105,3 +105,10 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - Flying drops are glossy, stretched along their velocity, and 40% leave a directional splat where they land (`hgPtcUpd` wrapper). Pools on natural slopes stretch downhill (`hgAlignDown`), never on steps, rocks or the dais. Small red mist on hits. Wounds are wet (`hgWoundMat` wrapper).
 - Screen blood: `hgScreenBlood(dmg)` on every hit you take (hgHitP wrapper); drops run down and fade on an overlay canvas (z-index 37).
 - Pictures: t/blood_shots.js. Check: t/sb.js.
+
+
+## Blood that follows surfaces (11.47), hg55.js
+- Medium/High: every ground splat (`hgGoreAdd` wrapper, not footprints) is rebuilt as a terrain-following grid (`hgGroundPatch`) plus projected pieces (bundled three.js r128 DecalGeometry, MIT) on low objects under it: Cornucopia stone steps (`HGM.corn`, metal parts excluded), rocks, crates, huts (`hgDecalRecv`: rays straight down, receivers 5 cm to 1.3 m above the ground).
+- Faces that drop away (step risers, rock sides) get their UVs unfolded so the splat continues over the edge. Growing pools rebuild in steps (`hgDecalGrow`, called from the hg30 pool growth).
+- Wall splats (hg32 `hgWallPatch`) use a finer 8x8 surface grid on Medium/High.
+- Pictures: t/wrap_shots.js. Known look: where a big pool covers a riser it reads as a fairly plain red face.

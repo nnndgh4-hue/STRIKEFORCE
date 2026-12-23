@@ -16,12 +16,12 @@ function hgWallPatch(ox,oy,oz,dx,dy,dz,far,half,kind,flow){
  const n=hgHitNormal(hit,new THREE.Vector3());if(n.dot(dir)>0)n.negate();if(Math.abs(n.y)>.72)return false;
  const t1=new THREE.Vector3(0,1,0).cross(n);if(t1.lengthSq()<.01)return false;t1.normalize();const t2=new THREE.Vector3().crossVectors(n,t1).normalize();
  let U=t1,V=t2;if(flow){U=t2.clone().negate();V=t1}else{const a=Math.random()*6.283,c=Math.cos(a),s=Math.sin(a);U=t1.clone().multiplyScalar(c).addScaledVector(t2,s);V=t2.clone().multiplyScalar(c).addScaledVector(t1,-s)}
- const N=4,pos=[],uv=[],idx=[],p=hit.point,rn=new THREE.Vector3(),pt=new THREE.Vector3(),od=new THREE.Vector3().copy(n).negate();let miss=0;
+ const N=hgWorldOn()?7:4,pos=[],uv=[],idx=[],p=hit.point,rn=new THREE.Vector3(),pt=new THREE.Vector3(),od=new THREE.Vector3().copy(n).negate();let miss=0;
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*2*half,b=(j/N-.5)*2*half;pt.copy(p).addScaledVector(U,a).addScaledVector(V,b);
   hgRC.set(new THREE.Vector3().copy(pt).addScaledVector(n,.5),od);hgRC.far=1.0;const hh=hgRC.intersectObject(hit.object,false)[0];
   if(hh&&hh.face){hgHitNormal(hh,rn);if(rn.dot(od)>0)rn.negate();pt.copy(hh.point).addScaledVector(rn,.014)}else{miss++;pt.addScaledVector(n,.014)}
   pos.push(pt.x,pt.y,pt.z);uv.push(i/N,j/N)}
- if(miss>9)return false;
+ if(miss>(N+1)*(N+1)*.36)return false;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;idx.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
  if(HGM.dec.length>HGDMAX){const o=HGM.dec.shift();sc.remove(o.m)}
