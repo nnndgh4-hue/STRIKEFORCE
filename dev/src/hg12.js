@@ -37,7 +37,7 @@ function hgHostMsg(m){const f=m.f,pup=()=>HGM.bots.find(b=>b.human===f);
  if(m.a==='sup'){const b=HGM.bots.find(x=>x.slot===(m.bi|0)),tx=b?b.x:P.x,tz=b?b.z:P.z,a=Math.random()*6.283,r=12+Math.random()*14;hgDrop(tx+Math.cos(a)*r,tz+Math.sin(a)*r,[['medkit',1],['water',2],['bread',2],[['sword','axe','spear','bow','hammer','shield'][(Math.random()*6)|0],1]],false);toast('A SPECTATOR SENT A SUPPLY PARACHUTE');return}
  if(m.a==='left'){const b=pup();if(b){hgPuppetDie(b);hgChatLog('',b.name+' LEFT THE GAMES',1)}return}
  const b=pup();if(!b)return;
- if(m.a==='p'&&Array.isArray(m.d)){const d=m.d.slice(0,11);if(d.length<8||d.some((v,i)=>(i<7&&typeof v!=='number')))return;b.pd=d;b.hp=d[4];b.vis=Math.max(.3,Math.min(1.5,+m.v||1));b.nz=Math.max(0,Math.min(40,+m.nz||0));b.av=+m.av?1:0;if(d[7]&&!b.dead)hgPuppetDie(b);return}
+ if(m.a==='p'&&Array.isArray(m.d)){const d=m.d.slice(0,12);if(d.length<8||d.some((v,i)=>(i<7&&typeof v!=='number')))return;b.pd=d;b.hp=d[4];b.vis=Math.max(.3,Math.min(1.5,+m.v||1));b.nz=Math.max(0,Math.min(40,+m.nz||0));b.av=+m.av?1:0;if(d[7]&&!b.dead)hgPuppetDie(b);return}
  if(b.dead)return;
  if(m.a==='hit'){const tb=m.s===HGM.me?null:HGM.bots.find(x=>x.slot===m.s),d=Math.max(0,Math.min(200,+m.d||0));if(Math.hypot((tb?tb.x:P.x)-b.x,(tb?tb.z:P.z)-b.z)>14)return;
   if(m.s===HGM.me){hgHitP(d,b.x,b.z,P.y+(m.z==='head'?1.7:m.z==='legs'?.4:1.1),'KILLED BY '+b.name+' (DISTRICT '+b.dist+')');return}

@@ -3,6 +3,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.51</i> Sliding: other players now see you lie back and slide with one leg out, in every mode including Hunger Games (needs the server redeployed on Render for online).</li>'
 +'<li><i>11.50</i> Casings: fired guns now eject brass (red shells for shotguns) that bounces and rests on the floor for a short while; a modest amount only.</li>'
 +'<li><i>11.49</i> Reloads: the magazine now really comes out and falls, a new one goes in; pistols, rifles, SMGs, revolvers, pump and double-barrel shotguns and snipers each reload their own way.</li>'
 +'<li><i>11.0</i> Christmas homepage for all of December: red and green glow, candy-cane stripes, twinkling lights, snow and a MERRY CHRISTMAS tag. It switches off by itself on 1 January</li>'
