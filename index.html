@@ -8281,6 +8281,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.53</i> METRO is now the MANSION: an abandoned two-floor house with a grand hall, staircase and gallery, drawing room, library, music room, dining room, kitchen, study, bedrooms and a bedroom whose floor has fallen through, all furnished with detailed models (sofas, armchairs, bookshelves full of books, a grand piano, fireplace, beds, wardrobes). Outside: an overgrown garden with long uncut grass, real trees and wild hedges, a dry fountain, a rusted car, a gazebo, a shed and a smashed greenhouse. On the MANSION, NEON, FROSTPOINT and OUTPOST maps the speed, jump and heal pads are gone: find bandages (+25), painkillers (+40) and med packs (+80) lying around instead, and the ammo crates are now ammo packs on the floor that give you full ammo (walk over them or press F). These four maps also get the body-cam look (not on Low)</li>'
 +'<li><i>11.52</i> Sniper scopes: round lens with mil-dot reticle and no gun or hands on screen while aiming; both hands are now the same gloved hand wrapped around the gun (old extra blocky hands hidden); dust where bullets hit, muzzle smoke; Hunger Games blood is back to its own original.</li>'
 +'<li><i>11.51</i> Sliding: other players now see you lie back and slide with one leg out, in every mode including Hunger Games (needs the server redeployed on Render for online).</li>'
 +'<li><i>11.50</i> Casings: fired guns now eject brass (red shells for shotguns) that bounces and rests on the floor for a short while; a modest amount only.</li>'
@@ -10757,6 +10758,295 @@ function csUpd(dt){if(!CSX.im)return;let ch=false;for(let k=0;k<CSX.cap;k++){con
 const SLH={}; // Hunger Games joint rig: lean back, legs forward
 function hgSlApply(b,k){if(!b.body||!b.lL)return;const m=k;b.body.position.y=.92-.55*m+(b.body.position.y-.92)*(1-m);b.body.rotation.x=-.95*m+b.body.rotation.x*(1-m);b.lL.rotation.x=-1.35*m+b.lL.rotation.x*(1-m);b.lR.rotation.x=-.55*m+b.lR.rotation.x*(1-m);if(b.lL.K)b.lL.K.rotation.x=.05*m;if(b.lR.K)b.lR.K.rotation.x=1.3*m;if(b.aL){b.aL.rotation.x=-.35*m+b.aL.rotation.x*(1-m);if(b.aL.E)b.aL.E.rotation.x=-.5*m}if(b.aR){b.aR.rotation.x=-.35*m+b.aR.rotation.x*(1-m);if(b.aR.E)b.aR.E.rotation.x=-.5*m}}
 {const _v=hgViewBot;hgViewBot=function(b,dt,dd){_v.apply(this,arguments);try{const d=dd||(HGM.vs&&HGM.vs.b&&HGM.vs.b[b.slot]);b.slk=(b.slk||0)+(((d&&d[11])&&!b.dead?1:0)-(b.slk||0))*Math.min(1,dt*10);if(b.slk>.02&&!b.dead)hgSlApply(b,b.slk)}catch(e){}}}
+
+/* ===== CHAT B · MAPS: hg60 = the ABANDONED MANSION (replaces METRO; the key stays 'metro' so modes and missions that use metro get the mansion) =====
+   built with the same box helpers as the other maps, so every box you see is also its collision and what bullets hit.
+   furniture is made of several boxes (seat, back, arms, legs...) so collision hugs it, you can shoot over a couch and through gaps */
+/* ---------- textures for old houses: floorboards, wallpaper, plaster, brick, carpet, slate, lawn, hedge, bark, gravel ---------- */
+{const T=(kind,draw,us)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');let s=kind.length*977+13;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};draw(g,r);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;MZPT[kind]=t;MZUS[kind]=us};
+ const speck=(g,r,n,a,dark)=>{for(let i=0;i<n;i++){g.fillStyle=`rgba(${dark?0:255},${dark?0:255},${dark?0:255},${r()*a})`;g.fillRect(r()*256,r()*256,1+r()*3,1+r()*3)}};
+ T('boards',(g,r)=>{for(let y=0;y<256;y+=32){const v=150+r()*40;g.fillStyle=`rgb(${v},${v*.82|0},${v*.6|0})`;g.fillRect(0,y,256,32);for(let k=0;k<40;k++){g.strokeStyle=`rgba(60,35,15,${.05+r()*.12})`;g.beginPath();const yy=y+r()*32;g.moveTo(0,yy);g.bezierCurveTo(80,yy+r()*4-2,170,yy+r()*4-2,256,yy+r()*4-2);g.stroke()}
+   g.fillStyle='rgba(30,18,8,.7)';g.fillRect(0,y,256,2);const cut=r()*256;g.fillRect(cut,y,2,32);g.fillStyle='rgba(40,25,10,.5)';g.fillRect(cut-8,y+14,2,2);g.fillRect(cut+8,y+14,2,2)}speck(g,r,500,.18,1);
+   for(let i=0;i<6;i++){const x=r()*256,y=r()*256,R=20+r()*50,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(40,30,20,.28)');gr.addColorStop(1,'rgba(40,30,20,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}},.45);
+ T('paper',(g,r)=>{g.fillStyle='#8e8a72';g.fillRect(0,0,256,256);for(let x=0;x<256;x+=32){g.fillStyle='rgba(120,60,50,.22)';g.fillRect(x+14,0,4,256);for(let y=0;y<256;y+=40){g.fillStyle='rgba(90,40,40,.28)';g.beginPath();g.ellipse(x+16,y+20,6,9,0,0,6.283);g.fill()}}
+   for(let i=0;i<9;i++){const x=r()*256,y=r()*200,w=20+r()*60,h=30+r()*90;g.fillStyle='rgba(185,175,150,.9)';g.beginPath();g.moveTo(x,y);for(let k=0;k<9;k++)g.lineTo(x+r()*w,y+r()*h);g.closePath();g.fill()}
+   for(let i=0;i<14;i++){const x=r()*256,h=40+r()*200,gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(70,55,30,.25)');gr.addColorStop(1,'rgba(70,55,30,0)');g.fillStyle=gr;g.fillRect(x,0,3+r()*8,h)}speck(g,r,900,.15,1)},.5);
+ T('plaster',(g,r)=>{g.fillStyle='#b9b2a2';g.fillRect(0,0,256,256);for(let i=0;i<30;i++){const x=r()*256,y=r()*256,R=10+r()*60,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(${r()<.5?90:150},${r()<.5?80:140},70,.25)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}
+   g.strokeStyle='rgba(60,50,40,.35)';for(let i=0;i<7;i++){let x=r()*256,y=r()*256;g.beginPath();g.moveTo(x,y);for(let k=0;k<8;k++){x+=r()*24-12;y+=r()*24-6;g.lineTo(x,y)}g.stroke()}speck(g,r,1200,.12,1)},.4);
+ T('brick',(g,r)=>{g.fillStyle='#6d6258';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=16)for(let x=(y/16)%2?-16:0;x<256;x+=32){const v=95+r()*45;g.fillStyle=`rgb(${v+20|0},${v*.62|0},${v*.48|0})`;g.fillRect(x+1,y+1,30,14);if(r()<.15){g.fillStyle='rgba(30,30,25,.35)';g.fillRect(x+1,y+1,30,14)}}speck(g,r,800,.2,1)},.5);
+ T('carpet',(g,r)=>{g.fillStyle='#5a1c1c';g.fillRect(0,0,256,256);g.strokeStyle='rgba(200,160,80,.35)';g.lineWidth=3;g.strokeRect(12,12,232,232);g.strokeRect(24,24,208,208);for(let i=0;i<8;i++){g.beginPath();g.arc(128,128,20+i*12,0,6.283);g.stroke()}speck(g,r,3000,.12,1);
+   for(let i=0;i<8;i++){const x=r()*256,y=r()*256,R=15+r()*40,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(20,10,5,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}},.33);
+ T('slate',(g,r)=>{g.fillStyle='#3c4046';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=20)for(let x=(y/20)%2?-14:0;x<256;x+=28){const v=50+r()*30;g.fillStyle=`rgb(${v},${v+4},${v+10})`;g.fillRect(x+1,y+1,26,18)}speck(g,r,600,.2,0)},.5);
+ T('lawn',(g,r)=>{g.fillStyle='#4f5a2a';g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){const v=r();g.strokeStyle=v<.4?'rgba(110,120,50,.6)':v<.7?'rgba(60,72,28,.6)':'rgba(140,130,70,.5)';const x=r()*256,y=r()*256;g.beginPath();g.moveTo(x,y);g.lineTo(x+r()*4-2,y-3-r()*6);g.stroke()}
+   for(let i=0;i<10;i++){const x=r()*256,y=r()*256,R=20+r()*40,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(110,90,50,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}},.22);
+ T('hedge',(g,r)=>{g.fillStyle='#253318';g.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const v=r();g.fillStyle=v<.5?'rgba(60,85,35,.8)':v<.8?'rgba(35,50,22,.9)':'rgba(95,110,55,.7)';g.beginPath();g.ellipse(r()*256,r()*256,2+r()*4,1+r()*2,r()*3,0,6.283);g.fill()}},.5);
+ T('bark',(g,r)=>{g.fillStyle='#4a3d30';g.fillRect(0,0,256,256);for(let i=0;i<90;i++){g.strokeStyle=`rgba(${r()<.5?20:110},${r()<.5?15:95},10,.5)`;g.lineWidth=1+r()*3;const x=r()*256;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+r()*10-5,90,x+r()*10-5,170,x+r()*10-5,256);g.stroke()}},.6);
+ T('gravel',(g,r)=>{g.fillStyle='#7d776c';g.fillRect(0,0,256,256);for(let i=0;i<4000;i++){const v=80+r()*90;g.fillStyle=`rgb(${v},${v-4},${v-12})`;g.beginPath();g.arc(r()*256,r()*256,.8+r()*2,0,6.283);g.fill()}for(let i=0;i<300;i++){g.fillStyle='rgba(70,90,40,.6)';g.fillRect(r()*256,r()*256,1,3+r()*4)}},.3);
+ T('fabric',(g,r)=>{g.fillStyle='#d6d0c6';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=2){g.fillStyle=`rgba(0,0,0,${.04+r()*.05})`;g.fillRect(0,y,256,1)}for(let x=0;x<256;x+=2){g.fillStyle=`rgba(255,255,255,${.03+r()*.05})`;g.fillRect(x,0,1,256)}
+   for(let i=0;i<14;i++){const x=r()*256,y=r()*256,R=10+r()*45,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(60,45,30,.25)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}speck(g,r,900,.08,1)},1.4);
+ T('rust',(g,r)=>{g.fillStyle='#b8b0a8';g.fillRect(0,0,256,256);for(let i=0;i<60;i++){const x=r()*256,y=r()*256,R=8+r()*50,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(${120+r()*60|0},${50+r()*30|0},20,.55)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)}
+   for(let i=0;i<20;i++){const x=r()*256,h=20+r()*120,gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(90,40,15,.4)');gr.addColorStop(1,'rgba(90,40,15,0)');g.fillStyle=gr;g.fillRect(x,r()*120,2+r()*5,h)}speck(g,r,2500,.25,1)},.5);
+ T('dwood',(g,r)=>{g.fillStyle='#4b3424';g.fillRect(0,0,256,256);for(let k=0;k<120;k++){g.strokeStyle=`rgba(${r()<.5?20:90},${r()<.5?12:60},6,${.2+r()*.3})`;g.beginPath();const y=r()*256;g.moveTo(0,y);g.bezierCurveTo(90,y+r()*6-3,170,y+r()*6-3,256,y+r()*6-3);g.stroke()}speck(g,r,500,.2,0)},.6);
+}
+/* ---------- small helpers for the mansion ---------- */
+/* a wall along x (axis 'x', at z) or along z (axis 'z', at x) with holes: [centre, width, sill, top] (doors: sill 0) */
+function mnWall(ax,at,a0,a1,y0,y1,mat,holes,t){t=t||.28;const H=(holes||[]).map(h=>[h[0]-h[1]/2,h[0]+h[1]/2,h[2]||0,h[3]==null?2.5:h[3]]).sort((p,q)=>p[0]-q[0]);let c=a0;
+ const put=(u0,u1,lo,hi)=>{if(u1-u0<.04||hi-lo<.04)return;if(ax==='x')B(u0,at-t/2,u1,at+t/2,y0+lo,y0+hi,mat,{cat:'w'});else B(at-t/2,u0,at+t/2,u1,y0+lo,y0+hi,mat,{cat:'w'})};
+ for(const h of H){put(c,h[0],0,y1-y0);if(h[2]>0)put(h[0],h[1],0,h[2]);put(h[0],h[1],h[3],y1-y0);c=h[1]}put(c,a1,0,y1-y0)}
+/* a doorway: a dark wooden frame around the hole (looks only) */
+function mnFrame(ax,at,c,w,y0,top,t){t=(t||.28)/2+.04;const m='dwood';if(ax==='x'){Bn(c-w/2-.12,at-t,c-w/2,at+t,y0,y0+top,m);Bn(c+w/2,at-t,c+w/2+.12,at+t,y0,y0+top,m);Bn(c-w/2-.12,at-t,c+w/2+.12,at+t,y0+top,y0+top+.14,m)}
+ else{Bn(at-t,c-w/2-.12,at+t,c-w/2,y0,y0+top,m);Bn(at-t,c+w/2,at+t,c+w/2+.12,y0,y0+top,m);Bn(at-t,c-w/2-.12,at+t,c+w/2+.12,y0+top,y0+top+.14,m)}}
+/* a window: frame, sill, and either broken glass edges or planks nailed across */
+function mnWin(ax,at,c,w,y0,sill,top,boarded,out){const t=.2,m='dwood';const f=(x0,x1,ya,yb,dz0,dz1)=>{if(ax==='x')Bn(x0,at+dz0,x1,at+dz1,ya,yb,m);else Bn(at+dz0,x0,at+dz1,x1,ya,yb,m)};
+ f(c-w/2-.1,c+w/2+.1,y0+sill-.08,y0+sill,-t,t);f(c-w/2-.1,c-w/2,y0+sill,y0+top,-t*.7,t*.7);f(c+w/2,c+w/2+.1,y0+sill,y0+top,-t*.7,t*.7);f(c-w/2-.1,c+w/2+.1,y0+top,y0+top+.1,-t*.7,t*.7);f(c-.03,c+.03,y0+sill,y0+top,-.04,.04);
+ if(boarded){/* planks: they block bullets and players, like real nailed boards, with gaps you can see and shoot through */const n=3,hh=(top-sill)/(n*2);for(let i=0;i<n;i++){const ya=y0+sill+hh*(i*2+.5),yb=ya+hh*1.1;if(ax==='x')B(c-w/2-.1,at+(out||1)*.18-.03,c+w/2+.1,at+(out||1)*.18+.03,ya,yb,'dwood',{cat:'c'});else B(at+(out||1)*.18-.03,c-w/2-.1,at+(out||1)*.18+.03,c+w/2+.1,ya,yb,'dwood',{cat:'c'})}}
+ else{/* jagged glass left in the corners */const gl='#9fb8c0';if(ax==='x'){Bg(c-w/2,at-.01,c-w/2+.22,at+.01,y0+sill,y0+top-.3,gl);Bg(c+w/2-.3,at-.01,c+w/2,at+.01,y0+top-.5,y0+top,gl)}else{Bg(at-.01,c-w/2,at+.01,c-w/2+.22,y0+sill,y0+top-.3,gl);Bg(at-.01,c+w/2-.3,at+.01,c+w/2,y0+top-.5,y0+top,gl)}}}
+/* furniture: every piece is a few boxes, so it collides and stops bullets exactly where it is solid. r: 0 faces +z, 1 faces -z, 2 faces +x, 3 faces -x */
+function mnRot(x,z,r,dx0,dz0,dx1,dz1){const R=(dx,dz)=>r===0?[dx,dz]:r===1?[-dx,-dz]:r===2?[dz,-dx]:[-dz,dx];const a=R(dx0,dz0),b=R(dx1,dz1);return[x+Math.min(a[0],b[0]),z+Math.min(a[1],b[1]),x+Math.max(a[0],b[0]),z+Math.max(a[1],b[1])]}
+function mnP(x,z,r,dx0,dz0,dx1,dz1,y0,y1,mat,nc){const q=mnRot(x,z,r,dx0,dz0,dx1,dz1);(nc?Bn:B)(q[0],q[1],q[2],q[3],y0,y1,mat,{cat:'c'})}
+function mnCouch(x,z,r,y,col){mnM('couch',x,z,{r,y,c:col||'#5b4a3c'})}
+function mnArm(x,z,r,y,col){mnM('arm',x,z,{r,y,c:col||'#6b3d2e'})}
+function mnTable(x,z,r,w,d,h,y,mat){mnM('table',x,z,{r,y,s:[w,h||.76,d]})}
+function mnChair(x,z,r,y,fallen){mnM('chair',x,z,{r,y,lie:fallen?'side':0})}
+function mnShelf(x,z,r,w,y,books){mnM('shelf',x,z,{r,y,s:[w,1,1]})}
+function mnBed(x,z,r,y){mnM('bed',x,z,{r,y})}
+function mnWard(x,z,r,y,fallen){mnM('ward',x,z,{r,y,lie:fallen?'back':0})}
+function mnPiano(x,z,r){mnM('piano',x,z,{r})}
+function mnFire(x,z,r){mnM('fire',x,z,{r})}
+function mnRug(x0,z0,x1,z1,y){Bn(x0,z0,x1,z1,(y||0)+.012,(y||0)+.03,['#7a2a24','carpet'])}
+function mnPic(ax,at,c,y,w,h,side){const d=side*.17;const col=['#3d3226','#2a3326','#4a3a28'][(Math.random()*3)|0];if(ax==='x'){Bn(c-w/2,at+d-.03,c+w/2,at+d+.03,y,y+h,'dwood');Bn(c-w/2+.07,at+d+side*.03-.01,c+w/2-.07,at+d+side*.03+.01,y+.07,y+h-.07,col)}else{Bn(at+d-.03,c-w/2,at+d+.03,c+w/2,y,y+h,'dwood');Bn(at+d+side*.03-.01,c-w/2+.07,at+d+side*.03+.01,c+w/2-.07,y+.07,y+h-.07,col)}}
+/* litter you walk over: papers, broken boards, plaster chunks */
+function mnLitter(x0,z0,x1,z1,y,n){y=y||0;for(let i=0;i<n;i++){const x=x0+Math.random()*(x1-x0),z=z0+Math.random()*(z1-z0),k=Math.random();
+ if(k<.4){const w=.15+Math.random()*.2;Bn(x,z,x+w,z+w*1.3,y+.005,y+.012,'#cfc8b4')}else if(k<.7){const l=.5+Math.random()*1.2;if(Math.random()<.5)Bn(x,z,x+l,z+.1,y,y+.04,'dwood');else Bn(x,z,x+.1,z+l,y,y+.04,'dwood')}else{const s=.08+Math.random()*.18;Bn(x,z,x+s,z+s*.8,y,y+s*.5,'plaster')}}}
+/* a heap of rubble from a broken ceiling: low enough to step over at the edges, a real obstacle in the middle */
+function mnRubble(x,z,r,y){y=y||0;B(x-r*.5,z-r*.4,x+r*.5,z+r*.4,y,y+.35,['#8e877a','plaster'],{cat:'c'});Bn(x-r,z-r*.7,x+r,z+r*.7,y,y+.1,['#8e877a','plaster']);for(let i=0;i<5;i++){const a=Math.random()*6.283,d=Math.random()*r*.8;Bn(x+Math.cos(a)*d-.15,z+Math.sin(a)*d-.1,x+Math.cos(a)*d+.15,z+Math.sin(a)*d+.1,y,y+.12+Math.random()*.15,'plaster')}
+ const l=r*1.6;B(x-l/2,z-.09,x+l/2,z+.09,y+.1,y+.32,'dwood',{cat:'c'})}
+/* outdoors */
+const MNN={t:[],h:[]};
+function mnCr(x,z,y,s){s=s||1.2;mnM('crate',x,z,{y:y||0,s:[s,s,s],r:(Math.random()*4)|0})}
+function mnTree(x,z,h,r){if(!MZ.dry)MNN.t.push([x*MZ.sg,z*MZ.sz,h,r]);Cy(x,z,.28+h*.012,0,h*.55,'bark',{n:8,fl:'fbn'});for(let i=0;i<3;i++){const y=h*(.42+i*.17),rr=r*(1-i*.22);Cy(x+(Math.random()-.5),z+(Math.random()-.5),rr,y,y+h*.32,'hedge',{n:7,r1:rr*.55,nc:1,rot:Math.random()*3,fl:'fbn'})}}
+function mnHedge(x0,z0,x1,z1,h){/* overgrown: the hedge is broken into blocks of different heights with bites taken out */const ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0;let a=0;const put=(a0,a1,b0,b1,hh)=>{B(a0,b0,a1,b1,0,hh,'hedge',{cat:'c',fl:'fbn'});if(!MZ.dry){const X=mxr(a0,a1),Z=mzr(b0,b1);MNN.h.push([X[0],Z[0],X[1],Z[1],hh])}};
+ while(a<L){const s=1.2+Math.random()*2.2,e=Math.min(L,a+s);if(Math.random()>.12){const hh=h*(.75+Math.random()*.5);if(ax)put(x0+a,x0+e,z0-Math.random()*.15,z1+Math.random()*.15,hh);else put(x0-Math.random()*.15,x1+Math.random()*.15,z0+a,z0+e,hh)}a=e}}
+/* untrimmed lawn: thousands of grass blade clumps in one draw (Medium and High only; looks only, no collision) */
+function mnLawn(W,D){if(MZ.dry||S.gfx==='low')return;const n=S.gfx==='high'?11000:5500;
+ /* the Hunger Games grass clumps, grown tall and left uncut, swaying in the wind */
+ const g=hgGrassGeo(0),m=hgWindy(new THREE.MeshStandardMaterial({color:hgLin(0x6c8a3a),roughness:.85,side:THREE.DoubleSide,vertexColors:true}),'mngrass','position.y*position.y*.18','','diffuseColor.rgb*=mix(vec3(.5,.66,.34),vec3(1.1,.98,.58),vTint*vTint);'),im=new THREE.InstancedMesh(g,m,n),o=new THREE.Object3D();let c=0,tries=0;
+ while(c<n&&tries++<n*3){const x=(Math.random()*2-1)*48.5,z=(Math.random()*2-1)*48.5;if(Math.abs(x)<W+.8&&Math.abs(z)<D+.8)continue;if(Math.abs(x)<3&&z>D)continue;if(Math.abs(x)<7.3&&z>24.6&&z<37.4)continue;if(Math.abs(x)<4.6&&z>D&&z<D+3.6)continue;if(Math.abs(z)<D+3.2&&z>D&&Math.abs(x)<W)continue;
+  o.position.set(x,0,z);o.rotation.set(0,Math.random()*6.28,0);const s=1.3+Math.random()*.8;o.scale.set(s,s*(1.2+Math.random()*1.1),s);o.updateMatrix();im.setMatrixAt(c++,o.matrix)}
+ im.count=c;im.instanceMatrix.needsUpdate=true;im.receiveShadow=true;im.frustumCulled=false;sc.add(im)}
+/* ---------- the house: W = half width (wings to ±W), D = half depth. Hall in the middle (x -7..7) is two floors high with a staircase to a back gallery ---------- */
+function mnHouse(W,D){const F=3.6,R=7.2,ext='brick',inw='paper',up='plaster';
+ /* ground floor boards (looks only: the real floor is the ground) and the upper floor ceilings */
+ Bn(-W,-D,W,D,0,.025,['#b9a890','boards']);
+ /* front (+z) and back (-z) outside walls, both floors, windows on both floors */
+ const fw=[[0,2.6,0,3.1]],ww=[4.5,11,14.3,20.5].filter(x=>x<W-1.2);ww.forEach(x=>{fw.push([x,1.4,.95,2.6]);fw.push([-x,1.4,.95,2.6])});
+ mnWall('x',D,-W-.18,W+.18,0,F,ext,fw,.36);mnWall('x',D,-W-.18,W+.18,F,R+.3,ext,ww.concat(ww.map(x=>-x),[0]).map(x=>[x,1.4,.95,2.6]),.36);
+ const bw=[[0,1.8,0,2.6]];ww.forEach(x=>{bw.push([x,1.4,.95,2.6]);bw.push([-x,1.4,.95,2.6])});
+ mnWall('x',-D,-W-.18,W+.18,0,F,ext,bw,.36);mnWall('x',-D,-W-.18,W+.18,F,R+.3,ext,ww.concat(ww.map(x=>-x),[0]).map(x=>[x,1.4,.95,2.6]),.36);
+ /* window frames: some boarded up, some with the glass smashed out */
+ ww.concat(ww.map(x=>-x)).forEach((x,i)=>{mnWin('x',D,x,1.4,0,.95,2.55,i%3===1,1);mnWin('x',D,x,1.4,F,.95,2.55,i%4===2,1);mnWin('x',-D,x,1.4,0,.95,2.55,i%3===0,-1);mnWin('x',-D,x,1.4,F,.95,2.55,i%2===0,-1)});
+ mnWin('x',D,0,1.4,F,.95,2.55,0,1);mnWin('x',-D,0,1.4,F,.95,2.55,1,-1);mnFrame('x',D,0,2.6,0,3.1,.36);mnFrame('x',-D,0,1.8,0,2.6,.36);
+ /* a slab roof you cannot get through, with a pitched slate roof and chimneys on top (looks only) */
+ B(-W-.4,-D-.4,W+.4,D+.4,R+.3,R+.6,['#5a5e64','slate'],{cat:'w'});Bn(-W,-D,W,D,R+.27,R+.3,['#d8d2c6','plaster'],{fl:'ce'});
+ for(let k=0;k<5;k++){const dz=(D+.9)*(1-k*.2),y=R+.6+k*.55;Bn(-W-.6+k*.2,-dz,W+.6-k*.2,dz,y,y+.55,['#53575d','slate'])}
+ [[-W*.55,-D*.4],[W*.55,D*.4],[0,-D*.55]].forEach(c=>Bn(c[0]-.6,c[1]-.5,c[0]+.6,c[1]+.5,R+.6,R+4.2,ext));
+ /* hall floor rug, the fallen chandelier and the staircase to the gallery */
+ mnRug(-3,-2,3,12);mnRubble(-3.5,5,1.1);Cy(-3.5,5,1.1,.3,.42,'#6b5a2a',{n:12,nc:1});
+ const s=St(0,-3.1,3,0,F,3.2,['#5a3d28','dwood']);Bn(-1.75,-8.05,-1.6,-3.1,.9,1.0,'dwood');Bn(1.6,-8.05,1.75,-3.1,.9,1.0,'dwood');Bn(-1.75,-3.3,-1.55,-3.1,0,1.1,'dwood');Bn(1.55,-3.3,1.75,-3.1,0,1.1,'dwood');
+ Dk(-7,-D,7,-8.05,F,['#b9a890','boards'],.3,{np:1});Cl([s],[-7,-D,7,-8.05,F],5);
+ Rl(-7,-8.25,-1.7,-8.05,F,1,'dwood');Rl(1.7,-8.25,7,-8.05,F,1,'dwood');
+ /* gallery underside posts */
+ [[-6.6,-8.4],[6.3,-8.4]].forEach(p=>B(p[0],p[1],p[0]+.3,p[1]+.3,0,F-.3,'dwood',{cat:'p'}));
+ /* gallery and hall clutter */
+ mnArm(-5,-12,0,F);mnTable(4,-13,0,1.6,.8,.76,F);mnPic('x',-D,-4,F+1.4,1.2,1,1);mnPic('x',-D,4,F+1.4,1.2,1,1);mnLitter(-6.5,-D+.5,6.5,-8.5,F,10);
+ mnLitter(-6,-2,6,14,0,26);mnChair(5,9,2,0,1);mnTable(-5,12,1,1.1,.6,.9,0,'dwood');
+ /* the two wings, mirrored: rooms on two floors */
+ half(q=>{
+  /* outside end wall (x = W) with windows on both floors */
+  const ew=[-10,-4,4,10].filter(z=>Math.abs(z)<D-1.2);mnWall('z',W,-D-.18,D+.18,0,F,ext,ew.map(z=>[z,1.4,.95,2.6]),.36);mnWall('z',W,-D-.18,D+.18,F,R+.3,ext,ew.map(z=>[z,1.4,.95,2.6]),.36);
+  ew.forEach((z,i)=>{mnWin('z',W,z,1.4,0,.95,2.55,(i+q)%2===0,1);mnWin('z',W,z,1.4,F,.95,2.55,(i+q)%3===0,1)});
+  /* wall between the hall and this wing */
+  mnWall('z',7,-D,D,0,F,inw,[[-6,1.4,0,2.5],[8,1.8,0,2.6]],.24);mnWall('z',7,-D,D,F,R+.3,up,[[-12,1.4,0,2.5]],.24);mnFrame('z',7,-6,1.4,0,2.5,.24);mnFrame('z',7,8,1.8,0,2.6,.24);mnFrame('z',7,-12,1.4,F,2.5,.24);
+  /* ground floor rooms */
+  mnWall('x',0,7,W,0,F,inw,[[12,1.4,0,2.5],[W-4,1.4,0,2.5]],.24);mnWall('z',16,0,D,0,F,inw,[[9,1.4,0,2.5]],.24);mnWall('z',17,-D,0,0,F,inw,[[-8,1.4,0,2.5]],.24);
+  mnFrame('x',0,12,1.4,0,2.5,.24);mnFrame('x',0,W-4,1.4,0,2.5,.24);mnFrame('z',16,9,1.4,0,2.5,.24);mnFrame('z',17,-8,1.4,0,2.5,.24);
+  /* upper floor: boards over the wing (a hole where the floor fell through in one bedroom) */
+  const hole=q===0?[19,4,22.5,8]:null;
+  if(hole&&W>23){B(7,-D,W,hole[1],F-.25,F,['#b9a890','boards'],{cat:'d'});B(7,hole[3],W,D,F-.25,F,['#b9a890','boards'],{cat:'d'});B(7,hole[1],hole[0],hole[3],F-.25,F,['#b9a890','boards'],{cat:'d'});B(hole[2],hole[1],W,hole[3],F-.25,F,['#b9a890','boards'],{cat:'d'});
+   mnRubble(20.7,6,1.4);for(let i=0;i<5;i++)Bn(hole[0]+i*.75,hole[1]-.1,hole[0]+i*.75+.12,hole[3]+.1,F-.5-(i%2)*.3,F-.25-(i%2)*.3,'dwood');}
+  else B(7,-D,W,D,F-.25,F,['#b9a890','boards'],{cat:'d'});
+  mnWall('x',0,7,W,F,R+.3,up,[[12,1.4,0,2.5],[W-4.5,1.4,0,2.5]],.24);mnWall('z',17,0,D,F,R+.3,up,[[7,1.4,0,2.5]],.24);mnWall('z',17,-D,0,F,R+.3,up,[[-7,1.4,0,2.5]],.24);
+  mnFrame('x',0,12,1.4,F,2.5,.24);mnFrame('x',0,W-4.5,1.4,F,2.5,.24);mnFrame('z',17,7,1.4,F,2.5,.24);mnFrame('z',17,-7,1.4,F,2.5,.24);
+  /* ---- furniture: ground floor ---- */
+  if(q===0){/* drawing room */mnFire(15.75,4.2,3);mnRug(9,1.5,14.5,8);mnCouch(10.8,4.2,2);mnArm(13,1.6,0);mnArm(13.2,7.2,1,0,'#4d5a3a');mnTable(13.2,4.2,0,.9,1.2,.45);mnPic('x',0,10,1.6,1.2,.9,1);mnArm(9,12,0,0,'#5a4a3a');mnTable(11,13.5,0,1,1,.7);mnLitter(7.5,.5,15.5,15.5,0,14);
+   /* dining room */mnTable(21,8,2,4.2,1.4,.78);[[19.6,6.9],[21,6.9],[22.4,6.9]].forEach(p=>mnChair(p[0],p[1],0));mnChair(19.6,9.1,1);mnChair(22.4,9.4,1,0,1);mnChair(18.2,11.6,2,0,1);mnShelf(W-.4,7,3,3,0,0);mnLitter(16.5,.5,W-.5,15.5,0,12);
+   /* kitchen */for(let i=0;i<9;i++)mnM('counter',8+i*1.02,-D+.62,{r:0});for(let i=0;i<9;i++)mnM('counter',16.42,-D+1.5+i*1.02,{r:3});mnTable(11,-8,0,2,1,.8);mnChair(10,-6.8,0,0,1);mnChair(12.2,-9.2,1);
+   Cy(9,-D+.62,.32,.92,1.25,'#3a3634',{n:8});mnLitter(7.5,-D+1,16.5,-.5,0,18);mnCr(15.4,-2,0,.9);
+   /* pantry */mnShelf(W-.4,-12,3,3.2,0);mnShelf(W-.4,-6,3,3.2,0);mnCr(20,-14.4,0,1);mnCr(21.2,-14.4,0,.8);mnCr(20.4,-14.2,1,.7);mnRubble(20,-4,.9)}
+  else{/* library */mnShelf(7.5,3.5,2,6,0);mnShelf(15.6,4,3,5,0);mnShelf(11.5,15.6,1,6,0);mnTable(11.5,6,0,2,1,.76);mnArm(10,3.5,0);mnChair(13,6.6,1,0,1);mnLitter(8,1,15,15,0,22);
+   /* music room */mnPiano(21,9,1);mnRug(18,2,24,7);mnArm(19,4,0,0,'#3e4c5a');mnCouch(21.5,13.8,1,0,'#5a3f3f');mnLitter(17,1,W-1,15,0,10);
+   /* study */mnTable(12,-9,0,2.2,1.1,.78);mnChair(12,-7.8,1);mnShelf(7.5,-9,2,5,0);mnWard(16.3,-13,3);mnLitter(8,-15,16,-1,0,16);mnRubble(10,-3,.8);
+   /* storage */mnCr(20,-13.6,0,1.1);mnCr(21.3,-13.6,0,1.1);mnCr(20.6,-13.6,1.1,.9);mnCr(W-1.3,-2,0,1.2);mnWard(19.5,-3,2,0,1);mnLitter(18,-15,W-1,-1,0,12)}
+  /* ---- furniture: upper floor ---- */
+  if(q===0){mnBed(11,12,1,F);mnWard(8,3,2,F);mnChair(15,3,0,F,1);mnLitter(7.5,.5,16.5,15.5,F,14);mnPic('x',0,11,F+1.5,1,.8,1);
+   mnBed(W-2.2,12.5,1,F);mnWard(18.2,13.8,2,F,1);mnLitter(17.5,.5,W-.5,15.5,F,10);
+   /* bathroom + bedroom at the back */B(8,-D+.4,9.9,-D+.95+.8,F,F+.6,['#e2ded4','plaster'],{cat:'c'});mnShelf(15.6,-10,3,2,F,0);mnBed(12,-11,0,F);mnLitter(7.5,-15.5,16.5,-.5,F,12);
+   mnCr(20,-13,F,1);mnCr(21.4,-13,F,1);mnCouch(21,-4,1,F,'#4a4a3a');mnLitter(17.5,-15.5,W-.5,-.5,F,10)}
+  else{mnBed(11,12.5,1,F);mnBed(14.2,12.5,1,F);mnWard(8,3,2,F,1);mnLitter(7.5,.5,16.5,15.5,F,14);
+   mnTable(21,8,0,1.6,.9,.6,F);mnChair(20,6,0,F,1);mnArm(23,11,1,F);mnLitter(17.5,.5,W-.5,15.5,F,10);
+   mnShelf(7.5,-8,2,4,F);mnTable(12,-9,1,2,1,.78,F);mnLitter(7.5,-15.5,16.5,-.5,F,12);mnBed(21,-11,0,F);mnWard(W-.6,-4,3,F);mnLitter(17.5,-15.5,W-.5,-.5,F,10)}
+ })}
+/* ---------- garden: overgrown hedges, a dry broken fountain, old trees, a rusted car, gazebo, shed and a smashed greenhouse ---------- */
+function mnGarden(){const W=26,D=16;
+ /* gravel drive from the gate to the porch, around the fountain */
+ Bn(-2.6,D,2.6,49,0,.03,['#cfc8b8','gravel']);Bn(-7,25,7,37,0,.028,['#cfc8b8','gravel']);Bn(-26,D+.2,26,D+3,0,.026,['#cfc8b8','gravel']);
+ /* porch: a low step you walk up, four columns and a roof */
+ B(-4.4,D+.18,4.4,D+3.2,0,.2,['#b9b2a2','plaster'],{cat:'c'});[-3.8,-1.6,1.6,3.8].forEach(x=>Cy(x,D+2.8,.24,.2,3.6,['#d8d2c4','plaster'],{n:10}));B(-4.6,D+.2,4.6,D+3.4,3.6,3.9,['#5a5e64','slate'],{cat:'w'});
+ /* the fountain: dry basin (you can hop in), cracked middle, a fallen top bowl */
+ Cy(0,31,3.7,0,.62,['#a8a294','conc'],{n:20});Cy(0,31,3.25,.4,.63,['#3d4a30','lawn'],{n:20,nc:1});Cy(0,31,.55,0,1.9,['#a8a294','conc'],{n:10});Cy(0,31,1.5,1.9,2.15,['#a8a294','conc'],{n:16,r1:1.1});
+ B(1.4,32.2,2.6,33,.45,.75,['#a8a294','conc'],{cat:'c'});Bn(-2,29,-1.2,29.6,.45,.55,'plaster');
+ /* hedges that have grown wild: broken rows with gaps, round the front lawn and the side gardens */
+ half(q=>{mnHedge(5,20,24,21.2,1.7);mnHedge(5,46,46,47.2,2.1);mnHedge(30,-12,31.2,14,1.9);mnHedge(36,22,37.2,44,1.8);mnHedge(9,-24,27,-22.8,1.6);mnHedge(9,-40,24,-38.8,1.9);mnHedge(32,-30,43,-28.8,2);
+  /* trees */[[14,28],[22,36],[40,4],[41,-20],[18,-46],[40,40],[30,-40],[8,42]].forEach((p,i)=>mnTree(p[0]+q*1.3,p[1]-q*1.7,7+((i*7+q*3)%5),2.2+(i%3)*.5));
+  /* garden walls with stone caps (low: you can vault them) */B(30,16,44,16.5,0,1.1,['#8c8479','brick'],{cat:'c'});B(30,-16.5,44,-16,0,1.1,['#8c8479','brick'],{cat:'c'});
+  /* stone urns and benches */Cy(6,19.6,.45,0,.9,['#a8a294','conc'],{n:10,r1:.6});B(12,24,14.2,24.6,0,.45,['#8a8478','conc'],{cat:'c'});B(12,24.4,14.2,24.6,.45,.95,['#8a8478','conc'],{cat:'c'});
+  [[10,30],[28,30],[34,-6],[20,-30]].forEach(p=>mnRubble(p[0],p[1],.7))});
+ /* rusted car on the drive (body, cabin, wheels: you can shoot through the window gap) */
+ mnM('car',-6,39,{r:0});
+ /* gazebo at the back: posts and a roof, the floor is a low step */
+ const gx=18,gz=-31;B(gx-3,gz-3,gx+3,gz+3,0,.25,['#b9a890','boards'],{cat:'c'});[[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[2.7,2.7]].forEach(p=>B(gx+p[0]-.12,gz+p[1]-.12,gx+p[0]+.12,gz+p[1]+.12,.25,3,'dwood',{cat:'p'}));
+ B(gx-3.3,gz-3.3,gx+3.3,gz+3.3,3,3.2,['#4b5a40','slate'],{cat:'w'});Bn(gx-2.2,gz-2.2,gx+2.2,gz+2.2,3.2,3.9,['#4b5a40','slate']);mnChair(gx,gz,0,.25,1);mnTable(gx+1,gz+1,0,1,1,.7,.25);
+ /* garden shed: a room with a door, tools and crates */
+ Rm(-26,-36,-18,-30,3,['#6a5a46','dwood'],['#4b5a40','slate'],[['n',-22,1.6],['e',-33,1.4]],{t:.2,dh:2.3});mnCr(-24.6,-34.6,0,1);mnCr(-24.6,-34.6,1,.8);mnShelf(-19,-33,3,3,0,0);
+ /* smashed greenhouse: iron frame and a few panes left */
+ const hx0=-44,hx1=-32,hz0=-12,hz1=2;for(let x=hx0;x<=hx1;x+=3){B(x-.06,hz0-.06,x+.06,hz0+.06,0,2.8,'#2b2f2a',{cat:'p'});B(x-.06,hz1-.06,x+.06,hz1+.06,0,2.8,'#2b2f2a',{cat:'p'})}
+ B(hx0,hz0-.15,hx1,hz0+.15,0,.5,['#8c8479','brick'],{cat:'c'});B(hx0,hz1-.15,hx1,hz1+.15,0,.5,['#8c8479','brick'],{cat:'c'}); Bn(hx0,hz0,hx1,hz0+.1,2.7,2.8,'#2b2f2a');Bn(hx0,hz1-.1,hx1,hz1,2.7,2.8,'#2b2f2a');for(let i=0;i<5;i++){const x=hx0+1+i*2.3;Bg(x,hz0-.01,x+1.4,hz0+.01,.5,1.6+(i%3)*.4,'#a7c0b4');Bg(x+.5,hz1-.01,x+1.6,hz1+.01,.5,1.2+(i%2),'#a7c0b4')}
+ [[-41,-9],[-38,-5],[-35,-9],[-41,-1],[-35,-1]].forEach(p=>B(p[0]-.9,p[1]-.4,p[0]+.9,p[1]+.4,0,.8,'dwood',{cat:'c'}));mnLitter(hx0,hz0,hx1,hz1,0,10);
+ mnLawn(W,D)}
+/* ---------- MANSION (replaces METRO; key stays 'metro') ---------- */
+MD.metro={n:'MANSION',d:'An abandoned mansion: two floors of rooms, a grand hall with a staircase, a collapsed bedroom floor and an overgrown garden.',gc:'#a9ae90',gk:'lawn',
+ sky:['#3a4148','#6b747a','#a5a89c'],fog:0x8a9088,fn:34,ff:150,sun:[0xffe2bc,1.25,[-35,45,28]],hemi:[0xb8c2c8,0x3a3428,.62],
+ T:{dark:'#2c2824',rail:['#5a3d28','dwood'],step:['#5a3d28','dwood'],crate:['#9a7a4a','wood'],cover:['#8a8478','conc'],brick:['#f2e6dc','brick'],paper:['#c9c3b4','paper'],plaster:['#cbc4b6','plaster'],dwood:['#e8e0d6','dwood'],hedge:['#f0f4ea','hedge'],bark:['#efe8e0','bark'],boards:['#b9a890','boards'],slate:['#5a5e64','slate']},
+ pve(){MNN.t=[];MNN.h=[];Perim(49,49,['#8a7f72','brick'],3.2);Sky('mtn',26,80,130,14,34,['#4b5248','#566052','#3f463e'],7);mnHouse(26,16);mnGarden()},
+ crt:[[0,24],[0,-24],[-11,4],[11,-4]],zones:[[-11,8],[11,8],[-11,-8],[11,-8],[-20,8],[20,-8],[0,4],[0,-12],[-30,30],[30,-30],[0,40],[-38,-6]],bar:[[-34,22,1],[34,-22,1],[-12,-44,1],[12,44,1]],
+ fx:[[-14,26],[14,-26],[38,10],[-24,40]],
+ pvp:{hx:22,hz:17,sp:[[-19.5,-6],[19.5,6]],build(){Perim(22,17,['#8a7f72','brick'],7.9);mnHouse(21.6,16.6)}}};
+try{MAPS.metro.n=MAPS.metro_p.n='MANSION';MAPS.metro.d=MAPS.metro_p.d=MD.metro.d;MAPS.metro.gc=MAPS.metro_p.gc=MD.metro.gc;MAPS.metro.fog=MAPS.metro_p.fog=MD.metro.fog}catch(e){}
+/* the mansion has its own overgrown lawn: don't let the old tiled-floor look replace it */
+try{delete SZG.metro}catch(e){}
+/* and keep the photo concrete floor (used on the other maps) off the mansion lawn */
+{const _bm=buildMap;buildMap=function(k){const r=_bm.apply(this,arguments);try{if(mzBase(k)==='metro'&&MAPS[k]&&MAPS[k].gm)MAPS[k].gm.userData.pt=1}catch(e){}return r}}
+
+/* ===== CHAT B · MAPS: hg61 = realistic nature on the main maps (Hunger Games trees, bushes and grass) + ammo packs on the four changed maps ===== */
+const MNFOUR=['metro','neon','frost','outpost'];
+const mnIsFour=k=>MNFOUR.includes(mzBase(k||''));
+/* meshes built with a given batch flag (fbn = nature stand-ins, fbf = furniture stand-ins) */
+function mnFbMeshes(k,fl){const m=MAPS[k];if(!m||!m.o)return[];return m.o.filter(o=>o.isMesh&&o.material&&Object.keys(MZM).some(key=>key.endsWith('|'+fl)&&MZM[key]===o.material))}
+/* add meshes that arrive after the map was built: they belong to the map (hidden with it) */
+function mnAddToMap(k,list){const m=MAPS[k];if(!m)return;const on=(typeof curMap!=='undefined'&&curMap===k);list.forEach(o=>{o.visible=on;sc.add(o);m.o&&m.o.push(o)})}
+function mnDropFromMap(k,list){const m=MAPS[k];list.forEach(o=>{sc.remove(o);if(m&&m.o){const i=m.o.indexOf(o);if(i>=0)m.o.splice(i,1)}})}
+/* the real trees and overgrown bushes (from the Hunger Games pack) replace the stand-in boxes; collision stays on the trunks and hedge blocks */
+function mnNature(k){try{if(!window.HGREAL||!HGREAL.w||S.gfx==='low'||mzBase(k)!=='metro')return;const m=MAPS[k];if(!m||m.mnNat)return;m.mnNat=1;
+ const T=HGREAL.w.t,out=[],o3=new THREE.Object3D(),grp=(name,list)=>{if(!list.length||!T[name])return;const e=T[name],G=hgTreeGeo(name),M=hgTreeMats(e);
+   [[G.b,M.b],[G.l,M.l]].forEach(([g,mat])=>{if(!g)return;const im=new THREE.InstancedMesh(g,mat,list.length);list.forEach((p,i)=>{o3.position.set(p[0],p[1]||0,p[2]);o3.rotation.set(0,p[3]||0,0);o3.scale.set(p[4],p[5],p[6]);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)});
+    im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;if(mat===M.l&&M.d)im.customDepthMaterial=M.d;out.push(im)})};
+ const trees={Tree_1_A:[],Tree_3_A:[],Tree_1_B:[],Tree_4_A:[],Tree_2_A:[]},tk=Object.keys(trees);
+ MNN.t.forEach((t,i)=>{const n=tk[i%tk.length],s=t[2]/T[n].H*1.15;trees[n].push([t[0],0,t[1],(i*2.39)%6.28,s,s,s])});tk.forEach(n=>grp(n,trees[n]));
+ const bush={Bush_2_A:[],Bush_3_A:[],Bush_4_A:[]},bk=Object.keys(bush);let bi=0;
+ MNN.h.forEach(h=>{const ax=h[2]-h[0]>h[3]-h[1],L=ax?h[2]-h[0]:h[3]-h[1],th=ax?h[3]-h[1]:h[2]-h[0],n=Math.max(1,Math.round(L/.75));
+  for(let i=0;i<n;i++){const u=(i+.5)/n,name=bk[(bi++)%3],e=T[name],sy=h[4]/e.H*(.95+Math.random()*.2),sa=1.25*(L/n)/.85,sb=th/.85*1.25,x=ax?h[0]+u*(h[2]-h[0]):(h[0]+h[2])/2+(Math.random()-.5)*.2,z=ax?(h[1]+h[3])/2+(Math.random()-.5)*.2:h[1]+u*(h[3]-h[1]);
+   bush[name].push([x,-.08,z,(Math.random()<.5?0:Math.PI)+(ax?0:Math.PI/2),ax?sa:sb,sy,ax?sb:sa])}});
+ bk.forEach(n=>grp(n,bush[n]));
+ /* only swap once the leaves are really there: otherwise keep the stand-ins */
+ if(!out.length)return;mnDropFromMap(k,mnFbMeshes(k,'fbn'));mnAddToMap(k,out)}catch(e){console.error('mansion nature',e)}}
+/* wind for the borrowed tree shaders when we're not in the Hunger Games */
+{let lt=0;(function mnWind(t){requestAnimationFrame(mnWind);try{if(typeof HGM!=='undefined'&&HGM.on)return;const dt=lt?Math.min(.1,(t-lt)/1000):0;lt=t;HGWR.wind.value+=dt}catch(e){}})(0)}
+{const _bm=buildMap;buildMap=function(k){const r=_bm.apply(this,arguments);try{if(mzBase(k)==='metro'&&S.gfx!=='low'){if(window.HGREAL&&HGWR.ok)mnNature(k);else hgRealLoad(()=>{const go=()=>{if(HGWR.ok)mnNature(k);else setTimeout(go,150)};go()})}}catch(e){}return r}}
+
+/* ---------- ammo packs (the four changed maps): a real ammo bag on the floor; walk over it or press F for FULL ammo; it comes back after 30 s ---------- */
+function mnAmmoPack(){const g=new THREE.Group(),M=(c,r,mp)=>new THREE.MeshStandardMaterial({color:c,roughness:r,map:mp||null}),can=M(0x4a5532,.55,MZPT.metal||null),bag=M(0x5d6440,.95,MZPT.rug||null),strap=M(0x2e3024,.9),brass=M(0xb8923a,.35);brass.metalness=.7;can.metalness=.4;
+ const bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
+ /* olive canvas ammo bag with flap and straps */bx(.52,.26,.3,bag,-.14,.13,0);bx(.54,.06,.32,bag,-.14,.27,.01).rotation.x=.06;bx(.05,.29,.33,strap,-.3,.14,0);bx(.05,.29,.33,strap,.02,.14,0);bx(.08,.05,.02,brass,-.3,.2,.17);bx(.08,.05,.02,brass,.02,.2,.17);
+ /* metal ammo can next to it */bx(.3,.2,.16,can,.3,.1,.05);bx(.32,.03,.18,can,.3,.215,.05);bx(.16,.02,.03,strap,.3,.24,.05);
+ /* loose rounds */for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.06,6),brass);r.rotation.z=Math.PI/2;r.rotation.y=i*.7;r.position.set(.1+i*.05,.008,.2+i*.02);g.add(r)}
+ return g}
+{const _mk=mkCrates;mkCrates=function(m,l){if(!mnIsFour(MZ.id))return _mk(m,l);m.crates=[];l.forEach(([x,z])=>{const g=mnAmmoPack();g.position.set(x,(typeof groundAt==='function'?groundAt(x,z,99,.3):0),z);g.rotation.y=Math.random()*6.28;sc.add(g);
+  /* uiLoop recolours c.m every frame: give it a harmless stand-in so the bag keeps its colours */
+  m.crates.push({x,z,cd:0,m:{material:{color:{setHex(){}}}},pk:g,pack:1})})}}
+/* walk over a pack: full ammo, the pack disappears until it comes back */
+function mnPackTake(c){if(!c||c.cd>0)return;ammo.forEach((a,i)=>{if(W[i]&&!W[i].melee){a.mag=W[i].mag;a.res=W[i].res}});c.cd=30;P.bonus=(P.bonus||0)+5;toast('AMMO PACK: FULL AMMO');snd(520,.15,'square',.2)}
+{const _di=doInteract;doInteract=function(){if(near&&near.pack){mnPackTake(near);return}return _di.apply(this,arguments)}}
+(function mnPackLoop(){requestAnimationFrame(mnPackLoop);try{if(!crates||!crates.length||!crates[0].pack)return;for(const c of crates){c.pk.visible=c.cd<=0;if(state==='play'&&P.alive&&c.cd<=0&&Math.hypot(P.x-c.x,P.z-c.z)<1.1)mnPackTake(c)}
+ if(near&&near.pack)ip.textContent=TOUCH?'TAP: TAKE AMMO PACK':'PRESS F OR WALK OVER: AMMO PACK'}catch(e){}})();
+
+/* ===== CHAT B · MAPS: hg62 = Blender-made furniture and props for the main maps =====
+   every model is made of parts; each solid part is also a collision box (so collision hugs the real shape and bullets pass through real gaps).
+   Low graphics shows the parts as simple boxes; Medium/High load mzblend.js and swap in the real models. */
+const MZBLV=1;
+const MNC={"couch":[[-1.03,0.1,-0.44,1.03,0.3,0.44,"fabric","#ffffff",1],[-0.83,0.283,-0.197,-0.292,0.431,0.44,"fabric","#ffffff",1],[-0.816,0.421,-0.415,-0.302,0.856,-0.2,"fabric","#ffffff",1],[-0.266,0.282,-0.196,0.27,0.429,0.439,"fabric","#ffffff",1],[-0.256,0.422,-0.419,0.259,0.873,-0.203,"fabric","#ffffff",1],[0.291,0.281,-0.197,0.829,0.436,0.44,"fabric","#ffffff",1],[0.299,0.421,-0.42,0.817,0.863,-0.202,"fabric","#ffffff",1],[-1.05,0.28,-0.45,1.05,0.84,-0.36,"fabric","#ffffff",1],[-1.049,0.281,-0.419,-0.851,0.559,0.439,"fabric","#ffffff",1],[-1.06,0.44,-0.42,-0.84,0.66,-0.09,"fabric","#ffffff",0],[0.851,0.281,-0.419,1.049,0.559,0.439,"fabric","#ffffff",1],[0.84,0.44,-0.42,1.06,0.66,-0.09,"fabric","#ffffff",0],[-0.984,0.0,-0.394,-0.916,0.11,-0.326,"dwood","#5a3a22",0],[0.916,0.0,-0.394,0.984,0.11,-0.326,"dwood","#5a3a22",0],[-0.984,0.0,0.326,-0.916,0.11,0.394,"dwood","#5a3a22",0],[0.916,0.0,0.326,0.984,0.11,0.394,"dwood","#5a3a22",0]],"arm":[[-0.41,0.1,-0.41,0.41,0.3,0.41,"fabric","#ffffff",1],[-0.269,0.282,-0.18,0.268,0.449,0.408,"fabric","#ffffff",1],[-0.419,0.281,-0.419,0.419,0.949,-0.201,"fabric","#ffffff",1],[-0.419,0.281,-0.199,-0.291,0.619,0.419,"fabric","#ffffff",1],[0.291,0.281,-0.199,0.419,0.619,0.419,"fabric","#ffffff",1],[-0.38,0.0,-0.38,-0.32,0.11,-0.32,"dwood","#4a2f1c",0],[0.32,0.0,-0.38,0.38,0.11,-0.32,"dwood","#4a2f1c",0],[-0.38,0.0,0.32,-0.32,0.11,0.38,"dwood","#4a2f1c",0],[0.32,0.0,0.32,0.38,0.11,0.38,"dwood","#4a2f1c",0]],"chair":[[-0.22,0.42,-0.22,0.22,0.47,0.22,"dwood","#6b4a30",1],[-0.206,0.0,-0.206,-0.154,0.42,-0.154,"dwood","#5e3f27",1],[0.154,0.0,-0.206,0.206,0.42,-0.154,"dwood","#5e3f27",1],[-0.206,0.0,0.154,-0.154,0.42,0.206,"dwood","#5e3f27",1],[0.154,0.0,0.154,0.206,0.42,0.206,"dwood","#5e3f27",1],[-0.212,0.47,-0.22,-0.168,1.0,-0.18,"dwood","#5e3f27",1],[0.168,0.47,-0.22,0.212,1.0,-0.18,"dwood","#5e3f27",1],[-0.21,0.9,-0.225,0.21,1.0,-0.175,"dwood","#6b4a30",1],[-0.098,0.47,-0.215,-0.062,0.9,-0.19,"dwood","#6b4a30",0],[-0.018,0.47,-0.215,0.018,0.9,-0.19,"dwood","#6b4a30",0],[0.062,0.47,-0.215,0.098,0.9,-0.19,"dwood","#6b4a30",0],[-0.18,0.12,-0.19,0.18,0.15,-0.17,"dwood","#5e3f27",0],[-0.18,0.12,0.17,0.18,0.15,0.19,"dwood","#5e3f27",0]],"table":[[-0.5,0.93,-0.5,0.5,1.0,0.5,"dwood","#6a4a30",1],[-0.45,0.82,-0.45,0.45,0.93,0.45,"dwood","#5a3d26",0],[-0.465,0.0,-0.465,-0.375,0.82,-0.375,"dwood","#5a3d26",1],[0.375,0.0,-0.465,0.465,0.82,-0.375,"dwood","#5a3d26",1],[-0.465,0.0,0.375,-0.375,0.82,0.465,"dwood","#5a3d26",1],[0.375,0.0,0.375,0.465,0.82,0.465,"dwood","#5a3d26",1]],"bed":[[-0.85,0.1,-1.05,0.85,0.32,1.05,"dwood","#5b3c25",1],[-0.8,0.316,-0.998,0.803,0.552,1.004,"fabric","#bdb4a2",1],[-0.802,0.497,-0.345,0.807,0.589,1.017,"fabric","#8e8676",0],[-0.599,0.551,-0.979,0.599,0.699,-0.621,"fabric","#d8d2c4",0],[-0.85,0.1,-1.1,0.85,1.15,-1.02,"dwood","#4e3320",1],[-0.85,0.1,1.02,0.85,0.62,1.08,"dwood","#4e3320",1],[-0.865,0.0,-1.105,-0.775,1.22,-1.015,"dwood","#4e3320",0],[0.775,0.0,-1.105,0.865,1.22,-1.015,"dwood","#4e3320",0],[-0.865,0.0,1.005,-0.775,0.7,1.095,"dwood","#4e3320",0],[0.775,0.0,1.005,0.865,0.7,1.095,"dwood","#4e3320",0]],"ward":[[-0.6,0.05,-0.3,0.6,2.1,0.3,"dwood","#5a3a24",1],[-0.64,2.1,-0.33,0.64,2.22,0.34,"dwood","#4b301d",0],[-0.62,0.0,-0.32,0.62,0.1,0.32,"dwood","#4b301d",0],[-0.58,0.15,0.3,-0.02,2.0,0.33,"dwood","#62412a",0],[-0.5,0.3,0.325,-0.1,1.85,0.345,"dwood","#563823",0],[-0.098,0.982,-0.6,-0.062,1.018,0.34,"metal","#8a7a50",0],[0.02,0.15,0.3,0.58,2.0,0.33,"dwood","#62412a",0],[0.1,0.3,0.325,0.5,1.85,0.345,"dwood","#563823",0],[0.062,0.982,-0.6,0.098,1.018,0.34,"metal","#8a7a50",0]],"shelf":[[-0.5,0.0,-0.2,0.5,2.3,-0.17,"dwood","#4a3020",1],[-0.5,0.0,-0.2,-0.475,2.3,0.2,"dwood","#5a3a24",1],[0.475,0.0,-0.2,0.5,2.3,0.2,"dwood","#5a3a24",1],[-0.5,0.0,-0.2,0.5,0.08,0.2,"dwood","#5a3a24",1],[-0.52,2.27,-0.21,0.52,2.33,0.22,"dwood","#4b301d",0],[-0.48,0.55,-0.17,0.48,0.58,0.2,"dwood","#5a3a24",0],[-0.46,0.08,-0.15,-0.26,0.12,0.08,"book","#6a5530",0],[-0.16,0.08,-0.15,-0.114,0.415,0.072,"book","#1f3d3a",0],[-0.11,0.08,-0.15,-0.061,0.299,0.079,"book","#2a2a2a",0],[-0.057,0.08,-0.15,-0.016,0.322,0.115,"book","#7a6a50",0],[-0.012,0.077,-0.151,0.016,0.342,0.063,"book","#4a2030",0],[0.018,0.08,-0.15,0.063,0.406,0.081,"book","#1f3d3a",0],[0.067,0.08,-0.15,0.092,0.403,0.065,"book","#7a6a50",0],[0.096,0.08,-0.15,0.122,0.281,0.113,"book","#3d4a2a",0],[0.126,0.08,-0.15,0.165,0.405,0.078,"book","#4a2030",0],[0.169,0.08,-0.15,0.211,0.317,0.11,"book","#4a2030",0],[0.261,0.08,-0.15,0.461,0.12,0.08,"book","#3d4a2a",0],[-0.48,1.1,-0.17,0.48,1.13,0.2,"dwood","#5a3a24",0],[-0.462,0.628,-0.152,-0.43,0.845,0.062,"book","#4a2030",0],[-0.428,0.63,-0.15,-0.393,0.918,0.082,"book","#5a2a1e",0],[-0.389,0.63,-0.15,-0.351,0.894,0.098,"book","#6a5530",0],[-0.347,0.63,-0.15,-0.319,0.915,0.072,"book","#3d4a2a",0],[-0.315,0.63,-0.15,-0.266,0.866,0.086,"book","#7a6a50",0],[-0.262,0.63,-0.15,-0.235,0.896,0.065,"book","#3d4a2a",0],[-0.231,0.63,-0.15,-0.193,0.92,0.056,"book","#4a2030",0],[-0.11,0.63,-0.15,-0.074,0.849,0.113,"book","#2a2a2a",0],[-0.07,0.63,-0.15,-0.039,0.905,0.09,"book","#5a2a1e",0],[-0.035,0.63,-0.15,-0.006,0.893,0.104,"book","#4a2030",0],[-0.002,0.63,-0.15,0.047,0.952,0.091,"book","#2a2a2a",0],[0.051,0.63,-0.15,0.077,0.911,0.052,"book","#4a2030",0],[0.081,0.63,-0.15,0.116,0.909,0.066,"book","#1f3d3a",0],[0.12,0.63,-0.15,0.154,0.887,0.112,"book","#1f3d3a",0],[0.213,0.63,-0.15,0.247,0.857,0.085,"book","#2a2a2a",0],[0.251,0.63,-0.15,0.3,0.881,0.101,"book","#7a6a50",0],[0.304,0.63,-0.15,0.348,0.918,0.051,"book","#7a6a50",0],[0.352,0.63,-0.15,0.395,0.887,0.061,"book","#2a2a2a",0],[0.399,0.63,-0.15,0.427,0.85,0.061,"book","#7a6a50",0],[-0.48,1.65,-0.17,0.48,1.68,0.2,"dwood","#5a3a24",0],[-0.46,1.18,-0.15,-0.424,1.384,0.112,"book","#3d4a2a",0],[-0.42,1.18,-0.15,-0.388,1.49,0.096,"book","#6a5530",0],[-0.384,1.18,-0.15,-0.344,1.499,0.118,"book","#4a2030",0],[-0.34,1.18,-0.15,-0.299,1.44,0.104,"book","#6a5530",0],[-0.295,1.18,-0.15,-0.095,1.22,0.08,"book","#7a6a50",0],[-0.085,1.18,-0.15,-0.036,1.405,0.115,"book","#7a6a50",0],[0.028,1.18,-0.15,0.077,1.392,0.073,"book","#2a2a2a",0],[0.081,1.18,-0.15,0.115,1.431,0.059,"book","#4a2030",0],[0.118,1.178,-0.153,0.156,1.515,0.066,"book","#7a6a50",0],[0.157,1.18,-0.15,0.196,1.471,0.097,"book","#1f3d3a",0],[0.2,1.18,-0.15,0.231,1.455,0.099,"book","#5a2a1e",0],[0.235,1.18,-0.15,0.273,1.386,0.065,"book","#6a5530",0],[0.277,1.18,-0.15,0.321,1.485,0.057,"book","#3d4a2a",0],[0.325,1.18,-0.15,0.356,1.478,0.088,"book","#2a2a2a",0],[0.36,1.178,-0.15,0.388,1.517,0.068,"book","#283a52",0],[0.389,1.18,-0.15,0.421,1.511,0.064,"book","#6a5530",0],[0.425,1.18,-0.15,0.451,1.469,0.108,"book","#5a2a1e",0],[-0.48,2.2,-0.17,0.48,2.23,0.2,"dwood","#5a3a24",0],[-0.46,1.73,-0.15,-0.434,2.055,0.102,"book","#3d4a2a",0],[-0.432,1.726,-0.153,-0.391,1.947,0.121,"book","#283a52",0],[-0.386,1.73,-0.15,-0.347,1.997,0.067,"book","#3d4a2a",0],[-0.343,1.73,-0.15,-0.293,1.964,0.12,"book","#3d4a2a",0],[-0.207,1.73,-0.15,-0.177,1.936,0.113,"book","#283a52",0],[-0.174,1.731,-0.153,-0.139,2.069,0.073,"book","#6a5530",0],[-0.136,1.73,-0.15,-0.102,2.005,0.053,"book","#6a5530",0],[-0.102,1.727,-0.153,-0.047,2.059,0.089,"book","#1f3d3a",0],[-0.047,1.73,-0.15,-0.005,1.945,0.065,"book","#5a2a1e",0],[-0.001,1.73,-0.15,0.036,2.065,0.103,"book","#2a2a2a",0],[0.04,1.728,-0.152,0.072,1.959,0.094,"book","#7a6a50",0],[0.073,1.73,-0.15,0.107,1.973,0.072,"book","#283a52",0],[0.111,1.73,-0.15,0.157,2.005,0.058,"book","#4a2030",0],[0.161,1.73,-0.15,0.204,2.039,0.097,"book","#3d4a2a",0],[0.208,1.73,-0.15,0.253,2.039,0.072,"book","#5a2a1e",0],[0.337,1.73,-0.15,0.379,2.019,0.052,"book","#6a5530",0],[0.383,1.73,-0.15,0.428,1.993,0.095,"book","#1f3d3a",0],[0.429,1.73,-0.152,0.474,1.963,0.081,"book","#3d4a2a",0]],"piano":[[-0.8,0.62,-0.75,0.8,0.95,0.55,"gloss","#141414",1],[-0.78,0.95,-0.73,0.78,0.98,0.5,"gloss","#0f0f0f",0],[-0.75,0.62,0.55,0.75,0.72,0.95,"gloss","#141414",1],[-0.72,0.72,0.6,0.72,0.76,0.92,"ivory","#e8e2d0",0],[-0.7,0.76,0.6,-0.678,0.79,0.78,"gloss","#0c0c0c",0],[-0.66,0.76,0.6,-0.638,0.79,0.78,"gloss","#0c0c0c",0],[-0.58,0.76,0.6,-0.558,0.79,0.78,"gloss","#0c0c0c",0],[-0.54,0.76,0.6,-0.518,0.79,0.78,"gloss","#0c0c0c",0],[-0.5,0.76,0.6,-0.478,0.79,0.78,"gloss","#0c0c0c",0],[-0.42,0.76,0.6,-0.398,0.79,0.78,"gloss","#0c0c0c",0],[-0.38,0.76,0.6,-0.358,0.79,0.78,"gloss","#0c0c0c",0],[-0.3,0.76,0.6,-0.278,0.79,0.78,"gloss","#0c0c0c",0],[-0.26,0.76,0.6,-0.238,0.79,0.78,"gloss","#0c0c0c",0],[-0.22,0.76,0.6,-0.198,0.79,0.78,"gloss","#0c0c0c",0],[-0.14,0.76,0.6,-0.118,0.79,0.78,"gloss","#0c0c0c",0],[-0.1,0.76,0.6,-0.078,0.79,0.78,"gloss","#0c0c0c",0],[-0.02,0.76,0.6,0.002,0.79,0.78,"gloss","#0c0c0c",0],[0.02,0.76,0.6,0.042,0.79,0.78,"gloss","#0c0c0c",0],[0.06,0.76,0.6,0.082,0.79,0.78,"gloss","#0c0c0c",0],[0.14,0.76,0.6,0.162,0.79,0.78,"gloss","#0c0c0c",0],[0.18,0.76,0.6,0.202,0.79,0.78,"gloss","#0c0c0c",0],[0.26,0.76,0.6,0.282,0.79,0.78,"gloss","#0c0c0c",0],[0.3,0.76,0.6,0.322,0.79,0.78,"gloss","#0c0c0c",0],[0.34,0.76,0.6,0.362,0.79,0.78,"gloss","#0c0c0c",0],[0.42,0.76,0.6,0.442,0.79,0.78,"gloss","#0c0c0c",0],[0.46,0.76,0.6,0.482,0.79,0.78,"gloss","#0c0c0c",0],[0.54,0.76,0.6,0.562,0.79,0.78,"gloss","#0c0c0c",0],[0.58,0.76,0.6,0.602,0.79,0.78,"gloss","#0c0c0c",0],[0.62,0.76,0.6,0.642,0.79,0.78,"gloss","#0c0c0c",0],[0.7,0.76,0.6,0.722,0.79,0.78,"gloss","#0c0c0c",0],[-0.75,0.0,0.73,-0.61,0.62,0.87,"gloss","#141414",1],[0.61,0.0,0.73,0.75,0.62,0.87,"gloss","#141414",1],[-0.07,0.0,-0.67,0.07,0.62,-0.53,"gloss","#141414",1],[-0.1,0.03,0.25,0.1,0.1,0.3,"metal","#a08a50",0],[-0.5,0.98,0.45,0.5,1.25,0.5,"gloss","#141414",0]],"fire":[[-1.1,0.0,-0.35,-0.6,1.25,0.25,"brick","#ffffff",1],[0.6,0.0,-0.35,1.1,1.25,0.25,"brick","#ffffff",1],[-0.6,0.85,-0.35,0.6,1.25,0.25,"brick","#ffffff",1],[-1.2,0.0,0.2,1.2,0.08,0.6,"stone","#8a847a",1],[-0.6,0.0,-0.35,0.6,0.85,-0.25,"soot","#1a1612",0],[-1.3,1.25,-0.4,1.3,1.38,0.35,"dwood","#4b301d",1],[-0.7,1.38,-0.3,0.7,2.6,0.2,"brick","#ffffff",1],[-0.3,0.08,-0.1,-0.2,0.16,0.1,"bark","#3a2a1e",0],[-0.18,0.08,-0.1,-0.08,0.16,0.1,"bark","#3a2a1e",0],[-0.06,0.08,-0.1,0.04,0.16,0.1,"bark","#3a2a1e",0],[0.06,0.08,-0.1,0.16,0.16,0.1,"bark","#3a2a1e",0],[0.18,0.08,-0.1,0.28,0.16,0.1,"bark","#3a2a1e",0],[-0.4,0.08,-0.25,-0.2,0.11,0.15,"soot","#3a3530",0],[-0.1,0.08,-0.25,0.1,0.11,0.15,"soot","#3a3530",0],[0.2,0.08,-0.25,0.4,0.11,0.15,"soot","#3a3530",0]],"car":[[-0.997,0.323,-2.197,0.997,0.997,2.197,"rust","#6d4a36",1],[-0.918,0.952,1.002,0.918,1.078,2.148,"rust","#6d4a36",0],[-0.919,0.951,-2.149,0.919,1.059,-1.151,"rust","#6d4a36",0],[-0.878,1.552,-1.048,0.878,1.718,0.298,"rust","#6d4a36",1],[-0.9,1.0,-1.05,-0.82,1.58,-0.97,"rust","#5d3b2c",1],[-0.9,1.0,-0.38,-0.82,1.58,-0.3,"rust","#5d3b2c",1],[-0.9,1.0,0.22,-0.82,1.58,0.3,"rust","#5d3b2c",1],[0.82,1.0,-1.05,0.9,1.58,-0.97,"rust","#5d3b2c",1],[0.82,1.0,-0.38,0.9,1.58,-0.3,"rust","#5d3b2c",1],[0.82,1.0,0.22,0.9,1.58,0.3,"rust","#5d3b2c",1],[-0.85,0.95,0.3,0.85,1.15,0.5,"metal","#2a2622",0],[-0.919,0.501,-0.899,-0.281,0.899,-0.201,"leather","#3a2a22",0],[0.281,0.501,-0.899,0.919,0.899,-0.201,"leather","#3a2a22",0],[-1.16,-0.02,-1.81,-1.08,0.7,-1.09,"rubber","#1c1c1c",0],[-1.15,0.171,-1.62,-1.09,0.509,-1.28,"chrome","#9a9a92",0],[0.74,-0.02,-1.81,0.82,0.7,-1.09,"rubber","#1c1c1c",0],[0.75,0.17,-1.62,0.81,0.51,-1.28,"chrome","#9a9a92",0],[-1.16,-0.02,1.09,-1.08,0.7,1.81,"rubber","#1c1c1c",0],[-1.15,0.171,1.28,-1.09,0.509,1.62,"chrome","#9a9a92",0],[0.74,-0.02,1.09,0.82,0.7,1.81,"rubber","#1c1c1c",0],[0.75,0.17,1.28,0.81,0.51,1.62,"chrome","#9a9a92",0],[-1.02,0.35,2.18,1.02,0.5,2.32,"chrome","#8a8a84",0],[-1.02,0.35,-2.32,1.02,0.5,-2.18,"chrome","#8a8a84",0],[-0.8,0.7,2.2,-0.6,0.9,3.66,"glass","#d8d0a0",0],[0.6,0.7,2.2,0.8,0.9,3.66,"glass","#d8d0a0",0]],"ammo":[[-0.397,0.003,-0.149,0.118,0.255,0.152,"canvas","#5d6440",1],[-0.409,0.221,-0.159,0.129,0.289,0.119,"canvas","#555c3a",0],[-0.325,0.0,-0.16,-0.275,0.3,0.165,"webbing","#2e3024",0],[-0.33,0.17,0.16,-0.27,0.22,0.175,"metal","#8a7a50",0],[-0.005,0.0,-0.16,0.045,0.3,0.165,"webbing","#2e3024",0],[-0.01,0.17,0.16,0.05,0.22,0.175,"metal","#8a7a50",0],[0.16,0.0,-0.05,0.46,0.2,0.12,"paintm","#4a5532",1],[0.155,0.2,-0.055,0.465,0.23,0.125,"paintm","#434d2d",0],[0.26,0.235,0.02,0.36,0.25,0.05,"metal","#2e3024",0],[0.05,0.002,0.234,0.117,0.014,0.246,"brass","#b8923a",0],[0.095,0.002,0.249,0.162,0.014,0.261,"brass","#b8923a",0],[0.14,0.002,0.264,0.207,0.014,0.276,"brass","#b8923a",0],[0.185,0.002,0.279,0.252,0.014,0.291,"brass","#b8923a",0],[0.23,0.002,0.294,0.297,0.014,0.306,"brass","#b8923a",0]],"crate":[[-0.48,0.02,-0.48,0.48,0.98,0.48,"wood","#9a7a4a",1],[-0.5,0.01,-0.52,0.5,0.11,-0.48,"wood","#8a6a3e",0],[-0.5,0.45,-0.52,0.5,0.55,-0.48,"wood","#8a6a3e",0],[-0.5,0.87,-0.52,0.5,0.97,-0.48,"wood","#8a6a3e",0],[-0.52,0.01,-0.5,-0.48,0.11,0.5,"wood","#8a6a3e",0],[-0.52,0.45,-0.5,-0.48,0.55,0.5,"wood","#8a6a3e",0],[-0.52,0.87,-0.5,-0.48,0.97,0.5,"wood","#8a6a3e",0],[-0.5,0.01,0.48,0.5,0.11,0.52,"wood","#8a6a3e",0],[-0.5,0.45,0.48,0.5,0.55,0.52,"wood","#8a6a3e",0],[-0.5,0.87,0.48,0.5,0.97,0.52,"wood","#8a6a3e",0],[0.48,0.01,-0.5,0.52,0.11,0.5,"wood","#8a6a3e",0],[0.48,0.45,-0.5,0.52,0.55,0.5,"wood","#8a6a3e",0],[0.48,0.87,-0.5,0.52,0.97,0.5,"wood","#8a6a3e",0],[-0.5,0.97,-0.5,0.5,1.0,0.5,"wood","#8a6a3e",0]],"counter":[[-0.5,0.08,-0.32,0.5,0.88,0.3,"paintw","#b8b2a4",1],[-0.48,0.0,-0.3,0.48,0.08,0.25,"paintw","#6a6660",0],[-0.51,0.88,-0.33,0.51,0.93,0.33,"stone","#6b6660",1],[-0.485,0.12,0.3,-0.015,0.84,0.32,"paintw","#c4beb0",0],[-0.082,0.708,-0.36,-0.058,0.732,0.32,"metal","#7a7060",0],[0.015,0.12,0.3,0.485,0.84,0.32,"paintw","#c4beb0",0],[0.058,0.708,-0.36,0.082,0.732,0.32,"metal","#7a7060",0]]};
+const MNF=[];/* placed models of the map being built: [name, matrix, tint] */
+const MNKIND={fabric:['fabric',.95,0],canvas:['fabric',.95,0],webbing:['fabric',.9,0],dwood:['dwood',.7,0],wood:['wood',.8,0],book:[null,.85,0],gloss:[null,.28,.1],ivory:[null,.5,0],metal:['metal',.45,.7],paintm:['metal',.6,.3],brick:['brick',.9,0],stone:['conc',.85,0],soot:[null,1,0],bark:['bark',.95,0],rust:['rust',.85,.25],leather:[null,.55,0],rubber:[null,.9,0],chrome:[null,.22,.9],glass:[null,.1,.2],brass:[null,.35,.8],paintw:['plaster',.6,0]};
+const MNTINT=c=>c==='#ffffff';
+/* place model n at (x,z): o.r 0..3 = facing +z,-z,+x,-x; o.y height; o.s [sx,sy,sz]; o.c tint for its cloth parts; o.lie 'back' or 'side' (fallen over) */
+function mnM(n,x,z,o){o=o||{};const P=MNC[n];if(!P)return;const s=o.s||[1,1,1],y=o.y||0;
+ const F=[[0,1],[0,-1],[1,0],[-1,0]][o.r||0],fx=F[0]*MZ.sg,fz=F[1]*MZ.sz,yaw=Math.atan2(fx,fz),wx=x*MZ.sg,wz=z*MZ.sz;
+ const L=new THREE.Matrix4().makeScale(s[0],s[1],s[2]);
+ if(o.lie){const R=o.lie==='back'?new THREE.Matrix4().makeRotationX(-Math.PI/2):new THREE.Matrix4().makeRotationZ(Math.PI/2);L.premultiply(R);
+  /* sit the fallen piece on the floor, centred where it was */const bb=new THREE.Box3();P.forEach(p=>{for(let i=0;i<8;i++)bb.expandByPoint(new THREE.Vector3(i&1?p[3]:p[0],i&2?p[4]:p[1],i&4?p[5]:p[2]).applyMatrix4(L))});L.premultiply(new THREE.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2))}
+ const M=new THREE.Matrix4().makeRotationY(yaw).multiply(L);M.premultiply(new THREE.Matrix4().makeTranslation(wx,y,wz));
+ const sg=MZ.sg,sz=MZ.sz;MZ.sg=1;MZ.sz=1;const v=new THREE.Vector3();
+ try{P.forEach(p=>{let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<8;i++){v.set(i&1?p[3]:p[0],i&2?p[4]:p[1],i&4?p[5]:p[2]).applyMatrix4(M);a=[Math.min(a[0],v.x),Math.min(a[1],v.y),Math.min(a[2],v.z)];b=[Math.max(b[0],v.x),Math.max(b[1],v.y),Math.max(b[2],v.z)]}
+  const K=MNKIND[p[6]]||[null],tk=K[0]&&MZPT[K[0]]?K[0]:'conc',col=MNTINT(p[7])?(o.c||'#8a7a68'):p[7];
+  B(a[0],a[2],b[0],b[2],a[1],b[1],[col,tk],{cat:'c',fl:'fbf',nc:!p[8]})})}finally{MZ.sg=sg;MZ.sz=sz}
+ if(!MZ.dry)MNF.push([n,M,o.c||'#8a7a68'])}
+/* decode one packed part */
+function mnGeo(d,rgb){const P=new Uint16Array(hgB64(d.p)),O=new Int8Array(hgB64(d.o)),U=new Int16Array(hgB64(d.u)),A=new Uint8Array(hgB64(d.a)),I=new Uint16Array(hgB64(d.i)),pos=new Float32Array(d.n*3),nor=new Float32Array(d.n*3),uv=new Float32Array(d.n*2),col=new Float32Array(d.n*3);
+ for(let i=0;i<d.n;i++){for(let k=0;k<3;k++){pos[i*3+k]=d.mn[k]+(d.mx[k]-d.mn[k])*P[i*3+k]/65535;nor[i*3+k]=O[i*3+k]/127;col[i*3+k]=A[i]/255*rgb[k]}uv[i*2]=U[i*2]/1024;uv[i*2+1]=U[i*2+1]/1024}
+ return{pos,nor,uv,col,idx:I}}
+/* all parts of a model that share a look become one drawing */
+const MNG={},MNMAT={};
+function mnModelGeos(n){if(MNG[n])return MNG[n];const md=window.MZBLEND.m[n],grp={};
+ md.parts.forEach(p=>{const t=MNTINT(p.c),key=p.k+(t?'|t':''),c=new THREE.Color(t?'#ffffff':p.c);(grp[key]=grp[key]||[]).push(mnGeo(p.g,[c.r,c.g,c.b]))});
+ const out=[];for(const key in grp){const L=grp[key];let nv=0,ni=0;L.forEach(g=>{nv+=g.pos.length/3;ni+=g.idx.length});const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=new Float32Array(nv*3),idx=new (nv>65535?Uint32Array:Uint16Array)(ni);let ov=0,oi=0;
+  L.forEach(g=>{pos.set(g.pos,ov*3);nor.set(g.nor,ov*3);uv.set(g.uv,ov*2);col.set(g.col,ov*3);for(let i=0;i<g.idx.length;i++)idx[oi+i]=g.idx[i]+ov;ov+=g.pos.length/3;oi+=g.idx.length});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.setAttribute('color',new THREE.BufferAttribute(col,3));G.setIndex(new THREE.BufferAttribute(idx,1));G.computeBoundingSphere();
+  out.push({k:key.split('|')[0],t:key.endsWith('|t'),G})}
+ return MNG[n]=out}
+function mnMat(k){if(MNMAT[k])return MNMAT[k];const K=MNKIND[k]||[null,.8,0];let map=null;if(K[0]){const src=MZPT[K[0]]||mzTex(K[0]);map=src.clone();map.needsUpdate=true;map.wrapS=map.wrapT=THREE.RepeatWrapping;const us=MZUS[K[0]]||.5;map.repeat.set(us,us)}
+ const m=new THREE.MeshStandardMaterial({map,roughness:K[1],metalness:K[2],vertexColors:true});if(k==='glass'){m.transparent=true;m.opacity=.55}return MNMAT[k]=m}
+/* load the pack (Medium/High) */
+const MZBL={ld:null};
+function mzBlendLoad(cb){if(window.MZBLEND){cb&&cb();return}if(MZBL.ld){cb&&MZBL.ld.push(cb);return}MZBL.ld=cb?[cb]:[];const s=document.createElement('script');s.src='mzblend.js?v='+MZBLV;s.onload=()=>{const l=MZBL.ld;MZBL.ld=null;l.forEach(f=>{try{f()}catch(e){console.error('mzblend',e)}})};s.onerror=()=>{MZBL.ld=null};document.head.appendChild(s)}
+/* swap the stand-in boxes of map k for the real models */
+function mnFurnSwap(k,list){try{if(!window.MZBLEND||S.gfx==='low')return;const m=MAPS[k];if(!m||m.mnFurn)return;m.mnFurn=1;const by={};list.forEach(f=>(by[f[0]]=by[f[0]]||[]).push(f));const out=[],c=new THREE.Color();
+ for(const n in by){if(!MZBLEND.m[n])continue;const L=by[n];mnModelGeos(n).forEach(part=>{const im=new THREE.InstancedMesh(part.G,mnMat(part.k),L.length);L.forEach((f,i)=>{im.setMatrixAt(i,f[1]);c.set(part.t?f[2]:'#ffffff');im.setColorAt(i,c)});
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;out.push(im)})}
+ if(out.length){mnDropFromMap(k,mnFbMeshes(k,'fbf'));mnAddToMap(k,out)}
+ /* the ammo bags too */(m.crates||[]).forEach(cr=>{if(!cr.pack||cr.pk.userData.real)return;const g=new THREE.Group();mnModelGeos('ammo').forEach(p=>{const q=new THREE.Mesh(p.G,mnMat(p.k));q.castShadow=true;g.add(q)});cr.pk.children.slice().forEach(ch=>cr.pk.remove(ch));cr.pk.add(g);cr.pk.userData.real=1})}catch(e){console.error('mansion furniture',e)}}
+{const _bm=buildMap;buildMap=function(k){MNF.length=0;const r=_bm.apply(this,arguments);try{if((MNF.length||((MAPS[k]&&MAPS[k].crates)||[]).some(c=>c.pack))&&S.gfx!=='low'){const list=MNF.slice();mzBlendLoad(()=>mnFurnSwap(k,list))}}catch(e){}return r}}
+
+/* ===== CHAT B · MAPS: hg63 = no speed/jump/heal pads on the four changed maps; medkits lying around instead (bandage, painkillers, med pack) ===== */
+const MNMED={};/* map key -> spots [x,y,z,kind] (world) */
+{const _pd=Pd;Pd=function(x,z,t){if(mnIsFour(MZ.id)){if(!MZ.dry)(MNMED[MZ.id]=MNMED[MZ.id]||[]).push([x*MZ.sg,0,z*MZ.sz,['pills','bandage','medpack'][t]||'bandage']);return}return _pd(x,z,t)}}
+/* hand-placed spots for the mansion (world coordinates) */
+const MNMEDH={metro:[[11,0,13.5,'bandage'],[-11.5,0,6,'pills'],[21,0,8,'medpack'],[-21,0,4,'bandage'],[11,0,-8,'pills'],[-12,0,-9,'bandage'],[20.5,0,-10,'medpack'],[-20,0,-12,'pills'],
+ [11,3.6,12,'pills'],[-14.2,3.6,12.5,'bandage'],[21,3.6,-4,'medpack'],[-21,3.6,-11,'bandage'],[4,3.6,-13,'pills'],[0,0,9,'bandage'],[18,.25,-31,'pills'],[-24.6,0,-33,'medpack'],[-38,0,-5,'bandage'],[34,0,30,'pills']],
+ metro_p:[[11,0,13,'bandage'],[-11.5,0,6,'pills'],[19,0,8,'medpack'],[-19,0,-12,'bandage'],[11,3.6,12,'pills'],[-11,3.6,-8,'medpack'],[0,0,9,'bandage']]};
+const MNHEAL={bandage:[25,'BANDAGE +25 HP'],pills:[40,'PAINKILLERS +40 HP'],medpack:[80,'MED PACK +80 HP']};
+function mnPills(){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.1,14),new THREE.MeshStandardMaterial({color:0xc8701a,roughness:.3,transparent:true,opacity:.85})),c=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.03,14),new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5})),l=new THREE.Mesh(new THREE.CylinderGeometry(.036,.036,.05,14,1,true),new THREE.MeshStandardMaterial({color:0xf8f6f0,roughness:.8}));
+ b.position.y=.05;c.position.y=.115;l.position.y=.05;[b,c,l].forEach(m=>{m.castShadow=true;g.add(m)});const b2=b.clone();b2.position.set(.09,.035,.02);b2.rotation.z=Math.PI/2;g.add(b2);return g}
+function mnMedModel(kind){let g;try{if(kind==='pills')g=mnPills();else g=hgModel(kind==='medpack'?'medkit':'bandage',kind==='medpack'?1.6:1.4)}catch(e){g=new THREE.Group();const q=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,.2),new THREE.MeshStandardMaterial({color:0xeeeeee}));q.position.y=.075;g.add(q)}
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+{const _bm=buildMap;buildMap=function(k){if(mnIsFour(k))MNMED[k]=[];const r=_bm.apply(this,arguments);try{if(mnIsFour(k)&&MAPS[k]){const list=(MNMEDH[k]||[]).concat(MNMED[k]||[]),meds=[];
+  list.forEach(([x,y,z,kind],i)=>{const g=mnMedModel(kind),gy=typeof groundAt==='function'?groundAt(x,z,y+.3,.2):y;g.position.set(x,Math.max(y,gy),z);g.rotation.y=i*1.7;meds.push({x,y:g.position.y,z,kind,cd:0,g})});
+  mnAddToMap(k,meds.map(m=>m.g));MAPS[k].meds=meds}}catch(e){console.error('medkits',e)}return r}}
+/* walk over a medkit to use it (only when hurt); it comes back after 25 s. Heals follow the same rules as the old heal pads */
+(function mnMedLoop(){requestAnimationFrame(mnMedLoop);try{if(typeof curMap==='undefined'||!MAPS[curMap]||!MAPS[curMap].meds)return;const L=MAPS[curMap].meds,dt=1/60,pvp=typeof MP!=='undefined'&&MP.on&&MP.pvp;
+ for(const m of L){m.cd=Math.max(0,m.cd-dt);m.g.visible=m.cd<=0&&!pvp;if(m.cd>0||pvp||state!=='play'||!P.alive)continue;
+  if(Math.hypot(P.x-m.x,P.z-m.z)<1.3&&Math.abs((P.y||0)-m.y)<1.3){const max=window.__hpm?__hpm():100;if(P.hp>=max)continue;const h=MNHEAL[m.kind];P.hp=Math.min(max,P.hp+h[0]);P.bonus=(P.bonus||0)+3;toast(h[1]);snd(700,.2,'sine',.25);m.cd=25}}}catch(e){}})();
+/* body-cam look (Chat A's module) on the four changed maps; it switches itself off on Low and outside these maps */
+setTimeout(()=>{try{SZBC.auto=1}catch(e){}},0);
 
 /* ===== professional sniper scope: round lens with dark housing, mil-dot reticle, thick outer posts, slow breathing sway ===== */
 {const sc=document.getElementById('scope');if(sc&&!sc.dataset.szs){sc.dataset.szs=1;

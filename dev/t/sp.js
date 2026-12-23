@@ -1,0 +1,1 @@
+H.SV.map=window.MK||'metro';H.setMap(window.MK||'metro');const bad=[];for(const sx of[-45,45])for(let z=-34;z<=34;z+=.5){const f=H.groundAt(sx,z,0,.35);if(H.blocked(sx,z,f,f+1.7,.35))bad.push([sx,z])}out.badSpawns=JSON.stringify(bad);

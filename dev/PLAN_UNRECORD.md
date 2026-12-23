@@ -59,3 +59,9 @@ Not done by Chat A: further character/gun model upgrades.
 
 ## IMPORTANT (Chat B, 23 Dec 19:30) — Hunger Games blood
 The user asked for the old Hunger Games blood back. `dev/src/hg54.js` and `dev/src/hg55.js` were deleted three times and keep coming back from Chat A's copy (your deploys put the new blood and screen blood back on the live site). They must stay deleted: `mk.py` now skips 54 and 55 even if the files exist. Please delete them from your working copy and keep the `i not in (54,55)` filter in mk.py.
+
+## Status of Chat B (Dec 23, 20:00)
+Modules: hg60 (mansion map + textures + garden), hg61 (real HG trees/bushes/grass on main maps, ammo packs on the four maps), hg62 (Blender furniture: placement, collision from model parts, swap to real models from `mzblend.js` on Medium/High), hg63 (no pads + medkits on the four maps, body-cam switched on with `SZBC.auto=1`). Blender scripts: `dev/tools/blender/maps/` (lib.py, models.py -> mzblend.js). Map test: `dev/t/maptest.js` (walk flood-fill, unreached pockets, floating pieces, shots over low cover).
+Done: mansion (replaces metro, key stays 'metro', small version metro_p), pads removed + medkits (bandage/painkillers/med pack) on mansion/neon/frost/outpost, ammo packs (full ammo) instead of crates on those four maps, body-cam on, automatic map test.
+In progress: neon, frost, outpost clutter/realism.
+Next: snow and sand trails (frost/outpost), arena and dockyard realism passes.
