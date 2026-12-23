@@ -23,7 +23,7 @@ function pkAmmoTex(){if(pkAmmoTex.t)return pkAmmoTex.t;const c=document.createEl
  for(let i=0;i<40;i++){g.strokeStyle=`rgba(170,160,130,${Math.random()*.35})`;g.lineWidth=.5+Math.random();g.beginPath();const x=Math.random()*256,y=Math.random()*128;g.moveTo(x,y);g.lineTo(x+Math.random()*30-15,y+Math.random()*10-5);g.stroke()}
  for(let i=0;i<14;i++){const x=Math.random()*256,y=Math.random()*128,r=3+Math.random()*10,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(110,55,25,.55)');gr.addColorStop(1,'rgba(110,55,25,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return pkAmmoTex.t=t}
-function pkAmmoCan(){const G=new THREE.Group(),od=new THREE.MeshStandardMaterial({color:0x8a8d70,map:pkAmmoTex(),roughness:.7,metalness:.35}),dk=new THREE.MeshStandardMaterial({color:0x3b3f28,roughness:.6,metalness:.45});
+function pkAmmoCan(){const G=new THREE.Group(),od=new THREE.MeshStandardMaterial({color:0x6f8a30,map:pkAmmoTex(),roughness:.7,metalness:.3}),dk=new THREE.MeshStandardMaterial({color:0x3b3f28,roughness:.6,metalness:.45});
  const b=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.12),od);b.position.y=.09;G.add(b);const lid=new THREE.Mesh(new THREE.BoxGeometry(.29,.025,.13),dk);lid.position.y=.19;G.add(lid);
  const h=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,6,14,Math.PI),dk);h.position.set(0,.2,0);G.add(h);const la=new THREE.Mesh(new THREE.BoxGeometry(.03,.05,.02),dk);la.position.set(.15,.16,0);G.add(la);
  G.traverse(o=>{if(o.isMesh)o.castShadow=true});pkGrime(G,.45);return G}
