@@ -166,7 +166,7 @@ function mnGarden(){const W=26,D=16;
 /* ---------- MANSION (replaces METRO; key stays 'metro') ---------- */
 MD.metro={n:'MANSION',d:'An abandoned mansion: two floors of rooms, a grand hall with a staircase, a collapsed bedroom floor and an overgrown garden.',gc:'#a9ae90',gk:'lawn',
  sky:['#3a4148','#6b747a','#a5a89c'],fog:0x8a9088,fn:34,ff:150,sun:[0xffe2bc,1.25,[-35,45,28]],hemi:[0xb8c2c8,0x3a3428,.62],
- T:{dark:'#2c2824',rail:['#5a3d28','dwood'],step:['#5a3d28','dwood'],crate:['#9a7a4a','wood'],cover:['#8a8478','conc'],brick:['#f2e6dc','brick'],paper:['#c9c3b4','paper'],plaster:['#cbc4b6','plaster'],dwood:['#e8e0d6','dwood'],hedge:['#f0f4ea','hedge'],bark:['#efe8e0','bark'],boards:['#b9a890','boards'],slate:['#5a5e64','slate']},
+ T:{dark:'#2c2824',rail:['#5a3d28','dwood'],step:['#5a3d28','dwood'],crate:['#9a7a4a','wood'],cover:['#8a8478','conc'],brick:['#c8745a','brick'],paper:['#c9c3b4','paper'],plaster:['#cbc4b6','plaster'],dwood:['#e8e0d6','dwood'],hedge:['#f0f4ea','hedge'],bark:['#efe8e0','bark'],boards:['#b9a890','boards'],slate:['#5a5e64','slate']},
  pve(){Perim(49,49,['#8a7f72','brick'],3.2);Sky('mtn',26,80,130,14,34,['#4b5248','#566052','#3f463e'],7);mnHouse(26,16);mnGarden()},
  crt:[[0,24],[0,-24],[-11,4],[11,-4]],zones:[[-11,8],[11,8],[-11,-8],[11,-8],[-20,8],[20,-8],[0,4],[0,-12],[-30,30],[30,-30],[0,40],[-38,-6]],bar:[[-34,22,1],[34,-22,1],[-12,-44,1],[12,44,1]],
  fx:[[-14,26],[14,-26],[38,10],[-24,40]],
