@@ -13,9 +13,9 @@ function mnMedModel(kind){let g;try{if(kind==='pills')g=mnPills();else g=hgModel
 {const _bm=buildMap;buildMap=function(k){if(mnIsFour(k))MNMED[k]=[];const r=_bm.apply(this,arguments);try{if(mnIsFour(k)&&MAPS[k]){const list=(MNMEDH[k]||[]).concat(MNMED[k]||[]),meds=[];
   list.forEach(([x,y,z,kind],i)=>{const g=mnMedModel(kind),gy=typeof groundAt==='function'?groundAt(x,z,y+.3,.2):y;g.position.set(x,Math.max(y,gy),z);g.rotation.y=i*1.7;meds.push({x,y:g.position.y,z,kind,cd:0,g})});
   mnAddToMap(k,meds.map(m=>m.g));MAPS[k].meds=meds}}catch(e){console.error('medkits',e)}return r}}
-/* walk over a medkit to use it (only when hurt); it comes back after 25 s. Heals follow the same rules as the old heal pads */
+/* walk over a medkit to use it (only when hurt); it comes back after 6 s. Heals follow the same rules as the old heal pads */
 (function mnMedLoop(){requestAnimationFrame(mnMedLoop);try{if(typeof curMap==='undefined'||!MAPS[curMap]||!MAPS[curMap].meds)return;const L=MAPS[curMap].meds,dt=1/60,pvp=typeof MP!=='undefined'&&MP.on&&MP.pvp;
  for(const m of L){m.cd=Math.max(0,m.cd-dt);m.g.visible=m.cd<=0&&!pvp;if(m.cd>0||pvp||state!=='play'||!P.alive)continue;
-  if(Math.hypot(P.x-m.x,P.z-m.z)<1.3&&Math.abs((P.y||0)-m.y)<1.3){const max=window.__hpm?__hpm():100;if(P.hp>=max)continue;const h=MNHEAL[m.kind];P.hp=Math.min(max,P.hp+h[0]);P.bonus=(P.bonus||0)+3;toast(h[1]);snd(700,.2,'sine',.25);m.cd=25}}}catch(e){}})();
+  if(Math.hypot(P.x-m.x,P.z-m.z)<1.3&&Math.abs((P.y||0)-m.y)<1.3){const max=window.__hpm?__hpm():100;if(P.hp>=max)continue;const h=MNHEAL[m.kind];P.hp=Math.min(max,P.hp+h[0]);P.bonus=(P.bonus||0)+3;toast(h[1]);snd(700,.2,"sine",.25);m.cd=6}}}catch(e){}})();
 /* body-cam look (Chat A's module) on the four changed maps; it switches itself off on Low and outside these maps */
 setTimeout(()=>{try{SZBC.auto=1}catch(e){}},0);

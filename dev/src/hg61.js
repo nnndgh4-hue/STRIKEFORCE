@@ -24,7 +24,7 @@ function mnNature(k){try{if(!window.HGREAL||!HGREAL.w||S.gfx==='low'||!(MNN.byMa
 {let lt=0;(function mnWind(t){requestAnimationFrame(mnWind);try{if(typeof HGM!=='undefined'&&HGM.on)return;const dt=lt?Math.min(.1,(t-lt)/1000):0;lt=t;HGWR.wind.value+=dt}catch(e){}})(0)}
 {const _bm=buildMap;buildMap=function(k){MNN.t=[];MNN.h=[];const r=_bm.apply(this,arguments);try{if(MD[mzBase(k)]&&(MNN.t.length||MNN.h.length))MNN.byMap[k]={t:MNN.t.slice(),h:MNN.h.slice()};if(MNN.byMap[k]&&S.gfx!=='low'){if(window.HGREAL&&HGWR.ok)mnNature(k);else hgRealLoad(()=>{const go=()=>{if(HGWR.ok)mnNature(k);else setTimeout(go,150)};go()})}}catch(e){}return r}}
 
-/* ---------- ammo packs (the four changed maps): a real ammo bag on the floor; walk over it or press F for FULL ammo; it comes back after 30 s ---------- */
+/* ---------- ammo packs (the four changed maps): a real ammo bag on the floor; walk over it or press F for FULL ammo; it comes back after 6 s ---------- */
 function mnAmmoPack(){const g=new THREE.Group(),M=(c,r,mp)=>new THREE.MeshStandardMaterial({color:c,roughness:r,map:mp||null}),can=M(0x4a5532,.55,MZPT.metal||null),bag=M(0x5d6440,.95,MZPT.rug||null),strap=M(0x2e3024,.9),brass=M(0xb8923a,.35);brass.metalness=.7;can.metalness=.4;
  const bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
  /* olive canvas ammo bag with flap and straps */bx(.52,.26,.3,bag,-.14,.13,0);bx(.54,.06,.32,bag,-.14,.27,.01).rotation.x=.06;bx(.05,.29,.33,strap,-.3,.14,0);bx(.05,.29,.33,strap,.02,.14,0);bx(.08,.05,.02,brass,-.3,.2,.17);bx(.08,.05,.02,brass,.02,.2,.17);
@@ -35,7 +35,7 @@ function mnAmmoPack(){const g=new THREE.Group(),M=(c,r,mp)=>new THREE.MeshStanda
   /* uiLoop recolours c.m every frame: give it a harmless stand-in so the bag keeps its colours */
   m.crates.push({x,z,cd:0,m:{material:{color:{setHex(){}}}},pk:g,pack:1})})}}
 /* walk over a pack: full ammo, the pack disappears until it comes back */
-function mnPackTake(c){if(!c||c.cd>0)return;ammo.forEach((a,i)=>{if(W[i]&&!W[i].melee){a.mag=W[i].mag;a.res=W[i].res}});c.cd=30;P.bonus=(P.bonus||0)+5;toast('AMMO PACK: FULL AMMO');snd(520,.15,'square',.2)}
+function mnPackTake(c){if(!c||c.cd>0)return;ammo.forEach((a,i)=>{if(W[i]&&!W[i].melee){a.mag=W[i].mag;a.res=W[i].res}});c.cd=6;P.bonus=(P.bonus||0)+5;toast("AMMO PACK: FULL AMMO");snd(520,.15,'square',.2)}
 {const _di=doInteract;doInteract=function(){if(near&&near.pack){mnPackTake(near);return}return _di.apply(this,arguments)}}
 (function mnPackLoop(){requestAnimationFrame(mnPackLoop);try{if(!crates||!crates.length||!crates[0].pack)return;for(const c of crates){c.pk.visible=c.cd<=0;if(state==='play'&&P.alive&&c.cd<=0&&Math.hypot(P.x-c.x,P.z-c.z)<1.1)mnPackTake(c)}
  if(near&&near.pack)ip.textContent=TOUCH?'TAP: TAKE AMMO PACK':'PRESS F OR WALK OVER: AMMO PACK'}catch(e){}})();
