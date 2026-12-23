@@ -98,3 +98,10 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - hg1 `hgPeak`: rounded ridges plus a broad massif term (mountains outside the arena on both maps). hg37: natural leaf and grass tints.
 - Tests: t/lake.py (real frames, run with `pad` so the game does not pause), t/horn_shots.js, t/vol_shots.js, t/base_forest.js, t/base_quell.js.
 - Warning: on 12-23 at 15:05 a push rebuilt index.html from an older workspace and dropped 11.41-11.43 (mutts, third person, meat, armour, admin scroll) from the live game although dev/src still had them. Always rebuild index.html from the current dev/src before pushing.
+
+
+## Realistic blood (11.46), hg54.js
+- Medium/High only (`hgWorldOn()`): gore decals use wet PBR materials (`hgGoreMat` wrapper; fresh/tacky/dried = `HGBLWET` colour, roughness, reflection) with normal maps generated from each splat's alpha (`hgGoreNrm`, raised rim). Gore canvas textures are 2.5x sharper on Medium/High (hg30) and must use sRGB encoding with the standard material.
+- Flying drops are glossy, stretched along their velocity, and 40% leave a directional splat where they land (`hgPtcUpd` wrapper). Pools on natural slopes stretch downhill (`hgAlignDown`), never on steps, rocks or the dais. Small red mist on hits. Wounds are wet (`hgWoundMat` wrapper).
+- Screen blood: `hgScreenBlood(dmg)` on every hit you take (hgHitP wrapper); drops run down and fade on an overlay canvas (z-index 37).
+- Pictures: t/blood_shots.js. Check: t/sb.js.

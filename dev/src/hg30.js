@@ -3,7 +3,7 @@
    pools that spread under bodies, bloody footprints, drip trails from badly hurt tributes, heavier impact spray */
 function hgGRng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return((t^t>>>14)>>>0)/4294967296}}
 const HGGT={};
-function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind==='pool'?160:128,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),R=hgGRng(kind.length*911+v*37+11),h=W/2;
+function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind==='pool'?160:128,SC=(typeof hgWorldOn==='function'&&hgWorldOn())?2.5:1,c=document.createElement('canvas');c.width=c.height=Math.round(W*SC);const g=c.getContext('2d'),_sc=g.scale(SC,SC),R=hgGRng(kind.length*911+v*37+11),h=W/2;
  const blob=(x,y,r,a,dark)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+(dark?'78,2,5':'118,6,9')+','+a+')');gr.addColorStop(.65,'rgba('+(dark?'92,3,6':'124,8,10')+','+a*.85+')');gr.addColorStop(1,'rgba(110,6,8,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()};
  const tear=(x,y,ang,len,w,a)=>{g.save();g.translate(x,y);g.rotate(ang);const gr=g.createLinearGradient(0,0,len,0);gr.addColorStop(0,'rgba(104,4,7,'+a+')');gr.addColorStop(.7,'rgba(96,3,6,'+a*.8+')');gr.addColorStop(1,'rgba(90,3,6,0)');g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.3,-w,len*.75,-w*.35);g.quadraticCurveTo(len,0,len*.75,w*.35);g.quadraticCurveTo(len*.3,w,0,0);g.fill();blob(len*.86,0,w*.5,a,1);g.restore()};
  if(kind==='spl'){const n=3+((R()*3)|0);for(let i=0;i<n;i++){const a=R()*6.283,d=R()*14;blob(h+Math.cos(a)*d,h+Math.sin(a)*d,10+R()*13,.82,R()<.5)}
@@ -17,7 +17,7 @@ function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind
   const gr=g.createRadialGradient(h,h,2,h,h,h*.66);gr.addColorStop(0,'rgba(58,1,4,.97)');gr.addColorStop(.55,'rgba(86,3,6,.93)');gr.addColorStop(1,'rgba(128,10,12,.78)');g.fillStyle=gr;g.fill();g.shadowBlur=0;
   for(let i=0;i<5;i++){const a=R()*6.283,d=h*.58+R()*h*.1;tear(h+Math.cos(a)*d*.8,h+Math.sin(a)*d*.8,a,10+R()*20,2+R()*3,.8)}
   for(let i=0;i<14;i++){const a=R()*6.283,d=h*.7+R()*h*.2;blob(h+Math.cos(a)*d,h+Math.sin(a)*d,.8+R()*2.2,.85)}
-  g.fillStyle='rgba(255,170,160,.22)';g.beginPath();g.ellipse(h-h*.18,h-h*.2,h*.16,h*.07,-.6,0,6.283);g.fill()}
+  if(SC===1){g.fillStyle='rgba(255,170,160,.22)';g.beginPath();g.ellipse(h-h*.18,h-h*.2,h*.16,h*.07,-.6,0,6.283);g.fill()}}
  return HGGT[k]=new THREE.CanvasTexture(c)}
 /* three ages: fresh and wet, tacky, dried dark brown */
 const HGGM={},HGAGE=[0xffffff,0xd9a8a4,0x8e605a];
