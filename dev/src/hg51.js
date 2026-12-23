@@ -30,3 +30,5 @@ function hgTPPlace(){const e=cam.position,f=new THREE.Vector3(0,0,-1).applyQuate
  ['touchstart','touchmove','touchend'].forEach(n=>hgAP.addEventListener(n,e=>{e.stopPropagation();if(n==='touchmove'&&e.cancelable)e.preventDefault()},{passive:false}));
  hgAP.addEventListener('wheel',e=>{e.stopPropagation()},{passive:true});}
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(hgAP.style.display==='flex'){const H=innerHeight||600;let t=parseInt(hgAP.style.top)||124;if(H-t<300){t=10;hgAP.style.top='10px';hgAP.style.right=((hgAB.offsetWidth||0)>0?Math.max(hgAB.offsetWidth,hgInB.offsetWidth||0,hgTPBtn.offsetWidth||0)+20:140)+'px'}else hgAP.style.right='10px';hgAP.style.maxHeight=(H-t-10)+'px'}}catch(e){}}}
+/* the camera (POV) button must disappear as soon as you leave or finish the Hunger Games, also on the home page */
+setInterval(()=>{try{if(!(HGM.on&&HGM.map&&state==='play'))hgTPBtn.style.display='none'}catch(e){hgTPBtn.style.display='none'}},250);
