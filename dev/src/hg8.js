@@ -13,9 +13,8 @@ function hgFallDmg(dt){if(!P.alive||HGM.ph!=='play')return;if(!P.ground){if(HGM.
 {const _d=damageP;damageP=function(d,by){if(HGM.on&&HGM.map&&state==='play'&&by==null)return;return _d.apply(this,arguments)}}
 /* ---- blood that lies flat on whatever is under it ---- */
 let hgSmT=null;function hgSmearTex(){if(hgSmT)return hgSmT;const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(80,2,4,.0)');gr.addColorStop(.25,'rgba(90,3,5,.85)');gr.addColorStop(1,'rgba(70,0,0,.9)');g.fillStyle=gr;g.beginPath();g.ellipse(32,70,22,56,0,0,6.283);g.fill();hgSmT=new THREE.CanvasTexture(c);return hgSmT}
-function hgPlaceDecal(m,x,z,rot){/* on steps, rocks and edges the ground jumps: lay the blood flat on the surface and small enough to stay on it, never tilted into the air */
- const gp=m.geometry&&m.geometry.parameters,w=(gp&&gp.width||1)*(m.scale.x||1),hc=hgG(x,z),sp=r=>Math.max(...[[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,-r*.7],[r*.7,-r*.7],[-r*.7,r*.7]].map(o=>Math.abs(hgG(x+o[0],z+o[1])-hc)));
- if(sp(w*.5)>.1){let k=1;while(k>.2&&sp(w*.5*k)>.06)k*=.6;m.userData.fk=k;m.scale.multiplyScalar(k);m.visible=k>.2;m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,hc+.03,z);return}
+function hgPlaceDecal(m,x,z,rot){/* no blood on steps or ledges: if the ground under the mark jumps anywhere (a step edge), the mark is not shown */
+ const gp=m.geometry&&m.geometry.parameters,R=(gp&&gp.width||1)*(m.scale.x||1)*.5;for(let a=0;a<8;a++){const cx=Math.cos(a*.785),cz=Math.sin(a*.785);let h0=hgG(x,z);for(let r=.15;r<=R+.01;r+=.15){const h1=hgG(x+cx*r,z+cz*r);if(Math.abs(h1-h0)>.12){m.visible=false;m.userData.nob=1;m.position.set(x,-999,z);return}h0=h1}}
  const n=hgNormal(x,z),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),n);m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),rot));m.position.set(x,hgG(x,z),z).addScaledVector(n,.04)}
 let hgDM=null,hgSM=null;const hgDG={},hgPG1=(w,h)=>{w=Math.round(w*8)/8;h=Math.round(h*8)/8;const k=w+'x'+h;return hgDG[k]||(hgDG[k]=new THREE.PlaneGeometry(w,h))};
 const HGDMAX=1500;/* blood stays for the whole game; only an enormous pile of it ever gets thinned out */

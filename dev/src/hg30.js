@@ -22,21 +22,20 @@ function hgGoreTex(kind,v){const k=kind+v;if(HGGT[k])return HGGT[k];const W=kind
 /* three ages: fresh and wet, tacky, dried dark brown */
 const HGGM={},HGAGE=[0xffffff,0xd9a8a4,0x8e605a];
 function hgGoreMat(kind,v,st,dbl){const k=kind+v+'_'+st+(dbl?'d':'');return HGGM[k]||(HGGM[k]=new THREE.MeshBasicMaterial({map:hgGoreTex(kind,v),color:HGAGE[st],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,opacity:st===0?.95:.9,side:dbl?THREE.DoubleSide:THREE.FrontSide}))}
-/* each blood mark is its own draw, so keep only a sensible number (the oldest fade out first) */
-function hgDMax(){return typeof S!=='undefined'&&S.gfx==='high'?220:S&&S.gfx==='low'?60:130}
+function hgDMax(){return HGDMAX}
 function hgGoreAdd(kind,x,z,size,rot,asp){if(!HGM.dec)return null;while(HGM.dec.length>hgDMax()){const o=HGM.dec.shift();sc.remove(o.m)}const v=(Math.random()*(kind==='pool'?3:kind==='spl'?4:2))|0,m=new THREE.Mesh(hgPG1(size,size*(asp||1)),hgGoreMat(kind,v,0));hgPlaceDecal(m,x,z,rot==null?Math.random()*6.283:rot);sc.add(m);HGM.dec.push({m,t:1e9,kind,v,born:HGM.clock||0,st:0});return m}
 function hgDecal(x,z,size,life){return hgGoreAdd(size>1.1?'pool':'spl',x,z,size)}
 function hgSmear(x,z,dx,dz,size){return hgGoreAdd('drip',x,z,size*1.3,Math.atan2(-dx,dz)+Math.PI/2)}
 /* pools grow outwards under a body over about half a minute */
 {const _b=hgBlood;hgBlood=function(x,y,z,dx,dz,amt,pool){_b(x,y,z,dx,dz,amt,pool);try{amt=amt||12;const gx=hgG(x,z);
-  if(pool){if(!HGM.pools)HGM.pools=[];if(HGM.pools.length>44)HGM.pools.shift();const sz=1.9+Math.random()*1.3,m=hgGoreAdd('pool',x+dx*.3,z+dz*.3,sz);if(m){m.scale.setScalar(.22*(m.userData.fk||1));HGM.pools.push({m,x,z,t:0,r:sz*.42,b:HGM.clock||0})}}
+  if(pool){if(!HGM.pools)HGM.pools=[];if(HGM.pools.length>44)HGM.pools.shift();const sz=1.9+Math.random()*1.3,m=hgGoreAdd('pool',x+dx*.3,z+dz*.3,sz);if(m){m.scale.setScalar(.22);HGM.pools.push({m,x,z,t:0,r:sz*.42,b:HGM.clock||0})}}
   /* heavier impact: streaking droplets thrown along the blow and sprayed spatter on the ground ahead */
   if(amt>=10&&HGM.ptc&&HGM.ptc.length<185){const n=Math.min(10,(amt/3)|0);for(let i=0;i<n;i++){const m=new THREE.Mesh(hgPG,hgPM2);m.position.set(x,y,z);const sp=3+Math.random()*5;m.scale.set(.45,.45,1.5+Math.random()*1.2);sc.add(m);HGM.ptc.push({m,vx:dx*sp+(Math.random()-.5)*1.6,vy:.6+Math.random()*2.6,vz:dz*sp+(Math.random()-.5)*1.6,t:1.3})}}
   if(amt>=14&&(dx||dz)){const k=amt>=30?3:1;for(let i=0;i<k;i++){const d=1+Math.random()*3.2;hgGoreAdd('spl',x+dx*d+(Math.random()-.5)*.8,z+dz*d+(Math.random()-.5)*.8,.4+Math.random()*.6)}}
  }catch(e){}}}
 /* every few seconds: grow pools, dry the old blood, drip trails and bloody footprints */
 {const _p=hgPost;hgPost=function(dt,me){_p(dt,me);try{if(!HGM.on||!HGM.dec)return;HGM.gT=(HGM.gT||0)-dt;if(HGM.gT>0)return;const st=.5-HGM.gT;HGM.gT=.5;const ck=HGM.clock||0;
-  if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));p.m.scale.setScalar(f*(p.m.userData.fk||1))}
+  if(HGM.pools)for(const p of HGM.pools){if(!p.m.parent)continue;p.t+=st;const f=Math.min(1,.22+.78*(1-Math.pow(1-Math.min(1,p.t/32),2)));p.m.scale.setScalar(f)}
   HGM.gA=(HGM.gA||0)+st;if(HGM.gA>=4){HGM.gA=0;for(const o of HGM.dec){if(o.born==null)continue;const a=ck-o.born,s=a<20?0:a<110?1:2;if(s!==o.st){o.st=s;o.m.material=hgGoreMat(o.kind,o.v,s,o.dbl)}}}
   /* trails */
   const trail=(e,hurt,isP)=>{const lx=e.gLx,lz=e.gLz;e.gLx=e.x;e.gLz=e.z;if(lx==null)return;const mv=Math.hypot(e.x-lx,e.z-lz);if(mv<.35)return;
