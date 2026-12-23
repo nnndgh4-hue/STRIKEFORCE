@@ -27,7 +27,7 @@ const MOV={},P_=P;
 /* ---- 3) warehouse rules ---- */
 const WHCAP=6;
 {const _u=updBot;updBot=function(b,dt){try{if(whOn()&&!(typeof MP!=='undefined'&&MP.on)){const i=bots.indexOf(b),slot=i%BTN,team=BTI(i),lim=team===0?WHCAP-1:WHCAP;
-  if(slot>=lim){/* every frame: a respawn elsewhere must not bring an extra soldier back */b.whPark=1;b.park=1;b.dead=true;b.rt=1e9;b.rag=0;b.death=null;b.g.visible=false;b.g.position.y=-200;return}}else if(b.whPark){b.whPark=0;b.park=0;b.dead=true;b.rt=0;b.g.position.y=0;spawnBot(b)}}catch(e){}return _u.apply(this,arguments)}}
+  if(slot>=lim){/* every frame: a respawn elsewhere must not bring an extra soldier back */b.whPark=1;b.park=1;b.dead=true;b.rt=1e9;b.rag=0;b.death=null;b.g.visible=false;b.g.position.y=-200;return}}else if(b.whPark&&!(typeof HGM!=='undefined'&&HGM.on)){b.whPark=0;b.park=0;b.dead=true;b.rt=0;b.g.position.y=0;spawnBot(b)}}catch(e){}return _u.apply(this,arguments)}}
 {const _d=dropItem;dropItem=function(kind,val,x,z){if(kind==='gun'&&whOn())return;return _d.apply(this,arguments)}}
 /* only the pistol and the knife in the weapon bar, with pictures of the real models */
 {const _w=wbList;wbList=function(){if(whOn())return[1,2];return _w.apply(this,arguments)}}
@@ -58,3 +58,6 @@ function ammoBeacon(){const c=document.createElement('canvas');c.width=64;c.heig
  ['R','L'].forEach(sd=>{const b=FPW.s.bones[FPW.s.ix[sd+'_Hand']],d=SOLHAND[sd].d.clone(),g=new THREE.CylinderGeometry(.026,.03,.06,14,1,false);const c=new THREE.Mesh(g,m);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);c.position.copy(d).multiplyScalar(.012);c.renderOrder=2;c.frustumCulled=false;c.castShadow=false;b.add(c)})}catch(e){}})();
 /* warehouse ammo cans: they were dropped from the sky and landed on the roof - put each one on the floor under it */
 (function pkFloorLoop(){requestAnimationFrame(pkFloorLoop);try{if(!whOn()||!crates)return;crates.forEach(c=>{if(!c.pk||c.pkFloor)return;let y=0;try{y=groundAt(c.x,c.z,1.2,.3)}catch(e){}if(!(y>-1&&y<1.2))y=0;c.pk.position.y=y;c.pkFloor=1})}catch(e){}})();
+
+/* Hunger Games: nothing from the normal game runs there - normal soldiers stay parked, hidden and silent */
+{const _u=updBot;updBot=function(b){if(typeof HGM!=='undefined'&&HGM.on){if(b&&b.g){b.park=true;b.dead=true;b.rt=9e7;b.g.visible=false}return}return _u.apply(this,arguments)}}
