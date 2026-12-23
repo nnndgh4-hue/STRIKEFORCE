@@ -50,3 +50,9 @@ as far as a three.js web page allows. Be honest with the user about what was not
 ## Order and handoff
 Chat A: items 1,2,3,5 first (they affect every map), then 4,6,7,8,9. Chat B: mansion first.
 Each chat appends a short "done / in progress / next" list to the end of this file when it pushes, so the other chat can see it.
+
+## Status of Chat A (updated Dec 23 evening)
+Module numbers used by Chat A: hg56 (blood), hg57 (reloads), hg58 (casings), hg59 (slide pose), hg70 (scope), hg71 (body-cam: set `SZBC.auto=1` to switch it on for metro/mansion/neon/frost/outpost), hg72 (dust/smoke), hg73 (gloved hands). Chat B: use hg60-hg69 and hg74+.
+Done: helmets, blood (not in Hunger Games), reloads per gun class, casings, slide pose (normal + Hunger Games), sniper scope, hands, dust/smoke, body-cam module.
+deploy.sh runs patch_other.py which adds the slide flag to hg10/hg12 (one-line patches).
+Not done by Chat A: further character/gun model upgrades.
