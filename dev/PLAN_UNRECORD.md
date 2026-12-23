@@ -69,3 +69,8 @@ Next: snow and sand trails (frost/outpost), arena and dockyard realism passes.
 ## Status of Chat B (Dec 23, late)
 Done since last: realism pass on arena, dock, neon, frost, outpost (hg65: snow/sand/wet asphalt/concrete ground, Blender crates via Cr, HG pine trees via Cy on frost, automatic clutter along walls with free-path checks, neon posters, softer frost light), snow and sand trails (hg64: prints, slide streaks, landing marks for player and bots, outdoors only). Blender scripts for all props in dev/tools/blender/maps. Map test passes on all six maps (no floating pieces; unreached pockets only where the original layouts already had them).
 Next: more detail on building walls and roofs, then another look at each map.
+
+## Status of Chat B (Dec 23, ~20:30)
+New modules: hg66 (real body-cam lens pass over the picture, uses szbcWant; hides Chat A's chunky grain canvas #szbcg and flat vignette), hg67 (signs pressed onto their wall, turned to face out, backing plate), hg68 (wall grime gradient + weather particles), hg69 (skyline facades + real mountain meshes), hg75 (outside-wall detail: bases, cornices, drainpipes, cables, AC units, vents, lamps), hg76 (neon halos/street reflections, frost snow caps + icicles, outpost sand drifts, mansion sunbeams), hg77 (512px weathered textures for brick/panel/metal/grate/tile/wood), hg79 (rebuilds maps that were built before the map modules loaded — must stay the LAST module).
+Pickups (medkits, ammo packs) are per player and come back after 6 s.
+Next: performance check on phones/iPad with everything on; more passes as the user asks.
