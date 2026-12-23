@@ -302,11 +302,11 @@
 
 const HGDRC=new THREE.Raycaster(),HGDDN=new THREE.Vector3(0,-1,0);
 /* what sits on top of the terrain under this patch (steps, dais, rocks, crates, huts): rays straight down, only where something is there */
-function hgDecalRecv(x,z,R){let any=false;for(let j=-1;j<=1&&!any;j++)for(let i=-1;i<=1;i++){const px=x+i*R*.75,pz=z+j*R*.75;if(hgG(px,pz)>hgH(px,pz)+.04){any=true;break}}
- const L=hgWList().slice(),hits=new Map();if(HGM.corn)HGM.corn.traverse(o=>{const mt=o.material;if(o.isMesh&&!L.includes(o)&&o.geometry&&o.geometry.attributes.normal&&!(mt&&mt.metalness>.4))L.push(o)});if(!any){/* objects without a height entry (crates, huts): one look straight down at the centre */}
- for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!any&&(i||j))continue;const px=x+i*R*.75,pz=z+j*R*.75;HGDRC.set(new THREE.Vector3(px,hgH(px,pz)+3,pz),HGDDN);HGDRC.far=6;const hs=HGDRC.intersectObjects(L,false),gh=hgH(px,pz),h=hs.find(q=>q.point.y>gh+.05&&q.point.y<gh+1.3&&!(q.object.material&&(q.object.material.transparent||q.object.material.metalness>.4)));
-  if(h&&h.point.y>hgH(px,pz)+.05&&h.point.y<hgH(px,pz)+1.3&&h.object.geometry&&h.object.geometry.attributes.normal){const k=h.object.uuid+'|'+(h.instanceId==null?-1:h.instanceId);const o=hits.get(k);if(!o)hits.set(k,{o:h.object,id:h.instanceId,top:h.point.y});else o.top=Math.max(o.top,h.point.y)}}
- return[...hits.values()].slice(0,3)}
+function hgDecalRecv(x,z,R,dense){let any=false;for(let j=-1;j<=1&&!any;j++)for(let i=-1;i<=1;i++){const px=x+i*R*.75,pz=z+j*R*.75;if(hgG(px,pz)>hgH(px,pz)+.04){any=true;break}}
+ const L=hgWList().slice(),hits=new Map();HGM.recvC=null;if(HGM.corn)HGM.corn.traverse(o=>{const mt=o.material;if(o.isMesh&&!L.includes(o)&&o.geometry&&o.geometry.attributes.normal&&!(mt&&mt.metalness>.4))L.push(o)});if(!any){/* objects without a height entry (crates, huts): one look straight down at the centre */}
+ const G=dense?2:1;for(let j=-G;j<=G;j++)for(let i=-G;i<=G;i++){if(!any&&(i||j))continue;const px=x+i*R*.75/G,pz=z+j*R*.75/G;HGDRC.set(new THREE.Vector3(px,hgH(px,pz)+3,pz),HGDDN);HGDRC.far=6;const hs=HGDRC.intersectObjects(L,false),gh=hgH(px,pz),h=hs.find(q=>q.point.y>gh+.05&&q.point.y<gh+1.3&&!(q.object.material&&(q.object.material.transparent||q.object.material.metalness>.4)));
+  if(h&&h.point.y>hgH(px,pz)+.05&&h.point.y<hgH(px,pz)+1.3&&h.object.geometry&&h.object.geometry.attributes.normal){const k=h.object.uuid+'|'+(h.instanceId==null?-1:h.instanceId);if(!i&&!j)HGM.recvC=h.point.y;const o=hits.get(k);if(!o)hits.set(k,{o:h.object,id:h.instanceId,top:h.point.y});else o.top=Math.max(o.top,h.point.y)}}
+ const out=[...hits.values()].slice(0,3);out.cTop=HGM.recvC;out.tgs=L.filter(o=>{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere;if(!b)return false;const c=b.center.clone().applyMatrix4(o.matrixWorld);return o.isInstancedMesh?false:Math.hypot(c.x-x,c.z-z)<b.radius*Math.max(o.scale.x,o.scale.z)+R+1});return out}
 function hgProjOnto(o,id,pos,q,size,d){let m=o;if(id!=null&&o.isInstancedMesh){const im=new THREE.Matrix4();o.getMatrixAt(id,im);o.updateMatrixWorld();m=new THREE.Mesh(o.geometry);m.matrixAutoUpdate=false;m.matrixWorld.multiplyMatrices(o.matrixWorld,im)}else o.updateMatrixWorld();
  try{const g=new THREE.DecalGeometry(m,pos,new THREE.Euler().setFromQuaternion(q),size);if(!g.attributes.position||!g.attributes.position.count)return null;
   const p=g.attributes.position,nn=g.attributes.normal,uv=g.attributes.uv;
@@ -314,25 +314,42 @@ function hgProjOnto(o,id,pos,q,size,d){let m=o;if(id!=null&&o.isInstancedMesh){c
   if(d&&uv)for(let i=0;i<p.count;i++){const ny=nn.getY(i);if(Math.abs(ny)>.55)continue;const x=p.getX(i),y=p.getY(i),z=p.getZ(i),hx=nn.getX(i),hz=nn.getZ(i),hl=Math.hypot(hx,hz)||1,ox=hx/hl,oz=hz/hl;
    let top=y;for(let k=1;k<=6;k++){const t=Math.max(hgDais(x-ox*.06*k,z-oz*.06*k),hgRockTop(x-ox*.06*k,z-oz*.06*k));if(t>top)top=t}const drop=Math.max(0,top-y);
    uv.setXY(i,uv.getX(i)+drop*(ox*d.U.x+oz*d.U.z)/size.x,uv.getY(i)+drop*(ox*d.V.x+oz*d.V.z)/size.y)}
-  for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+nn.getX(i)*.012,p.getY(i)+nn.getY(i)*.012,p.getZ(i)+nn.getZ(i)*.012);return g}catch(e){return null}}
+  for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+nn.getX(i)*.012,p.getY(i)+nn.getY(i)*.012,p.getZ(i)+nn.getZ(i)*.012);
+  /* blood only flows down: drop any piece higher than the top of what it landed on (nothing left standing in the air) */
+  if(d&&d.cap!=null){const keep=[],tst=p.count<=1500,C=new THREE.Vector3(),Nn=new THREE.Vector3(),rc=HGDRC,tg=[m].concat(d.tgs||[]);
+   const open=(x,y,z,below)=>{rc.set(new THREE.Vector3(x,y,z),HGDDN);rc.far=6;const h=rc.intersectObjects(tg,false)[0];return!h||h.point.y<below};
+   for(let t=0;t<p.count;t+=3){if(!(p.getY(t)<=d.cap&&p.getY(t+1)<=d.cap&&p.getY(t+2)<=d.cap))continue;
+    if(tst){C.set((p.getX(t)+p.getX(t+1)+p.getX(t+2))/3,(p.getY(t)+p.getY(t+1)+p.getY(t+2))/3,(p.getZ(t)+p.getZ(t+1)+p.getZ(t+2))/3);Nn.set(nn.getX(t)+nn.getX(t+1)+nn.getX(t+2),nn.getY(t)+nn.getY(t+1)+nn.getY(t+2),nn.getZ(t)+nn.getZ(t+1)+nn.getZ(t+2)).normalize();
+     if(Nn.y<-.4)continue;
+     if(Nn.y>.5){rc.set(new THREE.Vector3(C.x,d.cap+.6,C.z),HGDDN);rc.far=8;const h=rc.intersectObjects(tg,false)[0];if(h&&h.point.y>C.y+.06)continue}
+     else{const ox=C.x+Nn.x*.09,oz=C.z+Nn.z*.09;if(!open(ox,d.cap+.6,oz,C.y-.02))continue;if(hgH(ox,oz)>C.y+.02)continue}}
+    keep.push(t)}if(keep.length*3<p.count){if(!keep.length)return null;const ng=new THREE.BufferGeometry();for(const nm of['position','normal','uv']){const A=g.attributes[nm];if(!A)continue;const it=A.itemSize,arr=new Float32Array(keep.length*3*it);let o=0;for(const t of keep)for(let v=0;v<3;v++)for(let c=0;c<it;c++)arr[o++]=A.array[(t+v)*it+c];ng.setAttribute(nm,new THREE.BufferAttribute(arr,it))}g.dispose();return ng}}
+  return g}catch(e){return null}}
 /* the terrain part: a grid that follows the ground, laid out exactly like the flat splat it replaces */
 function hgGroundPatch(c,U,V,w,h,N){const pos=[],uv=[],idx=[];
  /* on the Cornucopia's steps the grid follows each step at fine spacing, so the blood runs over every edge and down every riser */
  let dais=false;for(let j=-1;j<=1&&!dais;j++)for(let i=-1;i<=1;i++){const x=c.x+U.x*i*w*.5+V.x*j*h*.5,z=c.z+U.z*i*w*.5+V.z*j*h*.5;if(hgDais(x,z)>0){dais=true;break}}
- if(HGM.gpNoDais)dais=false;if(dais)N=Math.min(36,Math.max(N,Math.ceil(Math.max(w,h)/.07)));const hf=dais?(x,z)=>Math.max(hgH(x,z),hgDais(x,z))+.025:(x,z)=>hgH(x,z)+.03;
+ dais=false;if(dais)N=Math.min(36,Math.max(N,Math.ceil(Math.max(w,h)/.07)));const hf=dais?(x,z)=>Math.max(hgH(x,z),hgDais(x,z))+.025:(x,z)=>hgH(x,z)+.03;
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*w,b=(j/N-.5)*h,x=c.x+U.x*a+V.x*b,z=c.z+U.z*a+V.z*b;pos.push(x,hf(x,z),z);uv.push(i/N,j/N)}
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;idx.push(a,a+1,b,a+1,b+1,b)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+ const inD=[];for(let k=0;k<pos.length;k+=3)inD.push(hgDais(pos[k],pos[k+2])>0||hgDais(pos[k],pos[k+2]+.3)>0||hgDais(pos[k]+.3,pos[k+2])>0||hgDais(pos[k]-.3,pos[k+2])>0||hgDais(pos[k],pos[k+2]-.3)>0);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;if(inD[a]||inD[a+1]||inD[b]||inD[b+1])continue;idx.push(a,a+1,b,a+1,b+1,b)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 /* rebuild a splat as terrain patch + projected pieces; f is the pool's growth (0..1) */
-function hgWrapDecal(m,f){const d=m.userData.wd;if(!d)return;if(!d.recv)d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5);HGM.gpNoDais=d.recv.length>0;const w=d.w*f,h=d.h*f,R=Math.max(w,h)*.5;
+function hgWrapDecal(m,f){const d=m.userData.wd;if(!d)return;if(!d.recv){d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5);if(!d.recv.length&&hgDais(d.c.x,d.c.z)>0)d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5,1)}d.onDais=hgDais(d.c.x,d.c.z)>0;const w=d.w*f,h=d.h*f,R=Math.max(w,h)*.5;
  for(let i=m.children.length-1;i>=0;i--){const c=m.children[i];m.remove(c);c.geometry&&c.geometry.dispose()}
  if(m.geometry&&m.geometry.userData.wrap)m.geometry.dispose();const g=hgGroundPatch(d.c,d.U,d.V,w,h,d.k==='pool'?Math.min(16,6+Math.ceil(R*3)):Math.min(10,4+Math.ceil(R*4)));g.userData.wrap=1;m.geometry=g;
  if(!d.recv)d.recv=hgDecalRecv(d.c.x,d.c.z,Math.max(d.w,d.h)*.5);
- for(const r of d.recv){const pos=new THREE.Vector3(d.c.x,r.top-.3,d.c.z),pg=hgProjOnto(r.o,r.id,pos,d.q,new THREE.Vector3(w,h,1.1),d);
+ d.tgs=d.recv.tgs||[];for(const r of d.recv){d.cap=d.onDais?(d.recv.cTop!=null?d.recv.cTop:hgH(d.c.x,d.c.z)+.02)+.03:r.top+.03;const pos=new THREE.Vector3(d.c.x,r.top-.53,d.c.z),pg=hgProjOnto(r.o,r.id,pos,d.q,new THREE.Vector3(w,h,1.1),d);
   if(pg){const pm=new THREE.Mesh(pg,m.material);pm.userData.nr=1;pm.renderOrder=m.renderOrder;pm.onBeforeRender=()=>{pm.material=m.material};m.add(pm)}}}
 {const _ga=hgGoreAdd;hgGoreAdd=function(kind,x,z,size,rot,asp){const m=_ga.apply(this,arguments);try{if(!m||!hgWorldOn()||kind==='foot')return m;const gp=m.geometry.parameters||{};const w=gp.width||size,h=gp.height||size*(asp||1);
   const q=m.quaternion.clone(),U=new THREE.Vector3(1,0,0).applyQuaternion(q),V=new THREE.Vector3(0,1,0).applyQuaternion(q);U.y=0;V.y=0;U.normalize();V.normalize();
   /* the projector looks straight down, turned the same way as the splat */
   const qd=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(0,1,0));const ang=Math.atan2(U.z,U.x);const qp=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-ang).multiply(qd);
-  m.userData.wd={k:kind,c:new THREE.Vector3(x,0,z),U,V,w,h,q:qp};const f=m.scale.x;m.position.set(0,0,0);m.quaternion.identity();m.scale.setScalar(1);hgWrapDecal(m,f||1);m.userData.wf=f||1}catch(e){if(!HGM.wdErr){HGM.wdErr=1;console.error('wrapdecal',e)}}return m}}
+  m.userData.wd={k:kind,c:new THREE.Vector3(x,0,z),U,V,w,h,q:qp};const f=m.scale.x;m.position.set(0,0,0);m.quaternion.identity();m.scale.setScalar(1);hgWrapDecal(m,f||1);m.userData.wf=f||1;
+  if(m.userData.wd.onDais&&(!m.userData.wd.recv.length||kind!=='pool')){sc.remove(m);const i=HGM.dec.findIndex(o=>o.m===m);if(i>=0)HGM.dec.splice(i,1);return null}}catch(e){if(!HGM.wdErr){HGM.wdErr=1;console.error('wrapdecal',e)}}return m}}
 /* growing pools: rebuild as they spread instead of stretching a flat plane */
 function hgDecalGrow(m,f){if(!m.userData.wd){m.scale.setScalar(f);return}if(Math.abs(f-(m.userData.wf||0))<.12&&f<1)return;if(m.userData.wf===1&&f>=1)return;m.userData.wf=f>=.995?1:f;hgWrapDecal(m,m.userData.wf)}
+
+/* Low graphics keeps flat splats: shrink any that would hang over an edge (steps, rocks, banks) until they lie flat on what is under them, or skip them */
+function hgFlatFits(x,z,R,n){const c=hgG(x,z);for(let k=0;k<8;k++){const a=k/8*6.283,px=x+Math.cos(a)*R,pz=z+Math.sin(a)*R,gy=hgG(px,pz),exp=c-((px-x)*n.x+(pz-z)*n.z)/Math.max(.2,n.y);if(Math.abs(gy-exp)>.08)return false}return true}
+{const _ga=hgGoreAdd;hgGoreAdd=function(kind,x,z,size,rot,asp){if(hgWorldOn()||kind==='foot')return _ga.apply(this,arguments);let s=size;const n=hgNormal(x,z),A=asp||1;
+ while(s>.12&&!hgFlatFits(x,z,s*.5*Math.max(1,A),n))s*=.7;if(s<=.12)return null;return _ga.call(this,kind,x,z,s,rot,asp)}}

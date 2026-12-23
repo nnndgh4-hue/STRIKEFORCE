@@ -112,3 +112,4 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - Faces that drop away (step risers, rock sides) get their UVs unfolded so the splat continues over the edge. Growing pools rebuild in steps (`hgDecalGrow`, called from the hg30 pool growth).
 - Wall splats (hg32 `hgWallPatch`) use a finer 8x8 surface grid on Medium/High.
 - Pictures: t/wrap_shots.js. Known look: where a big pool covers a riser it reads as a fairly plain red face.
+- No floating blood: projected blood is capped at the height where it landed (on the dais) and only exposed faces are kept (tops visible from above; side faces only with open air and lower ground in front). The ground grid is cut away under the Cornucopia platform. Small splats are not drawn on the steps (pools are). Wall splats drop any grid triangle whose ray missed the surface. Low graphics shrinks flat splats until they lie flat, or skips them (`hgFlatFits`).
