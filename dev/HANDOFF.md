@@ -87,3 +87,14 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - hg51.js: THIRD PERSON, Hunger Games only (H key / 👁 button; `HGTP.m` 0/1/2, saved in localStorage). A wrapper on `R.render` moves the camera only for the draw and puts it back; your body comes from hg41 `hgSelfMake` (real materials in third person; a simple body on Low).
 - Tests: t/mutt.js, t/meat.js, t/arm.js (run5.py); pictures t/s19.js, t/s20.js, t/s21.js (shot.py).
 - Not checked on a real device: frame rate with many mutts on iPad High (about 25 draw calls per wolf), and third person with touch controls.
+
+
+## Water, swimming, Blender assets, realism pass (11.45)
+- Walking on water bug: `hgG` (hg1) floored the ground at 0 in the forest (and `hgDais`/`hgRockTop` return 0 away from them), so lake beds below 0 were never reached. In water (h<0 and hgDepth>0) those zero floors are now skipped. hg52 also wraps `groundAt` so the player reaches the lake bed.
+- hg52.js: swimming (reuses the main game's WTRP approach: `WTRP.phys`/`WTRP.sp` are wrapped for HG): float with head out when water is deeper than 1.25 m, Space up, crouch dives; bots float (`b.swim`) and paddle; stroke sounds/splashes; underwater tint (`hgUW`).
+- Low-graphics water outline (hg1): edge points that never reach higher ground drop to the ground, so no floating edge (checked with t/wfl5.js on both maps, low/med/high: ALL OK).
+- Blender pipeline: Blender runs headless in the workspace (`pip install bpy`). dev/tools/blender/horn.py rebuilds the horn surface from the game's own `hgHornAt` formula, makes a fine detailed copy and bakes normal+AO; comp_horn.py composes colour/normal/rma (R=AO, G=roughness, B=metal); bpack.py writes hgblend.js (repo root, ~1.2 MB, Medium/High only, loaded by hg53 `hgBlendLoad`).
+- hg53.js: `hgHornUp` swaps the horn (marked in hg40 via `HGWR.hornM`) to the baked PBR material with uv=(around, along). Volcano ground layer `HGVOLC` injected after color_fragment in the hg37 ground shader (50th map only; shape unchanged so lava paths are unchanged).
+- hg1 `hgPeak`: rounded ridges plus a broad massif term (mountains outside the arena on both maps). hg37: natural leaf and grass tints.
+- Tests: t/lake.py (real frames, run with `pad` so the game does not pause), t/horn_shots.js, t/vol_shots.js, t/base_forest.js, t/base_quell.js.
+- Warning: on 12-23 at 15:05 a push rebuilt index.html from an older workspace and dropped 11.41-11.43 (mutts, third person, meat, armour, admin scroll) from the live game although dev/src still had them. Always rebuild index.html from the current dev/src before pushing.

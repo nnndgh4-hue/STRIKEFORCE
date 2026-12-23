@@ -26,7 +26,9 @@ HGFL.forEach(c=>{c.h=hgBase0(c.x,c.z)});
 function hgBase(x,z){let h=hgBase0(x,z);for(const c of HGFL){const d=Math.hypot(x-c.x,z-c.z);if(d<22){const k=1-hgss(9,21,d);h+=(c.h-h)*k}}return h}
 /* rugged mountain shapes: sharp ridges and gullies at many sizes */
 function hgVn(x,y){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,h=(a,b)=>{let n=(a*374761393+b*668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296},u=f*f*(3-2*f),v=g*g*(3-2*g);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v}
-function hgPeak(x,y){const wx=hgVn(x*1.7+5,y*1.7)*.7,wy=hgVn(x*1.7,y*1.7+8)*.7;let s=0,a=.55,p=1;for(let o=0;o<5;o++){const n=1-Math.abs(hgVn((x+wx)+o*17.3,(y+wy)-o*9.1)*2-1);s+=a*n*n*p;p=Math.min(1,n*1.5);x*=2.07;y*=2.07;a*=.5}return s}
+function hgPeak(x,y){const x0=x,y0=y,wx=(hgVn(x*.9+5,y*.9)-.5)*1.1,wy=(hgVn(x*.9,y*.9+8)-.5)*1.1;let s=0,a=.6,p=1;for(let o=0;o<5;o++){const v=hgVn((x+wx)+o*17.3,(y+wy)-o*9.1)*2-1,n=1-Math.sqrt(v*v+.018);s+=a*n*n*p;p=Math.min(1,Math.max(0,n*1.35));x*=2.03;y*=2.03;a*=.42}
+ /* broad massifs under the ridges, so peaks rise out of mountains instead of standing alone like needles */
+ const m=hgVn(x0*.33+11,y0*.33-4);return s*.72+m*m*.38}
 function hgBorder(x,z){const m=Math.max(Math.abs(x),Math.abs(z)),b=hgss(HGR-14,HGR+30,m);return b?b*(40+8*Math.sin(x*.08+z*.06))+(m>HGR+4?hgss(HGR+4,HGR+46,m)*(hgPeak(x*.021+50,z*.021)*(HGM.q?95:46)-10):0):0}
 function hgH(x,z){let h=hgBase(x,z);for(const p of HGP){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r*2.1){const k=1-hgss(p.r*1.05,p.r*2,d);h+=(p.b0-h)*k;h-=p.d*(1-hgss(0,p.r*1.05,d))}}return h+hgBorder(x,z)}
 HGP.forEach(p=>{p.b0=hgBase(p.x,p.z);p.L=p.b0-.55;p.sr=0;for(let d=0;d<p.r*2;d+=.1){if(hgH(p.x+d,p.z)>=p.L){p.sr=d;break}}});
@@ -55,7 +57,7 @@ function hgPush(o,rad){for(let k=0;k<3;k++){const c=hgHit(o.x,o.z,rad);if(!c)ret
 const hgPlat=i=>{const a=i*6.2831853/HGPN;return[Math.cos(a)*HGPR,Math.sin(a)*HGPR]};
 function hgOnPlat(x,z){for(let i=0;i<HGPN;i++){const p=hgPlat(i);if(Math.hypot(x-p[0],z-p[1])<1.62)return i}return -1}
 function hgDais(x,z){const r=Math.hypot(x,z);return r<8?1.1:r<10.6?1.1*(10.6-r)/2.6:0}
-function hgG(x,z){const h=hgH(x,z);return Math.max(h,hgRockTop(x,z),hgOnPlat(x,z)>=0?HGTOP:(HGM.q?-1e9:0),hgDais(x,z))}
+function hgG(x,z){const h=hgH(x,z);if(h<0&&!HGM.q&&hgDepth(x,z)>.01){const r=hgRockTop(x,z),d=hgDais(x,z);return Math.max(h,r>0?r:-1e9,d>0?d:-1e9,hgOnPlat(x,z)>=0?HGTOP:-1e9)}return Math.max(h,hgRockTop(x,z),hgOnPlat(x,z)>=0?HGTOP:(HGM.q?-1e9:0),hgDais(x,z))}
 function hgSlope(x,z){return Math.hypot(hgG(x+.6,z)-hgG(x-.6,z),hgG(x,z+.6)-hgG(x,z-.6))/1.2}
 function hgB64(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
 function hgGeo(d){const P=new Uint16Array(hgB64(d.p)),U=new Uint16Array(hgB64(d.u)),O=new Int8Array(hgB64(d.o)),I=new Uint16Array(hgB64(d.i)),pos=new Float32Array(d.n*3),uv=new Float32Array(d.n*2),nor=new Float32Array(d.n*3);
@@ -94,7 +96,7 @@ MD.hg={n:'THE ARENA',d:'A huge forest with a cornucopia in the middle.',gc:'#4f7
   /* water: the same water as capture the flag */
   {const wt=new THREE.TextureLoader().load('data:image/jpeg;base64,'+WTR.img);wt.wrapS=wt.wrapT=THREE.MirroredRepeatWrapping;wt.encoding=THREE.sRGBEncoding;wt.anisotropy=4;HGM.wtx=wt;
    HGP.forEach(p=>{const SEG=72,pos=new Float32Array((SEG+2)*3),uv=new Float32Array((SEG+2)*2),nor=new Float32Array((SEG+2)*3),idx=[];nor[1]=1;uv[0]=.5;uv[1]=.5;
-    for(let i=0;i<SEG;i++){const a=i/SEG*6.2832;let r=.5;while(r<p.r*(p.river?4:2.4)&&hgH(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<p.L)r+=.12;r=Math.max(.6,r-.2);const x=Math.cos(a)*r,z=Math.sin(a)*r,k=i+1;pos[k*3]=x;pos[k*3+1]=0;pos[k*3+2]=z;nor[k*3+1]=1;const sc2=p.big?.09:.22;uv[k*2]=.5+x*sc2*.2;uv[k*2+1]=.5+z*sc2*.2;idx.push(0,k,k%SEG+1)}
+    for(let i=0;i<SEG;i++){const a=i/SEG*6.2832;let r=.5;while(r<p.r*(p.river?4:2.4)&&hgH(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<p.L)r+=.12;r=Math.max(.6,r-.2);const x=Math.cos(a)*r,z=Math.sin(a)*r,k=i+1;pos[k*3]=x;pos[k*3+1]=Math.min(0,hgH(p.x+x,p.z+z)-p.L+.02);pos[k*3+2]=z;nor[k*3+1]=1;const sc2=p.big?.09:.22;uv[k*2]=.5+x*sc2*.2;uv[k*2+1]=.5+z*sc2*.2;idx.push(0,k,k%SEG+1)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);
     const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:wt,color:0xbfe4ff,transparent:true,opacity:.82,roughness:.12,metalness:.15,side:THREE.DoubleSide,depthWrite:false,emissive:0x0a2a44,emissiveIntensity:.5}));m.position.set(p.x,p.L,p.z);m.renderOrder=3;sc.add(m);HGM.waters.push(m)})}
   /* the 24 platforms */
