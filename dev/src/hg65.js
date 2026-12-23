@@ -27,13 +27,14 @@ const MNCLUT={neon:[['dumpster',3,['#2e5a3a','#3a4a6a','#5a3a2a']],['trashcan',4
  frost:[['drift',7],['drum',5,['#d86a20','#2a6a9a','#c8c8c8']],['tank',2],['generator',2],['pallet',4],['boxes',3],['planks',3],['jerry',2]],
  arena:[['drum',3,['#3a5a7a','#8a8a8a','#7a2a22']],['pallet',4],['boxes',3],['planks',2],['tank',2],['generator',2]],
  dock:[['pallet',5],['drum',4,['#2a4a7a','#8a3a22','#5a6a3a']],['tyres',3],['boxes',3],['planks',2],['cone',2],['dumpster',1,['#3a4a6a']],['jerry',2]],
+ metro:[['boxes',5],['planks',3],['bags',3],['pallet',1],['drum',1,['#6a4a2a']]],
  outpost:[['rocks',4],['sandbags',6],['jerry',4],['tyres',3],['drum',4,['#5a6a3a','#7a4a2a','#4a4a3a']],['pallet',3],['planks',3],['generator',1],['boxes',3]]};
 function mnFoot(n){const P=MNC[n];let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];P.forEach(p=>{for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i+3])}});return{w:b[0]-a[0],h:b[1]-a[1],d:b[2]-a[2]}}
 function mnFree(x0,z0,x1,z1,y0,y1,skip){for(const c of cols){if(c===skip)continue;if(c.a<x1&&c.b>x0&&c.c<z1&&c.d>z0&&c.lo<y1&&c.hi>y0)return false}return true}
 function mnClutter(key,dens){const L=MNCLUT[key];if(!L||MZ.dry)return;const bag=[];L.forEach(([n,w,cs])=>{for(let i=0;i<w;i++)bag.push([n,cs])});
  const walls=cols.filter(c=>c.hi-c.lo>2.2&&c.lo<.1&&Math.max(c.b-c.a,c.d-c.c)>2.6&&Math.min(c.b-c.a,c.d-c.c)<1.6).slice();let placed=0;
  for(const wl of walls){const ax=wl.b-wl.a>wl.d-wl.c,len=ax?wl.b-wl.a:wl.d-wl.c;
-  for(const side of[1,-1])for(let u=1.2;u<len-1.2;u+=2.4+Math.random()*1.6){if(Math.random()>dens||placed>70)continue;const pick=bag[(Math.random()*bag.length)|0],n=pick[0],f=mnFoot(n),dep=f.d+.04,wid=f.w;
+  for(const side of[1,-1])for(let u=1.2;u<len-1.2;u+=2.4+Math.random()*1.6){if(Math.random()>dens||placed>110)continue;const pick=bag[(Math.random()*bag.length)|0],n=pick[0],f=mnFoot(n),dep=f.d+.04,wid=f.w;
    let x,z,r,fx0,fz0,fx1,fz1,cx0,cz0,cx1,cz1;
    if(ax){x=wl.a+u;z=side>0?wl.d+dep/2+.02:wl.c-dep/2-.02;r=side>0?0:1;fx0=x-wid/2;fx1=x+wid/2;fz0=z-dep/2;fz1=z+dep/2;cx0=fx0;cx1=fx1;cz0=side>0?fz1:fz0-1.3;cz1=side>0?fz1+1.3:fz0}
    else{z=wl.c+u;x=side>0?wl.b+dep/2+.02:wl.a-dep/2-.02;r=side>0?2:3;fz0=z-wid/2;fz1=z+wid/2;fx0=x-dep/2;fx1=x+dep/2;cz0=fz0;cz1=fz1;cx0=side>0?fx1:fx0-1.3;cx1=side>0?fx1+1.3:fx0}
@@ -43,13 +44,29 @@ function mnClutter(key,dens){const L=MNCLUT[key];if(!L||MZ.dry)return;const bag=
    if(groundAt(x,z,0,.2)>.05)continue;
    const cs=pick[1],c=cs?cs[(Math.random()*cs.length)|0]:undefined;mnM(n,x,z,{r,c:n==='drift'?'#eef3f8':c,hi:n==='drift'});placed++}}
  return placed}
-for(const k of MNREAL){const d=MD[k];if(!d)continue;const p0=d.pve,b0=d.pvp&&d.pvp.build;d.pve=function(){p0.apply(this,arguments);try{mnClutter(k,.68)}catch(e){console.error('clutter',e)}};if(b0)d.pvp.build=function(){b0.apply(this,arguments);try{mnClutter(k,.5)}catch(e){console.error('clutter',e)}}}
+for(const k of MNREAL){const d=MD[k];if(!d)continue;const p0=d.pve,b0=d.pvp&&d.pvp.build;d.pve=function(){p0.apply(this,arguments);try{mnClutter(k,.85)}catch(e){console.error('clutter',e)}};if(b0)d.pvp.build=function(){b0.apply(this,arguments);try{mnClutter(k,.6)}catch(e){console.error('clutter',e)}}}
 /* frost: less glare so the snow shows its shape; a colder, softer light */
 try{MD.frost.sun=[0xe4eeff,1.0,[30,55,-30]];MD.frost.hemi=[0xd0def4,0x8a98aa,.78];MD.frost.fog=0xd4e0ec}catch(e){}
 /* neon: posters and graffiti on the brick walls (looks only) */
 {const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');let s=99;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
  for(let i=0;i<4;i++){const x=i*128;g.fillStyle=['#1c2a4a','#5a1a2a','#e8d8b8','#1a3a2a'][i];g.fillRect(x+6,10,116,236);g.fillStyle=['#ff3fb0','#ffd23a','#222','#4affc8'][i];g.font='900 34px sans-serif';g.fillText(['LIVE','NOIR','2087','DRIFT'][i],x+14,70);g.fillRect(x+14,90,96,6);g.font='700 13px sans-serif';g.fillText('NEON DISTRICT',x+14,120);
   for(let k=0;k<30;k++){g.fillStyle=`rgba(0,0,0,${r()*.25})`;g.fillRect(x+6+r()*116,10+r()*236,2+r()*12,1+r()*4)}g.fillStyle='rgba(255,255,255,.15)';g.fillRect(x+6+r()*60,200,60,40)}
- const t=new THREE.CanvasTexture(c);MZPT.poster=t;MZUS.poster=1}
-{const _m=MD.neon.pve;MD.neon.pve=function(){_m.apply(this,arguments);if(MZ.dry)return;let n=0;for(const w of cols.slice()){if(n>26)break;if(w.hi-w.lo<3||w.lo>.1)continue;const ax=w.b-w.a>w.d-w.c,len=ax?w.b-w.a:w.d-w.c;if(len<3||Math.random()<.55)continue;const u=1+Math.random()*(len-2),y=1.2+Math.random()*.4,s=Math.random()<.5?1:-1;
-  if(ax){const x=w.a+u,z=s>0?w.d+.012:w.c-.012;if(!mnFree(x-.5,z-.05,x+.5,z+.05,y,y+1,w))continue;Bn(x-.45,z-.006,x+.45,z+.006,y,y+1.3,['#ffffff','poster'])}else{const z=w.c+u,x=s>0?w.b+.012:w.a-.012;if(!mnFree(x-.05,z-.5,x+.05,z+.5,y,y+1,w))continue;Bn(x-.006,z-.45,x+.006,z+.45,y,y+1.3,['#ffffff','poster'])}n++}}}
+ const t=new THREE.CanvasTexture(c);MZPT.poster=t;MZUS.poster=1;
+ /* one material per poster design (each a quarter of the sheet) */const M=[0,1,2,3].map(i=>{const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(.25,1);tt.offset.set(i*.25,0);return new THREE.MeshStandardMaterial({map:tt,roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})});
+ window.mnPoster=(x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.3),M[(Math.random()*4)|0]);m.position.set(x,y,z);m.rotation.y=ry;m.rotation.z=(Math.random()-.5)*.06;m.receiveShadow=true;sc.add(m)}}
+{const _m=MD.neon.pve;MD.neon.pve=function(){_m.apply(this,arguments);if(MZ.dry)return;let n=0;
+ /* posters only go on visible brick walls, flat against their face, where nothing else covers that spot */
+ const vis=(x,y,z)=>MZ.rec.some(r=>r[7]!=='g'&&r[7]!=='e'&&x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]&&y>r[4]&&y<r[5]);
+ for(const w of MZ.rec.slice()){if(n>26)break;if(w[7]==='g'||w[7]==='e'||w[5]-w[4]<3||w[4]>.1)continue;const ax=w[2]-w[0]>w[3]-w[1],len=ax?w[2]-w[0]:w[3]-w[1];if(len<3||Math.random()<.55)continue;const u=1+Math.random()*(len-2),y=1.2+Math.random()*.4,sd=Math.random()<.5?1:-1;
+  if(ax){const x=w[0]+u,z=sd>0?w[3]+.012:w[1]-.012,zi=sd>0?w[3]-.05:w[1]+.05,zo=sd>0?w[3]+.08:w[1]-.08;if(!vis(x-.44,y+.6,zi)||!vis(x+.44,y+.6,zi)||vis(x,y+.6,zo)||!mnFree(x-.5,sd>0?w[3]+.005:w[1]-.1,x+.5,sd>0?w[3]+.1:w[1]-.005,y,y+1.3))continue;mnPoster(x,y+.65,sd>0?w[3]+.02:w[1]-.02,sd>0?0:Math.PI)}
+  else{const z=w[1]+u,x=sd>0?w[2]+.012:w[0]-.012,xi=sd>0?w[2]-.05:w[0]+.05,xo=sd>0?w[2]+.08:w[0]-.08;if(!vis(xi,y+.6,z-.44)||!vis(xi,y+.6,z+.44)||vis(xo,y+.6,z)||!mnFree(sd>0?w[2]+.005:w[0]-.1,z-.5,sd>0?w[2]+.1:w[0]-.005,z+.5,y,y+1.3))continue;mnPoster(sd>0?w[2]+.02:w[0]-.02,y+.65,z,sd>0?Math.PI/2:-Math.PI/2)}n++}}}
+/* walk-over litter on the open ground (looks only): papers, cans, bottles, bits of wood and rubble */
+const MNLIT={neon:['#d8d2c4','#8a1a1a','#2a5a2a','#6a5a40','#3a3a40'],frost:['#7a8a9a','#5a4a3a','#c8c8c0','#3a4a5a'],outpost:['#8a7a5a','#5a4a32','#c8b890','#7a2a1a'],arena:['#c8c4b8','#6a6a6a','#8a2a1a','#5a4a3a'],dock:['#c8c4b8','#5a4a3a','#2a3a5a','#7a2a1a'],metro:['#9a9484','#6a5a40','#4a4038']};
+function mnGroundLitter(key,n){const C=MNLIT[key];if(!C||MZ.dry)return;let k=0,t=0;while(k<n&&t++<n*6){const x=(Math.random()*2-1)*47,z=(Math.random()*2-1)*47;if(groundAt(x,z,0,.3)>.02)continue;if(cols.some(c=>x>c.a-.2&&x<c.b+.2&&z>c.c-.2&&z<c.d+.2&&c.lo<1.8))continue;
+  const c=C[(Math.random()*C.length)|0],r=Math.random();
+  if(r<.4){const w=.18+Math.random()*.22,a=Math.random()<.5;Bn(x,z,x+(a?w:w*1.3),z+(a?w*1.3:w),.004,.01,c)}
+  else if(r<.6){Cy(x,z,.035,.004,.13,c,{n:7,nc:1})}
+  else if(r<.8){const l=.4+Math.random()*1.1;if(Math.random()<.5)Bn(x,z,x+l,z+.09,0,.04,['#7a6a50','wood']);else Bn(x,z,x+.09,z+l,0,.04,['#7a6a50','wood'])}
+  else{const s=.06+Math.random()*.14;Bn(x,z,x+s,z+s*.8,0,s*.6,['#8a8478','conc'])}k++}}
+for(const k of['neon','frost','outpost','arena','dock']){const d=MD[k];if(!d)continue;const p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnGroundLitter(k,220)}catch(e){console.error('litter',e)}}}
+{const d=MD.metro,p0=d.pve;d.pve=function(){p0.apply(this,arguments);try{mnClutter('metro',.35)}catch(e){console.error('clutter',e)}}}

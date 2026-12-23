@@ -65,7 +65,7 @@ function mnRubble(x,z,r,y){y=y||0;B(x-r*.5,z-r*.4,x+r*.5,z+r*.4,y,y+.35,['#8e877
 const MNN={t:[],h:[],byMap:{},skip:0};
 function mnCr(x,z,y,s){s=s||1.2;mnM('crate',x,z,{y:y||0,s:[s,s,s],r:(Math.random()*4)|0})}
 function mnTree(x,z,h,r){if(!MZ.dry)MNN.t.push([x*MZ.sg,z*MZ.sz,h,r]);MNN.skip=1;Cy(x,z,.28+h*.012,0,h*.55,'bark',{n:8,fl:'fbn'});for(let i=0;i<3;i++){const y=h*(.42+i*.17),rr=r*(1-i*.22);Cy(x+(Math.random()-.5),z+(Math.random()-.5),rr,y,y+h*.32,'hedge',{n:7,r1:rr*.55,nc:1,rot:Math.random()*3,fl:'fbn'})}MNN.skip=0}
-function mnHedge(x0,z0,x1,z1,h){/* overgrown: the hedge is broken into blocks of different heights with bites taken out */const ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0;let a=0;const put=(a0,a1,b0,b1,hh)=>{B(a0,b0,a1,b1,0,hh,'hedge',{cat:'c',fl:'fbn'});if(!MZ.dry){const X=mxr(a0,a1),Z=mzr(b0,b1);MNN.h.push([X[0],Z[0],X[1],Z[1],hh])}};
+function mnHedge(x0,z0,x1,z1,h){/* overgrown: the hedge is broken into blocks of different heights with bites taken out */const ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0;let a=0;const put=(a0,a1,b0,b1,hh)=>{B(a0,b0,a1,b1,0,hh,'hedge',{cat:'c',fl:'fbn',nc:1});if(!MZ.dry){const X=mxr(a0,a1),Z=mzr(b0,b1);MNN.h.push([X[0],Z[0],X[1],Z[1],hh])}};
  while(a<L){const s=1.2+Math.random()*2.2,e=Math.min(L,a+s);if(Math.random()>.12){const hh=h*(.75+Math.random()*.5);if(ax)put(x0+a,x0+e,z0-Math.random()*.15,z1+Math.random()*.15,hh);else put(x0-Math.random()*.15,x1+Math.random()*.15,z0+a,z0+e,hh)}a=e}}
 /* untrimmed lawn: thousands of grass blade clumps in one draw (Medium and High only; looks only, no collision) */
 function mnLawn(W,D){if(MZ.dry||S.gfx==='low')return;const n=S.gfx==='high'?11000:5500;
@@ -143,7 +143,7 @@ function mnGarden(){const W=26,D=16;
  /* porch: a low step you walk up, four columns and a roof */
  B(-4.4,D+.18,4.4,D+3.2,0,.2,['#b9b2a2','plaster'],{cat:'c'});[-3.8,-1.6,1.6,3.8].forEach(x=>Cy(x,D+2.8,.24,.2,3.6,['#d8d2c4','plaster'],{n:10}));B(-4.6,D+.2,4.6,D+3.4,3.6,3.9,['#5a5e64','slate'],{cat:'w'});
  /* the fountain: dry basin (you can hop in), cracked middle, a fallen top bowl */
- Cy(0,31,3.7,0,.62,['#a8a294','conc'],{n:20});Cy(0,31,3.25,.4,.63,['#3d4a30','lawn'],{n:20,nc:1});Cy(0,31,.55,0,1.9,['#a8a294','conc'],{n:10});Cy(0,31,1.5,1.9,2.15,['#a8a294','conc'],{n:16,r1:1.1});
+ Cy(0,31,3.7,0,.62,['#a8a294','conc'],{n:20});Cy(0,31,3.25,.4,.63,['#6e5f44','gravel'],{n:20,nc:1});Cy(0,31,.55,0,1.9,['#a8a294','conc'],{n:10});Cy(0,31,1.5,1.9,2.15,['#a8a294','conc'],{n:16,r1:1.1});
  B(1.4,32.2,2.6,33,.45,.75,['#a8a294','conc'],{cat:'c'});Bn(-2,29,-1.2,29.6,.45,.55,'plaster');
  /* hedges that have grown wild: broken rows with gaps, round the front lawn and the side gardens */
  half(q=>{mnHedge(5,20,24,21.2,1.7);mnHedge(5,46,46,47.2,2.1);mnHedge(30,-12,31.2,14,1.9);mnHedge(36,22,37.2,44,1.8);mnHedge(9,-24,27,-22.8,1.6);mnHedge(9,-40,24,-38.8,1.9);mnHedge(32,-30,43,-28.8,2);
