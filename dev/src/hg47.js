@@ -15,11 +15,12 @@ function szRealChar(r0,c){
  r0.g.children.slice().forEach(o=>{if(o.isMesh)o.visible=false});
  rg.g.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});rg.g.scale.setScalar(1);r0.g.add(rg.g);
  try{if(rg.rl.ms.hair)rg.rl.ms.hair.visible=false}catch(e){}
- {const hd=hm&&hm.children.slice()||[],c0=hd.find(o=>o.material&&o.material.color),hc=c0?c0.material.color.getHex():0x3a4a3a,hmt=new THREE.MeshStandardMaterial({color:hc,roughness:.5,metalness:.12}),tc=team===1?0xd23a30:0x2f6fe0,tmt=new THREE.MeshStandardMaterial({color:tc,roughness:.55});
-  const sh=new THREE.Mesh(new THREE.SphereGeometry(.127,40,24,0,6.2832,0,1.45),hmt);sh.scale.set(1.06,.82,1.14);sh.rotation.x=.06;sh.position.set(0,.12,-.01);rg.head.add(sh);
-  {const hmd=hmt.clone();hmd.side=THREE.DoubleSide;const sk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.122,.095,36,1,true,1.25,3.78),hmd);sk.scale.set(1.06,1,1.14);sk.position.set(0,.088,-.01);rg.head.add(sk)}
-  const st=new THREE.Mesh(new THREE.BoxGeometry(.035,.006,.18),tmt);st.position.set(0,.128,0);st.scale.set(1,1,1);sh.add(st);
-  const nv=new THREE.Mesh(new THREE.BoxGeometry(.06,.045,.03),new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.7}));nv.position.set(0,.06,.14);nv.scale.set(.8,.8,.8);sh.add(nv)}
+ {const hd=hm&&hm.children.slice()||[],c0=hd.find(o=>o.material&&o.material.color),hc=team===1?0x4d3a34:0x34414f,hmt=new THREE.MeshStandardMaterial({color:hc,roughness:.45,metalness:.15,side:THREE.DoubleSide}),tc=team===1?0xd23a30:0x2f6fe0,tmt=new THREE.MeshStandardMaterial({color:tc,roughness:.55});
+  const g=new THREE.SphereGeometry(1,48,30,0,6.2832,0,2.4),pp=g.attributes.position;
+  for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i),ph=Math.acos(Math.max(-1,Math.min(1,y))),az=Math.atan2(x,z),bk=(1-Math.cos(az))/2,lim=1.2+(2.35-1.2)*bk*bk*(3-2*bk),np=Math.min(ph,lim),sn=Math.sin(np);pp.setXYZ(i,Math.sin(az)*sn,Math.cos(np),Math.cos(az)*sn)}
+  g.computeVertexNormals();const sh=new THREE.Mesh(g,hmt);sh.scale.set(.112,.128,.142);sh.position.set(0,.118,.05);rg.head.add(sh);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(.03,.006,.12),tmt);st.position.set(0,.2475,.05);rg.head.add(st);
+  const nv=new THREE.Mesh(new THREE.BoxGeometry(.05,.04,.03),new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.7}));nv.position.set(0,.162,.192);rg.head.add(nv)}
  const tg=tor&&tor.children.slice()||[];tg.forEach(o=>{rg.body.add(o);o.scale.set(1,1,1);o.position.y+=.0});
  const A0={aL:J('aL'),aR:J('aR'),eL:J('eL'),eR:J('eR'),kL:J('kL'),kR:J('kR'),lL:J('lL'),lR:J('lR'),wL:J('wL'),wR:J('wR')};
  const dA=s=>A0['e'+s].clone().sub(A0['a'+s]).normalize(),dF=s=>A0['w'+s].clone().sub(A0['e'+s]).normalize(),dT=s=>A0['k'+s].clone().sub(A0['l'+s]).normalize();
