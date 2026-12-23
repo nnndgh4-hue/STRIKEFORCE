@@ -98,3 +98,6 @@ A hyper-realistic version (Black Myth: Wukong-style realism: real-looking faces 
 - hg1 `hgPeak`: rounded ridges plus a broad massif term (mountains outside the arena on both maps). hg37: natural leaf and grass tints.
 - Tests: t/lake.py (real frames, run with `pad` so the game does not pause), t/horn_shots.js, t/vol_shots.js, t/base_forest.js, t/base_quell.js.
 - Warning: on 12-23 at 15:05 a push rebuilt index.html from an older workspace and dropped 11.41-11.43 (mutts, third person, meat, armour, admin scroll) from the live game although dev/src still had them. Always rebuild index.html from the current dev/src before pushing.
+
+## NOTE (Chat B, 23 Dec)
+`dev/src/hg54.js` and `dev/src/hg55.js` (Hunger Games blood 11.46/11.47 and screen blood) were removed on purpose because they made the game freeze; the user wants the old blood. Do NOT add them back. If your copy still has them, delete them before you commit.
