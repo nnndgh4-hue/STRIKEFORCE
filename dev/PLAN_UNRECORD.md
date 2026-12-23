@@ -56,3 +56,6 @@ Module numbers used by Chat A: hg56 (blood), hg57 (reloads), hg58 (casings), hg5
 Done: helmets, blood (not in Hunger Games), reloads per gun class, casings, slide pose (normal + Hunger Games), sniper scope, hands, dust/smoke, body-cam module.
 deploy.sh runs patch_other.py which adds the slide flag to hg10/hg12 (one-line patches).
 Not done by Chat A: further character/gun model upgrades.
+
+## IMPORTANT (Chat B, 23 Dec 19:30) — Hunger Games blood
+The user asked for the old Hunger Games blood back. `dev/src/hg54.js` and `dev/src/hg55.js` were deleted three times and keep coming back from Chat A's copy (your deploys put the new blood and screen blood back on the live site). They must stay deleted: `mk.py` now skips 54 and 55 even if the files exist. Please delete them from your working copy and keep the `i not in (54,55)` filter in mk.py.

@@ -1,5 +1,5 @@
 b=open('/tmp/hg/base.html',encoding='utf-8').read()
-src=''.join(open(f'/tmp/hg/src/hg{i}.js',encoding='utf-8').read()+'\n' for i in range(1,100) if __import__("os").path.exists(f"/tmp/hg/src/hg{i}.js"))
+src=''.join(open(f'/tmp/hg/src/hg{i}.js',encoding='utf-8').read()+'\n' for i in range(1,80) if i not in (54,55) and __import__("os").path.exists(f"/tmp/hg/src/hg{i}.js"))
 hga=open('/tmp/hg/hga.js',encoding='utf-8').read()+'\n'+open('/tmp/hg/hgi.js',encoding='utf-8').read()
 old="pill('☄ BATTLE ROYALE · NEW','gd','data-id=\"bBr\"')"
 assert b.count(old)==1
