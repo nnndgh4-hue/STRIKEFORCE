@@ -6,7 +6,7 @@ G=M['gnames'];B=M['bones'];mats=M['mats']
 def H(n):return np.array(B[n]['h'])
 # ---- finger curl into a pistol grip (Blender coords, z up). per hand: rotate each finger segment about its joint
 def side(n):return 'L' if '_L_' in n else 'R'
-CURL={'Index':(.55,.6,.4),'Mid':(1.25,1.3,.9),'Ring':(1.3,1.35,.9),'Pinky':(1.3,1.3,.9),'Thumb':(.35,.5,.35)}
+CURL={}
 gidx={n:i for i,n in enumerate(G)}
 def bname(s,f,k):
     for n in B:
@@ -59,6 +59,21 @@ for r in range(len(J)):
         if W[r,k]>0:acc[GK[J[r,k]]]=acc.get(GK[J[r,k]],0)+W[r,k]
     it=sorted(acc.items(),key=lambda x:-x[1])[:4];s=sum(w for _,w in it) or 1
     for k,(j,w) in enumerate(it):J2[r,k]=j;W2[r,k]=w/s
+# ---- clean stray weights: torso vertices never follow the forearms, hands, calves or feet (stops spikes in unusual poses)
+TOR={KEEP.index(k) for k in KEEP if any(t in k for t in('Hip_','Waist','Spine','Neck','Head','Clavicle'))}
+FAR={KEEP.index(k) for k in KEEP if any(t in k for t in('Forearm','Hand','Calf','Foot'))}
+LIMB={KEEP.index(k) for k in KEEP if any(t in k for t in('Upperarm','Thigh'))}
+for r in range(len(J2)):
+    d=J2[r,np.argmax(W2[r])]
+    if d in TOR or d in LIMB:
+        bad=[d2 in FAR for d2 in J2[r]] if d in TOR else [False]*4
+        if d in LIMB:
+            # an upper-arm/thigh vertex may blend with its own forearm/calf only
+            pass
+        for k in range(4):
+            if d in TOR and J2[r,k] in FAR:W2[r,k]=0
+        s_=W2[r].sum()
+        if s_>0:W2[r]/=s_
 # ---- to game coords (x,y,z)=(-bx, bz, -by): mirror so the right hand is on +x
 def G3(a):a=np.asarray(a);return np.stack([-a[...,0],a[...,2],-a[...,1]],-1)
 Pg=G3(P);Ng=G3(N)

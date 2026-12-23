@@ -3,7 +3,7 @@
    one 2048 texture atlas + normal map, 20 bones. The game's own pose (skel points) drives the bones: spine and head follow
    the body, arms reach the gun with real two-bone IK, legs plant the feet with knee IK, the feet roll heel-to-toe.
    Team colour: only the hook-and-loop ID panel on the front of the plate carrier is tinted blue or red (texture kept). */
-const SOLV=1,SOL={ld:null,geo:null,mats:{},tx:null,nx:null,on:false};
+const SOLV=3,SOL={ld:null,geo:null,mats:{},tx:null,nx:null,on:false};
 window.SZCREDITS=(window.SZCREDITS||[]).concat(['Soldier: "Soldier Full Tactical Gear" by DanlyVostok (CC-BY 4.0)','Pistol: "low-poly G34 Gen6" by D_U (CC-BY 4.0)','Knife: "Military Knife" by MarcosBritoJR (CC-BY 4.0)','Warehouse textures: Poly Haven (CC0)']);
 function solLoad(cb){if(window.MZSOLD){cb&&cb();return}if(SOL.ld){cb&&SOL.ld.push(cb);return}SOL.ld=cb?[cb]:[];const s=document.createElement('script');s.src='mzsold.js?v='+SOLV;s.onload=()=>{const l=SOL.ld;SOL.ld=null;l.forEach(f=>{try{f()}catch(e){console.error('mzsold',e)}})};s.onerror=()=>{SOL.ld=null};document.head.appendChild(s)}
 function solB64(s,T){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)}
@@ -12,8 +12,15 @@ function solGeo(){if(SOL.geo)return SOL.geo;const d=MZSOLD.sold,n=d.n,g=new THRE
  const N=solB64(d.nr,Int8Array),nor=new Float32Array(n*3);for(let i=0;i<n*3;i++)nor[i]=N[i]/127;
  const U=solB64(d.uv,Uint16Array),uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=U[i]/65535;
  const J=solB64(d.j,Uint8Array),Wt=solB64(d.w,Uint8Array),ji=new Uint16Array(n*4),wi=new Float32Array(n*4);for(let i=0;i<n*4;i++){ji[i]=J[i];wi[i]=Wt[i]/255}
+ /* weights must add up to exactly 1, or a body far from the world origin gets pulled into spikes */
+ for(let v=0;v<n;v++){let t=0;for(let k=0;k<4;k++)t+=wi[v*4+k];if(t>0)for(let k=0;k<4;k++)wi[v*4+k]/=t;else{wi[v*4]=1}}
  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ji,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(wi,4));g.setIndex(new THREE.BufferAttribute(solB64(d.i,Uint16Array),1));
+ /* team marker: an arm band on both upper arms and the ID panel on the chest (colour only, the fabric stays) */
+ {const tm=new Float32Array(n),names=d.bones.map(b=>b[0]),iu=[names.indexOf('L_Upperarm'),names.indexOf('R_Upperarm')],sp=names.indexOf('Spine02');let zmax=-9;
+  for(let v=0;v<n;v++){let bi=0,bw=-1;for(let k=0;k<4;k++)if(wi[v*4+k]>bw){bw=wi[v*4+k];bi=ji[v*4+k]}const y=pos[v*3+1],x=pos[v*3],z=pos[v*3+2];if(bi===sp&&y>1.22&&y<1.38&&Math.abs(x)<.12&&z>zmax)zmax=z;tm[v]=bi*1000+0}
+  for(let v=0;v<n;v++){const bi=Math.floor(tm[v]/1000),y=pos[v*3+1],x=pos[v*3],z=pos[v*3+2];let m=0;if(iu.includes(bi)&&y>1.245&&y<1.305)m=1;if(bi===sp&&y>1.25&&y<1.33&&Math.abs(x)<.065&&z>zmax-.035)m=1;tm[v]=m}
+  g.setAttribute('tm',new THREE.BufferAttribute(tm,1))}
  g.computeBoundingSphere();g.boundingSphere.radius=2;return SOL.geo=g}
 function solTex(){if(SOL.tx)return;const L=new THREE.TextureLoader();SOL.tx=L.load(MZSOLD.sold.tex);SOL.tx.encoding=THREE.sRGBEncoding;SOL.tx.flipY=true;SOL.tx.anisotropy=4;SOL.nx=L.load(MZSOLD.sold.nrm);SOL.nx.flipY=true}
 /* team -1 = no patch colour */
@@ -21,8 +28,9 @@ function solMat(team){const k='t'+team;if(SOL.mats[k])return SOL.mats[k];solTex(
  const m=new THREE.MeshStandardMaterial({map:SOL.tx,normalMap:low?null:SOL.nx,roughness:.86,metalness:0,skinning:true});m.normalScale&&m.normalScale.set(1,-1);
  const tc=team===1?new THREE.Color(0xb3261e):team===0?new THREE.Color(0x1f56c4):null,R_=MZSOLD.sold.team;
  if(tc){m.onBeforeCompile=sh=>{sh.uniforms.tC={value:tc.convertSRGBToLinear()};sh.uniforms.tR={value:new THREE.Vector4(R_[0],R_[1],R_[2],R_[3])};
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 tC;uniform vec4 tR;').replace('#include <map_fragment>',`vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);
-   {vec2 q=(vUv-tR.xy)/(tR.zw-tR.xy);if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec2 e=min(q,1.-q);float a=smoothstep(0.,.08,min(e.x,e.y));float l=dot(texelColor.rgb,vec3(.3,.59,.11));texelColor.rgb=mix(texelColor.rgb,tC*clamp(l*3.2,.05,1.1),a*.9);}}
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tm;varying float vTm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTm=tm;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 tC;uniform vec4 tR;varying float vTm;').replace('#include <map_fragment>',`vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);
+   {float a=smoothstep(.35,.75,vTm);float l=dot(texelColor.rgb,vec3(.3,.59,.11));texelColor.rgb=mix(texelColor.rgb,tC*clamp(l*4.,.08,1.2),a*.92);}
    diffuseColor*=texelColor;`)};m.customProgramCacheKey=()=>'sol'+team+(low?'l':'')}
  return SOL.mats[k]=m}
 function solMake(team){const d=MZSOLD.sold,bones=[],H=[];
@@ -30,6 +38,12 @@ function solMake(team){const d=MZSOLD.sold,bones=[],H=[];
  d.bones.forEach((b,i)=>{const p=b[1];if(p>=0){bones[p].add(bones[i]);bones[i].position.copy(H[i]).sub(H[p])}else bones[i].position.copy(H[i])});
  const mesh=new THREE.SkinnedMesh(solGeo(),solMat(team));mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=S.gfx!=='low';
  const ix={};d.bones.forEach((b,i)=>ix[b[0]]=i);return{mesh,bones,H,ix,par:d.bones.map(b=>b[1])}}
+/* the hand's own axes at rest (measured from the model): d = wrist to middle knuckle, a = pinky to index knuckle (the axis through a closed fist), n = palm normal (pointing in) */
+const SOLHAND={R:{d:new THREE.Vector3(.08,-.77,.63).normalize(),a:new THREE.Vector3(-.36,.33,.87).normalize(),n:new THREE.Vector3(-.88,-.3,-.25).normalize()},L:{d:new THREE.Vector3(-.13,-.85,.51).normalize(),a:new THREE.Vector3(.39,.14,.91).normalize(),n:new THREE.Vector3(.84,-.32,-.32).normalize()}};
+/* rotate a hand so its fist axis runs along 'axis' and its palm faces 'palm'; returns the rotation and where the fist centre sits from the wrist */
+function solGripQ(sd,axis,palm,fwd){const H0=SOLHAND[sd];let q=solAim(H0.a,H0.n,axis,palm,new THREE.Quaternion());let d=H0.d.clone().applyQuaternion(q);
+ /* the knuckles must point forward (back of the hand toward the shooter, fingers round the front of the grip) */
+ if(fwd&&d.dot(fwd)<0){q=solAim(H0.a,H0.n,axis.clone().negate(),palm,new THREE.Quaternion());d=H0.d.clone().applyQuaternion(q)}const n=H0.n.clone().applyQuaternion(q);return{q,d,n,off:d.clone().multiplyScalar(.08).addScaledVector(n,.026)}}
 /* ---- pose solver ---- */
 const _v=()=>new THREE.Vector3(),_q=()=>new THREE.Quaternion();
 const SV1=_v(),SV2=_v(),SV3=_v(),SQ1=_q(),SQ2=_q(),SM=new THREE.Matrix4();
@@ -55,13 +69,14 @@ function solPose(s,P,o){o=o||{};const B=s.bones,H=s.H,ix=s.ix,W=new Array(B.leng
  [['R',9,7,1],['L',8,6,-1]].forEach(([sd,wi,ei,sg])=>{const iu=ix[sd+'_Upperarm'],ifo=ix[sd+'_Forearm'],ih=ix[sd+'_Hand'];Q[ix[sd+'_Clavicle']]=qChest;const S=fk(iu);
   const la=H[ifo].distanceTo(H[iu]),lf=H[ih].distanceTo(H[ifo]);const T=o[sd+'w']||P[wi];const pole=(o[sd+'p']||P[ei]).clone().add(_v().set(sg*.15,-.25,-.15).applyQuaternion(qChest));
   const E=solIK(S,T,pole,la,lf),Tr=S.clone().add(T.clone().sub(S).normalize().multiplyScalar(Math.min(S.distanceTo(T),la+lf-.004)));
-  const bend=E.clone().sub(S.clone().add(Tr).multiplyScalar(.5)).normalize();
+  /* elbow direction; when the arm is almost straight it is undefined, so fall back to 'behind the body' (no sudden 180-degree twist) */
+  const bRaw=E.clone().sub(S.clone().add(Tr).multiplyScalar(.5)),bl=bRaw.length(),back=cf.clone().negate().addScaledVector(_v().set(0,-1,0),.3).normalize();const bend=bl>.04?bRaw.multiplyScalar(1/bl):back.lerp(bl>1e-4?bRaw.multiplyScalar(1/bl):back,bl/.04).normalize();
   const r0u=_v().subVectors(H[ifo],H[iu]),r0f=_v().subVectors(H[ih],H[ifo]);
   Q[iu]=solAim(r0u,_v().set(0,0,-1),E.clone().sub(S),bend,_q());pos[ifo]=E;Q[ifo]=solAim(r0f,_v().set(0,0,-1),Tr.clone().sub(E),bend,_q());pos[ih]=Tr;
-  /* hand: right hand wraps the grip (fingers down and forward, palm inward); left hand cups it */
-  const hdv=sd==='R'?_v().copy(gu).multiplyScalar(-.85).addScaledVector(gf,.45):_v().copy(gu).multiplyScalar(-.55).addScaledVector(gf,.55).addScaledVector(gs,.45);
-  const palm=sd==='R'?gs.clone().negate():gs.clone();
-  Q[ih]=o[sd+'hq']||solAim(_v().set(0,-1,0),_v().set(-sg,0,0),hdv,palm,_q())});
+  /* hands: the right hand closes round the pistol grip (fist axis up the grip, palm against its side); the left hand
+     closes round the handguard (rifle) or over the right hand (pistol) */
+  if(o.relax)Q[ih]=Q[ifo].clone();else if(o[sd+'hq'])Q[ih]=o[sd+'hq'];else{const gripUp=gu.clone().multiplyScalar(.94).addScaledVector(gf,.34).normalize();
+   Q[ih]=sd==='R'?solGripQ('R',gripUp,gs.clone().negate(),gf).q:(o.pist?solGripQ('L',gripUp,gs.clone(),gf).q:solGripQ('L',gf.clone(),gs.clone().multiplyScalar(.6).addScaledVector(gu,.8).normalize()).q)}});
  /* legs: thigh IK to the foot target, knee toward P knee */
  [['R',11,13,15],['L',10,12,14]].forEach(([sd,hi,ki,fi])=>{const it=ix[sd+'_Thigh'],ic=ix[sd+'_Calf'],ifo=ix[sd+'_Foot'];const S=fk(it);const lt=H[ic].distanceTo(H[it]),lc=H[ifo].distanceTo(H[ic]);
   const T=P[fi].clone();T.y+=.11;const pole=P[ki].clone().addScaledVector(fw,.3);const K=solIK(S,T,pole,lt,lc);const Tr=S.clone().add(T.clone().sub(S).normalize().multiplyScalar(Math.min(S.distanceTo(T),lt+lc-.004)));
@@ -95,7 +110,7 @@ function solDrive(r,P){const s=r.sol;if(!s)return;const wh=typeof whOn==='functi
   o.gunF=aimF.lengthSq()>0?aimF.clone().lerp(fw,.6).normalize():fw;o.Rw=base.clone();o.Lw=base.clone().addScaledVector(sx,-.055).addScaledVector(up,-.035).addScaledVector(fw,-.02);
   if(gun)gun.visible=false;s.pistol.visible=true}
  else{if(gun)gun.visible=true;s.pistol.visible=false}
- o.sway=0;solPose(s,P,o);
+ o.sway=0;o.pist=wh;solPose(s,P,o);
  /* the rifle sits in the right hand instead of where the old arms were */
  if(!wh&&gun){r.g.updateMatrixWorld(true);const h=s.bones[s.ix.R_Hand];const wp=_v();h.getWorldPosition(wp);r.g.worldToLocal(wp);const dir=_v().subVectors(P[8],P[9]).normalize();
   const gp=wp.clone().addScaledVector(dir,.05).add(_v().set(0,-.02,0));gun.position.copy(gp);
