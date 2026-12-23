@@ -7,14 +7,14 @@ function mnFbMeshes(k,fl){const m=MAPS[k];if(!m||!m.o)return[];return m.o.filter
 function mnAddToMap(k,list){const m=MAPS[k];if(!m)return;const on=(typeof curMap!=='undefined'&&curMap===k);list.forEach(o=>{o.visible=on;sc.add(o);m.o&&m.o.push(o)})}
 function mnDropFromMap(k,list){const m=MAPS[k];list.forEach(o=>{sc.remove(o);if(m&&m.o){const i=m.o.indexOf(o);if(i>=0)m.o.splice(i,1)}})}
 /* the real trees and overgrown bushes (from the Hunger Games pack) replace the stand-in boxes; collision stays on the trunks and hedge blocks */
-function mnNature(k){try{if(!window.HGREAL||!HGREAL.w||S.gfx==='low'||mzBase(k)!=='metro')return;const m=MAPS[k];if(!m||m.mnNat)return;m.mnNat=1;
+function mnNature(k){try{if(!window.HGREAL||!HGREAL.w||S.gfx==='low'||!(MNN.byMap[k]))return;const NN=MNN.byMap[k];const m=MAPS[k];if(!m||m.mnNat)return;m.mnNat=1;
  const T=HGREAL.w.t,out=[],o3=new THREE.Object3D(),grp=(name,list)=>{if(!list.length||!T[name])return;const e=T[name],G=hgTreeGeo(name),M=hgTreeMats(e);
    [[G.b,M.b],[G.l,M.l]].forEach(([g,mat])=>{if(!g)return;const im=new THREE.InstancedMesh(g,mat,list.length);list.forEach((p,i)=>{o3.position.set(p[0],p[1]||0,p[2]);o3.rotation.set(0,p[3]||0,0);o3.scale.set(p[4],p[5],p[6]);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)});
     im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;if(mat===M.l&&M.d)im.customDepthMaterial=M.d;out.push(im)})};
- const trees={Tree_1_A:[],Tree_3_A:[],Tree_1_B:[],Tree_4_A:[],Tree_2_A:[]},tk=Object.keys(trees);
- MNN.t.forEach((t,i)=>{const n=tk[i%tk.length],s=t[2]/T[n].H*1.15;trees[n].push([t[0],0,t[1],(i*2.39)%6.28,s,s,s])});tk.forEach(n=>grp(n,trees[n]));
+ const trees=mzBase(k)==='frost'?{Tree_2_A:[],Tree_2_C:[]}:{Tree_1_A:[],Tree_3_A:[],Tree_1_B:[],Tree_4_A:[],Tree_2_A:[]},tk=Object.keys(trees);
+ NN.t.forEach((t,i)=>{const n=tk[i%tk.length],s=t[2]/T[n].H*1.15;trees[n].push([t[0],0,t[1],(i*2.39)%6.28,s,s,s])});tk.forEach(n=>grp(n,trees[n]));
  const bush={Bush_2_A:[],Bush_3_A:[],Bush_4_A:[]},bk=Object.keys(bush);let bi=0;
- MNN.h.forEach(h=>{const ax=h[2]-h[0]>h[3]-h[1],L=ax?h[2]-h[0]:h[3]-h[1],th=ax?h[3]-h[1]:h[2]-h[0],n=Math.max(1,Math.round(L/.75));
+ NN.h.forEach(h=>{const ax=h[2]-h[0]>h[3]-h[1],L=ax?h[2]-h[0]:h[3]-h[1],th=ax?h[3]-h[1]:h[2]-h[0],n=Math.max(1,Math.round(L/.75));
   for(let i=0;i<n;i++){const u=(i+.5)/n,name=bk[(bi++)%3],e=T[name],sy=h[4]/e.H*(.95+Math.random()*.2),sa=1.25*(L/n)/.85,sb=th/.85*1.25,x=ax?h[0]+u*(h[2]-h[0]):(h[0]+h[2])/2+(Math.random()-.5)*.2,z=ax?(h[1]+h[3])/2+(Math.random()-.5)*.2:h[1]+u*(h[3]-h[1]);
    bush[name].push([x,-.08,z,(Math.random()<.5?0:Math.PI)+(ax?0:Math.PI/2),ax?sa:sb,sy,ax?sb:sa])}});
  bk.forEach(n=>grp(n,bush[n]));
@@ -22,7 +22,7 @@ function mnNature(k){try{if(!window.HGREAL||!HGREAL.w||S.gfx==='low'||mzBase(k)!
  if(!out.length)return;mnDropFromMap(k,mnFbMeshes(k,'fbn'));mnAddToMap(k,out)}catch(e){console.error('mansion nature',e)}}
 /* wind for the borrowed tree shaders when we're not in the Hunger Games */
 {let lt=0;(function mnWind(t){requestAnimationFrame(mnWind);try{if(typeof HGM!=='undefined'&&HGM.on)return;const dt=lt?Math.min(.1,(t-lt)/1000):0;lt=t;HGWR.wind.value+=dt}catch(e){}})(0)}
-{const _bm=buildMap;buildMap=function(k){const r=_bm.apply(this,arguments);try{if(mzBase(k)==='metro'&&S.gfx!=='low'){if(window.HGREAL&&HGWR.ok)mnNature(k);else hgRealLoad(()=>{const go=()=>{if(HGWR.ok)mnNature(k);else setTimeout(go,150)};go()})}}catch(e){}return r}}
+{const _bm=buildMap;buildMap=function(k){MNN.t=[];MNN.h=[];const r=_bm.apply(this,arguments);try{if(MD[mzBase(k)]&&(MNN.t.length||MNN.h.length))MNN.byMap[k]={t:MNN.t.slice(),h:MNN.h.slice()};if(MNN.byMap[k]&&S.gfx!=='low'){if(window.HGREAL&&HGWR.ok)mnNature(k);else hgRealLoad(()=>{const go=()=>{if(HGWR.ok)mnNature(k);else setTimeout(go,150)};go()})}}catch(e){}return r}}
 
 /* ---------- ammo packs (the four changed maps): a real ammo bag on the floor; walk over it or press F for FULL ammo; it comes back after 30 s ---------- */
 function mnAmmoPack(){const g=new THREE.Group(),M=(c,r,mp)=>new THREE.MeshStandardMaterial({color:c,roughness:r,map:mp||null}),can=M(0x4a5532,.55,MZPT.metal||null),bag=M(0x5d6440,.95,MZPT.rug||null),strap=M(0x2e3024,.9),brass=M(0xb8923a,.35);brass.metalness=.7;can.metalness=.4;

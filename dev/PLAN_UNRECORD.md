@@ -65,3 +65,7 @@ Modules: hg60 (mansion map + textures + garden), hg61 (real HG trees/bushes/gras
 Done: mansion (replaces metro, key stays 'metro', small version metro_p), pads removed + medkits (bandage/painkillers/med pack) on mansion/neon/frost/outpost, ammo packs (full ammo) instead of crates on those four maps, body-cam on, automatic map test.
 In progress: neon, frost, outpost clutter/realism.
 Next: snow and sand trails (frost/outpost), arena and dockyard realism passes.
+
+## Status of Chat B (Dec 23, late)
+Done since last: realism pass on arena, dock, neon, frost, outpost (hg65: snow/sand/wet asphalt/concrete ground, Blender crates via Cr, HG pine trees via Cy on frost, automatic clutter along walls with free-path checks, neon posters, softer frost light), snow and sand trails (hg64: prints, slide streaks, landing marks for player and bots, outdoors only). Blender scripts for all props in dev/tools/blender/maps. Map test passes on all six maps (no floating pieces; unreached pockets only where the original layouts already had them).
+Next: more detail on building walls and roofs, then another look at each map.

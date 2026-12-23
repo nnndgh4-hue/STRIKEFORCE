@@ -62,9 +62,9 @@ function mnLitter(x0,z0,x1,z1,y,n){y=y||0;for(let i=0;i<n;i++){const x=x0+Math.r
 function mnRubble(x,z,r,y){y=y||0;B(x-r*.5,z-r*.4,x+r*.5,z+r*.4,y,y+.35,['#8e877a','plaster'],{cat:'c'});Bn(x-r,z-r*.7,x+r,z+r*.7,y,y+.1,['#8e877a','plaster']);for(let i=0;i<5;i++){const a=Math.random()*6.283,d=Math.random()*r*.8;Bn(x+Math.cos(a)*d-.15,z+Math.sin(a)*d-.1,x+Math.cos(a)*d+.15,z+Math.sin(a)*d+.1,y,y+.12+Math.random()*.15,'plaster')}
  const l=r*1.6;B(x-l/2,z-.09,x+l/2,z+.09,y+.1,y+.32,'dwood',{cat:'c'})}
 /* outdoors */
-const MNN={t:[],h:[]};
+const MNN={t:[],h:[],byMap:{},skip:0};
 function mnCr(x,z,y,s){s=s||1.2;mnM('crate',x,z,{y:y||0,s:[s,s,s],r:(Math.random()*4)|0})}
-function mnTree(x,z,h,r){if(!MZ.dry)MNN.t.push([x*MZ.sg,z*MZ.sz,h,r]);Cy(x,z,.28+h*.012,0,h*.55,'bark',{n:8,fl:'fbn'});for(let i=0;i<3;i++){const y=h*(.42+i*.17),rr=r*(1-i*.22);Cy(x+(Math.random()-.5),z+(Math.random()-.5),rr,y,y+h*.32,'hedge',{n:7,r1:rr*.55,nc:1,rot:Math.random()*3,fl:'fbn'})}}
+function mnTree(x,z,h,r){if(!MZ.dry)MNN.t.push([x*MZ.sg,z*MZ.sz,h,r]);MNN.skip=1;Cy(x,z,.28+h*.012,0,h*.55,'bark',{n:8,fl:'fbn'});for(let i=0;i<3;i++){const y=h*(.42+i*.17),rr=r*(1-i*.22);Cy(x+(Math.random()-.5),z+(Math.random()-.5),rr,y,y+h*.32,'hedge',{n:7,r1:rr*.55,nc:1,rot:Math.random()*3,fl:'fbn'})}MNN.skip=0}
 function mnHedge(x0,z0,x1,z1,h){/* overgrown: the hedge is broken into blocks of different heights with bites taken out */const ax=x1-x0>z1-z0,L=ax?x1-x0:z1-z0;let a=0;const put=(a0,a1,b0,b1,hh)=>{B(a0,b0,a1,b1,0,hh,'hedge',{cat:'c',fl:'fbn'});if(!MZ.dry){const X=mxr(a0,a1),Z=mzr(b0,b1);MNN.h.push([X[0],Z[0],X[1],Z[1],hh])}};
  while(a<L){const s=1.2+Math.random()*2.2,e=Math.min(L,a+s);if(Math.random()>.12){const hh=h*(.75+Math.random()*.5);if(ax)put(x0+a,x0+e,z0-Math.random()*.15,z1+Math.random()*.15,hh);else put(x0-Math.random()*.15,x1+Math.random()*.15,z0+a,z0+e,hh)}a=e}}
 /* untrimmed lawn: thousands of grass blade clumps in one draw (Medium and High only; looks only, no collision) */
@@ -167,7 +167,7 @@ function mnGarden(){const W=26,D=16;
 MD.metro={n:'MANSION',d:'An abandoned mansion: two floors of rooms, a grand hall with a staircase, a collapsed bedroom floor and an overgrown garden.',gc:'#a9ae90',gk:'lawn',
  sky:['#3a4148','#6b747a','#a5a89c'],fog:0x8a9088,fn:34,ff:150,sun:[0xffe2bc,1.25,[-35,45,28]],hemi:[0xb8c2c8,0x3a3428,.62],
  T:{dark:'#2c2824',rail:['#5a3d28','dwood'],step:['#5a3d28','dwood'],crate:['#9a7a4a','wood'],cover:['#8a8478','conc'],brick:['#f2e6dc','brick'],paper:['#c9c3b4','paper'],plaster:['#cbc4b6','plaster'],dwood:['#e8e0d6','dwood'],hedge:['#f0f4ea','hedge'],bark:['#efe8e0','bark'],boards:['#b9a890','boards'],slate:['#5a5e64','slate']},
- pve(){MNN.t=[];MNN.h=[];Perim(49,49,['#8a7f72','brick'],3.2);Sky('mtn',26,80,130,14,34,['#4b5248','#566052','#3f463e'],7);mnHouse(26,16);mnGarden()},
+ pve(){Perim(49,49,['#8a7f72','brick'],3.2);Sky('mtn',26,80,130,14,34,['#4b5248','#566052','#3f463e'],7);mnHouse(26,16);mnGarden()},
  crt:[[0,24],[0,-24],[-11,4],[11,-4]],zones:[[-11,8],[11,8],[-11,-8],[11,-8],[-20,8],[20,-8],[0,4],[0,-12],[-30,30],[30,-30],[0,40],[-38,-6]],bar:[[-34,22,1],[34,-22,1],[-12,-44,1],[12,44,1]],
  fx:[[-14,26],[14,-26],[38,10],[-24,40]],
  pvp:{hx:22,hz:17,sp:[[-19.5,-6],[19.5,6]],build(){Perim(22,17,['#8a7f72','brick'],7.9);mnHouse(21.6,16.6)}}};
