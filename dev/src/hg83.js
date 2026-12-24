@@ -2,7 +2,7 @@
    with a first-person animation on the warehouse; and the knife-fight takedown (1 in 6 close knife fights) ===== */
 /* ---------- blood: deep dark red, wet and clotted, with darker dried rims (only the look changes, not how much) ---------- */
 const BLD={done:new Set()};
-function bldPatch(m){if(!m||!m.material||BLD.done.has(m.material))return;BLD.done.add(m.material);const mt=m.material;mt.color=new THREE.Color(.5,.36,.36);
+function bldPatch(m){if(!m||!m.material||BLD.done.has(m.material))return;BLD.done.add(m.material);if(!m.material.map)return;const mt=m.material;mt.color=new THREE.Color(.5,.36,.36);
  mt.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nfloat bh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),f.x),f.y);}')
   .replace('#include <map_fragment>',`#include <map_fragment>
   {float n=bn(vUv*9.)*.55+bn(vUv*23.)*.3+bn(vUv*61.)*.15;float a=diffuseColor.a;

@@ -3,6 +3,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.73</i> 11.73 Realistic movement: foot steps follow real speed, bots speed up/slow down, bots and players push apart instead of overlapping</li>'
 +'<li><i>11.72</i> HUNGER GAMES: normal-game soldiers were coming back to life and shooting across the arena - they are now fully switched off for the whole Hunger Games and return when you go back to a normal game</li>'
 +'<li><i>11.71</i> Pixelated faces are now only on the WAREHOUSE map; every other map shows faces normally</li>'
 +'<li><i>11.70</i> WAREHOUSE: ammo cans are plain again (no beam or ring), sitting on the floor in a stronger olive green that stands out from the grey concrete</li>'
