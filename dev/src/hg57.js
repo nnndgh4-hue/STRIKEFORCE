@@ -22,8 +22,8 @@ function rlEnd(){if(!RLX.act)return;RLX.act=0;try{const s=RLX.sp[RLX.gi];if(s&&s
 function rlBegin(){rlEnd();const i=cur,cls=rlClass(i);RLX.gi=i;RLX.cls=cls;RLX.act=1;RLX.did=0;RLX.ins=0;RLX.shc=0;RLX.s=null;
  if(!cls||cls==='pump'||cls==='dbl'||cls==='revolver')return;const s=rlSplit(i);if(s&&s.ok){RLX.s=s;s.m.geometry=s.body;if(!RLX.mm){RLX.mm=new THREE.Mesh(s.mag,s.m.material)}RLX.mm.geometry=s.mag;RLX.mm.material=s.m.material;if(RLX.mm.parent!==GM[i])GM[i].add(RLX.mm);RLX.mm.position.set(0,0,0);RLX.mm.rotation.set(0,0,0);RLX.mm.visible=true;
   if(!RLX.nm)RLX.nm=new THREE.Mesh(s.mag,s.m.material);RLX.nm.geometry=s.mag;RLX.nm.material=s.m.material;if(RLX.nm.parent!==GM[i])GM[i].add(RLX.nm);RLX.nm.visible=false}}
-{const _r=reload;reload=function(){const was=rel;_r.apply(this,arguments);if(rel>0&&was<=0&&!HGM.on)try{rlBegin()}catch(e){console.log('rlBegin',e)}}}
-function szReload(){try{const g=SZ.arms;const w=W[cur];if(!g||!g.visible||!(rel>0)||!SZ.rt||HGM.on){return false}if(!RLX.act||RLX.gi!==cur)rlBegin();
+{const _r=reload;reload=function(){const was=rel;_r.apply(this,arguments);if(rel>0&&was<=0&&!HGM.on&&!(typeof whOn==='function'&&whOn()))try{rlBegin()}catch(e){console.log('rlBegin',e)}}}
+function szReload(){try{const g=SZ.arms;const w=W[cur];if(!g||!g.visible||!(rel>0)||!SZ.rt||HGM.on||(typeof whOn==='function'&&whOn())){return false}if(!RLX.act||RLX.gi!==cur)rlBegin();
  const p=Math.max(0,Math.min(1,1-rel/SZ.rt)),ss=rlss,cls=RLX.cls||'rifle',o=szGrips(cur);if(!o)return false;const L=g.userData.L,R=g.userData.R,s=RLX.s;
  const tilt=ss(0,.12,p)-ss(.88,1,p);let gz=-.5,gx=.1,gy=.25;if(cls==='pistol'||cls==='revolver'){gz=-.38;gx=.08;gy=.18}else if(cls==='smg'){gz=-.45}else if(cls==='bolt'){gz=-.3;gy=.12}else if(cls==='pump'||cls==='dbl'){gz=-.65;gx=-.1}
  gun.rotation.x+=gx*tilt;gun.rotation.z+=gz*tilt;gun.rotation.y+=gy*tilt;gun.position.y+=.2*tilt;gun.position.x+=-.12*tilt;gun.position.z+=.08*tilt;
