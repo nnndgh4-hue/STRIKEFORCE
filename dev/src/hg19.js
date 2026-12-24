@@ -3,6 +3,7 @@ function hgRmbAbility(){if(typeof HGM!=='undefined'&&HGM.on)return;const w=W[cur
 addEventListener('mousedown',e=>{if(e.button!==2||state!=='play'||document.pointerLockElement!==R.domElement)return;const w=W[cur];if(w&&w.melee&&w.ab)hgRmbAbility()});
 try{const ta=$('tAim');if(ta)ta.addEventListener('touchstart',()=>{const w=W[cur];if(w&&w.abx&&!(typeof HGM!=='undefined'&&HGM.on))abTry(w.ab)},{passive:true})}catch(e){}
 try{if(typeof PANELS!=='undefined'&&PANELS.log&&PANELS.log.indexOf('Christmas update')<0)PANELS.log=PANELS.log.replace('<h3>UPDATE LOG</h3>','<h3>UPDATE LOG</h3><b>Update 11 \u00b7 Christmas update</b><ul>'
++'<li><i>11.77</i> 11.77 Reload keeps gun in view, ADS centres pistol, realistic blood textures, lens rim like real footage with less side fade, light grain, 3 knife slash styles</li>'
 +'<li><i>11.76</i> 11.76 Warehouse reload fix (old reload lift disabled), body-cam lens edge sharper and behind HUD, more blood on hits and kills</li>'
 +'<li><i>11.75</i> 11.75 Warehouse: black lens corners only here, shoulder-driven knife slash/stab, reload brings gun in, breathing/walk/run hand sway, tone curve; bots face run direction, planted steps</li>'
 +'<li><i>11.74</i> 11.74 Black outskirts: heavy vignette with black lens corners, always on in normal maps</li>'

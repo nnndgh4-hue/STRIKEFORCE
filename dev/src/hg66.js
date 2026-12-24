@@ -34,10 +34,10 @@ void main(){vec3 fo;if(plain>.5){gl_FragColor=vec4(fMos(vUv,fo)?fo:texture2D(tS,
  /* lens dirt lit by bright areas of the picture */
  vec3 blur=texture2D(tS,uv,3.).rgb;float bl=max(0.,dot(blur,vec3(.33))-.62)*2.*(1.-smoothstep(.25,.6,L));col+=texture2D(tD,vUv).rgb*bl*.3;
  /* vignette and grain */
- float v=smoothstep(1.05,.3,length((vUv-.5)*vec2(1.,.9))*1.25);col*=mix(.6,1.,v);
+ float v=smoothstep(1.05,.3,length((vUv-.5)*vec2(1.,.9))*1.25);col*=mix(.9,1.,v);
  /* the round image of the wide lens: black in the corners, with a dark blue-grey rim */
- float er=length((vUv-.5)*vec2(asp,1.));col*=1.-smoothstep(.9,.975,er)*.5;col=mix(col,vec3(.02,.025,.035),smoothstep(.968,.99,er));
- float g=h(vUv*vec2(1920.,1080.)+fract(t*7.13)*vec2(91.,37.))-.5;col+=g*.016*q;
+ float er=length((vUv-.5)*vec2(asp,1.));col*=1.-smoothstep(.9,.93,er)*.3;col=mix(col,vec3(0.),smoothstep(.93,.945,er));
+ float g=h(vUv*vec2(1920.,1080.)+fract(t*7.13)*vec2(91.,37.))-.5;col+=g*.03*q;
  /* motion blur: a little of the last frame stays when you turn or run */
  if(mb>0.){col=mix(col,texture2D(tP,vUv).rgb,mb);}
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`}));MNBC.scn.add(MNBC.q);
